@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mathit Visual Studio — Live Documentation Builder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- exmark 코드 하이라이트 스크립트 연동 -->
+  <script src="https://exmark.pages.dev/code.js" defer></script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+  <style>
+    body {
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #171717;
+      background: #ffffff;
+      -webkit-font-smoothing: antialiased;
+    }
+    code, pre, .font-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-white text-neutral-900 min-h-screen flex flex-col overflow-hidden">
+
+  <!-- 상단 글로벌 바 -->
+  <header class="h-14 border-b border-neutral-200 px-4 flex items-center justify-between bg-white z-30 shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2">
+        <span class="w-6 h-6 rounded bg-neutral-900 text-white flex items-center justify-center font-bold text-xs font-mono">M</span>
+        <span class="font-bold text-sm tracking-tight hidden sm:inline">Mathit Visual Studio</span>
+        <span class="font-bold text-sm tracking-tight sm:hidden">Studio</span>
+      </div>
+      <span id="save-indicator" class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-600 border border-emerald-200">저장됨</span>
+    </div>
+
+    <!-- 뷰 탭 스위처 -->
+    <div class="flex items-center bg-neutral-100 p-0.5 rounded-lg text-xs font-medium text-neutral-600">
+      <button id="tab-btn-docs" class="px-3 py-1 rounded-md transition-all bg-white text-neutral-900 shadow-sm font-semibold">폴더/문서</button>
+      <button id="tab-btn-edit" class="px-3 py-1 rounded-md transition-all hover:text-black">편집기</button>
+      <button id="tab-btn-preview" class="px-3 py-1 rounded-md transition-all hover:text-black">미리보기</button>
+      <button id="tab-btn-config" class="px-3 py-1 rounded-md transition-all hover:text-black">설정</button>
+    </div>
+
+    <!-- 저장/내보내기 액션 (GitHub + 로컬 폴더) -->
+    <div class="flex items-center gap-2">
+      <button 
+        id="github-modal-btn"
+        class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-neutral-200 hover:border-black text-neutral-700 hover:text-black flex items-center gap-1.5 transition-colors"
+        title="GitHub 저장소에 직접 커밋"
+      >
+        <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+        <span class="hidden sm:inline">GitHub</span>
+      </button>
+
+      <button 
+        id="export-btn"
+        class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-black text-white flex items-center gap-1.5 transition-colors shadow-sm"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
+        <span class="hidden sm:inline">폴더로 내보내기</span>
+        <span class="sm:hidden">저장</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 메인 작업 레이아웃 -->
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <!-- 1. 탐색기 패널 (#view-docs) -->
+    <div id="view-docs" class="w-full lg:w-80 border-r border-neutral-200 flex flex-col bg-white shrink-0 absolute lg:static inset-0 z-20 transition-all">
+      <div class="p-3 border-b border-neutral-100 flex items-center justify-between gap-2 bg-neutral-50/50">
+        <span class="text-xs font-semibold text-neutral-700">디렉토리 구조</span>
+        <div class="flex items-center gap-1.5">
+          <button id="add-folder-btn" class="text-xs font-medium px-2 py-1 bg-white hover:bg-neutral-100 text-neutral-800 rounded border border-neutral-200 transition flex items-center gap-1">
+            <span>+ 새 폴더</span>
+          </button>
+          <button id="add-root-page-btn" class="text-xs font-medium px-2 py-1 bg-neutral-900 hover:bg-black text-white rounded transition flex items-center gap-1">
+            <span>+ 루트 문서</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="tree-container" class="flex-1 overflow-y-auto p-3 space-y-4 text-xs"></div>
+    </div>
+
+    <!-- 2. 실시간 마크다운 편집기 (#view-edit) -->
+    <div id="view-edit" class="flex-1 flex flex-col bg-white absolute lg:static inset-0 z-10 hidden lg:flex">
+      
+      <!-- 편집기 메타 바 -->
+      <div class="px-4 py-2.5 border-b border-neutral-200 flex flex-wrap items-center gap-3 bg-neutral-50/50 shrink-0">
+        <div class="flex-1 min-w-[160px] flex items-center gap-1.5">
+          <span class="text-[11px] font-mono text-neutral-400">문서명</span>
+          <input 
+            type="text" 
+            id="editor-title-input" 
+            class="flex-1 bg-white border border-neutral-200 rounded px-2.5 py-1 text-xs font-medium outline-none focus:border-black" 
+            placeholder="문서 제목..." 
+          />
+        </div>
+
+        <div id="folder-selector-wrapper" class="flex items-center gap-1.5">
+          <span class="text-[11px] font-mono text-neutral-400">소속 위치</span>
+          <select 
+            id="editor-folder-select" 
+            class="bg-white border border-neutral-200 rounded px-2 py-1 text-xs font-medium outline-none focus:border-black cursor-pointer"
+          ></select>
+        </div>
+
+        <div id="home-badge-wrapper" class="hidden text-[11px] font-mono text-orange-600 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded">
+          📌 대문 홈 문서
+        </div>
+      </div>
+
+      <!-- 마크다운 퀵 툴바 -->
+      <div class="px-3 py-1.5 border-b border-neutral-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 bg-white">
+        <button class="md-tool-btn px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200 text-xs font-semibold" data-prefix="**" data-suffix="**">B</button>
+        <button class="md-tool-btn px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200 text-xs italic" data-prefix="*" data-suffix="*">I</button>
+        <button class="md-tool-btn px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200 text-xs font-mono" data-prefix="`" data-suffix="`">Code</button>
+        <button class="md-tool-btn px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200 text-xs font-mono" data-prefix="$" data-suffix="$">$수식$</button>
+        <button class="md-tool-btn px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200 text-xs font-mono" data-prefix="$$&#10;" data-suffix="&#10;$$">$$블록수식$$</button>
+        <button class="md-tool-btn px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200 text-xs" data-prefix="## ">H2</button>
+        <button class="md-tool-btn px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200 text-xs" data-prefix="### ">H3</button>
+        <button class="md-tool-btn px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200 text-xs font-mono" data-insert="&#10;| 구분 | 구문 예시 | 동작 규칙 |&#10;| :--- | :--- | :--- |&#10;| **Canvas** | `canvas(400, 300)` | 기하 캔버스 정의 |&#10;">표 삽입</button>
+        <button class="md-tool-btn px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200 text-xs" data-prefix="> [!NOTE]&#10;> ">콜아웃(참고)</button>
+        <button class="md-tool-btn px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200 text-xs" data-prefix="> [!WARNING]&#10;> ">콜아웃(주의)</button>
+        <button class="md-tool-btn px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200 text-xs font-mono" data-prefix="- [ ] ">체크박스</button>
+        <button class="md-tool-btn px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200 text-xs font-mono" data-codeblock="true">코드블록</button>
+      </div>
+
+      <!-- 편집 영역: textarea 및 exmark 연동 -->
+      <div class="flex-1 p-3 flex flex-col min-h-0 bg-white relative">
+        <textarea 
+          id="editor-textarea" 
+          class="code editor-textarea flex-1 w-full h-full resize-none font-mono text-[14px] md:text-[13px] leading-relaxed p-2 text-neutral-800 outline-none border-0" 
+          placeholder="여기에 마크다운을 작성하세요..."
+          spellcheck="false"
+        ></textarea>
+        <div id="editor-contenteditable" contenteditable="true" class="hidden"></div>
+      </div>
+    </div>
+
+    <!-- 3. 실시간 미리보기 (#view-preview) -->
+    <div id="view-preview" class="flex-1 border-l border-neutral-200 flex flex-col bg-neutral-100 absolute lg:static inset-0 z-10 hidden lg:flex">
+      <div class="h-9 px-4 bg-white border-b border-neutral-100 flex items-center justify-between text-xs text-neutral-500 font-mono shrink-0">
+        <span>PREVIEW: index.html</span>
+        <span id="preview-page-indicator" class="text-neutral-700 font-semibold truncate max-w-[200px]">로딩 중...</span>
+      </div>
+      <iframe id="live-preview-frame" class="flex-1 w-full h-full bg-white border-0" title="Live Preview Frame"></iframe>
+    </div>
+
+    <!-- 4. 전역 사이트 설정 (#view-config) -->
+    <div id="view-config" class="flex-1 bg-white p-6 md:p-12 overflow-y-auto absolute lg:static inset-0 z-10 hidden">
+      <div class="max-w-xl mx-auto space-y-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-neutral-900 mb-1">사이트 전역 설정</h2>
+            <p class="text-xs text-neutral-500">배포 사이트에 탑재될 메타데이터와 히어로 영상, 개발자 정보를 정의합니다.</p>
+          </div>
+          <button id="reset-storage-btn" class="text-xs text-red-500 hover:text-red-700 font-medium px-2.5 py-1 rounded border border-red-200 hover:border-red-400 transition">
+            기본값 초기화
+          </button>
+        </div>
+
+        <div class="space-y-4 text-xs">
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">프로젝트 이름</label>
+            <input type="text" id="cfg-name" class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-xs outline-none focus:border-black" />
+          </div>
+
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">워드마크 로고 이미지 URL</label>
+            <input type="text" id="cfg-logo" class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-xs font-mono outline-none focus:border-black" />
+          </div>
+
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">개발자 명 (푸터 크레딧)</label>
+            <input type="text" id="cfg-developer" class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-xs outline-none focus:border-black" />
+          </div>
+
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">현재 버전</label>
+            <input type="text" id="cfg-version" class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-xs font-mono outline-none focus:border-black" />
+          </div>
+
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">히어로 배경 영상 URL (mp4)</label>
+            <input type="text" id="cfg-video" class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-xs font-mono outline-none focus:border-black" />
+          </div>
+
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">히어로 메인 타이틀</label>
+            <input type="text" id="cfg-hero-title" class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-xs outline-none focus:border-black" />
+          </div>
+
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">히어로 서브 설명</label>
+            <textarea id="cfg-hero-sub" rows="2" class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-xs outline-none focus:border-black resize-none"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- [GitHub 저장 모달] -->
+  <div id="github-modal" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-neutral-200">
+      <div class="flex items-center justify-between pb-3 border-b border-neutral-100 mb-4">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+          <span class="font-bold text-sm text-neutral-900">GitHub 저장소로 직접 커밋</span>
+        </div>
+        <button id="github-modal-close" class="text-neutral-400 hover:text-black p-1 text-xs font-bold">✕</button>
+      </div>
+
+      <div class="space-y-3.5 text-xs mb-5">
+        <div>
+          <label class="block font-semibold text-neutral-700 mb-1">GitHub Personal Access Token (repo 권한)</label>
+          <input type="password" id="gh-token" placeholder="ghp_xxxxxxxxxxxx..." class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-xs font-mono outline-none focus:border-black" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">소유자 (Owner)</label>
+            <input type="text" id="gh-owner" placeholder="username" class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-xs font-mono outline-none focus:border-black" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 mb-1">저장소 이름 (Repo)</label>
+            <input type="text" id="gh-repo" placeholder="my-docs" class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-xs font-mono outline-none focus:border-black" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-1">
+            <label class="block font-semibold text-neutral-700 mb-1">브랜치</label>
+            <input type="text" id="gh-branch" value="main" class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-xs font-mono outline-none focus:border-black" />
+          </div>
+          <div class="col-span-2">
+            <label class="block font-semibold text-neutral-700 mb-1">커밋 메시지</label>
+            <input type="text" id="gh-commit-msg" value="docs: update documentation via Mathit Studio" class="w-full border border-neutral-200 rounded-lg px-3 py-2 text-xs outline-none focus:border-black" />
+          </div>
+        </div>
+      </div>
+
+      <div id="gh-status-log" class="hidden mb-4 p-2.5 rounded-lg bg-neutral-50 text-[11px] font-mono text-neutral-600 border border-neutral-100 max-h-24 overflow-y-auto"></div>
+
+      <div class="flex items-center justify-end gap-2">
+        <button id="github-cancel-btn" class="px-3 py-1.5 rounded-lg border border-neutral-200 text-neutral-600 text-xs font-medium hover:bg-neutral-50">취소</button>
+        <button id="github-submit-btn" class="px-4 py-1.5 rounded-lg bg-black text-white text-xs font-semibold hover:bg-neutral-800 transition">저장소에 푸시하기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ----------------------------------------------------
+    // 데이터 스토어 & 기본 구조
+    // ----------------------------------------------------
+    const STORAGE_KEY = 'mathit_visual_studio_store_v8';
+    const GH_STORAGE_KEY = 'mathit_github_config_v1';
+    const codeTick = String.fromCharCode(96, 96, 96);
+
+    const defaultSiteConfig = {
+      name: "Mathit",
+      logo: "https://i.ibb.co/5xC1kmmb/cropped-image-15.png",
+      current_version: "v0.9.4",
+      versions: ["v0.9.4", "v0.9.3", "v0.8.0"],
+      developer: "Feynerin",
+      hero_video: "https://www.pexels.com/ko-kr/download/video/15989686/",
+      hero_title: "Hello, Mathit!",
+      hero_subtitle: "수식과 정밀한 기하 다이어그램을 코드로 기술하고 렌더링하는 문서 그래픽 언어."
+    };
+
+    const defaultFolders = [
+      { id: "f-start", name: "01-시작하기" },
+      { id: "f-spec", name: "02-구문-명세" }
+    ];
+
+    const defaultPages = [
+      {
+        id: "page-home",
+        title: "Hello, Mathit!",
+        folderId: null,
+        filePath: "index.html",
+        rawMdPath: "index.md",
+        isHome: true,
+        markdown: "# 기하 좌표 렌더링 예제\n\n코드로 직접 기하 캔버스를 정의하고 수식 라벨과 벡터를 조판하는 기본 예제입니다.\n\n" + codeTick + "mathit\ncanvas (width: 400, height: 300) {\n  let origin = point(0, 0);\n  let v1 = point(3, 4);\n\n  // 직교 좌표축 및 벡터 투영\n  axis.draw(x: -1..5, y: -1..5);\n  vector(from: origin, to: v1, label: \"v = (3, 4)\");\n  arc(center: origin, radius: 1, from: 0, to: angle(v1), label: \"θ\");\n}\n" + codeTick + "\n\n> **렌더링 상태**: `VectorCanvas<2D> (verified: true)`\n"
+      },
+      {
+        id: "page-2",
+        title: "1) 언어 개요",
+        folderId: "f-start",
+        filePath: "01-시작하기/1) 언어 개요.html",
+        rawMdPath: "01-시작하기/1) 언어 개요.md",
+        isHome: false,
+        markdown: "# Mathit 개요\n\nMathit은 기술 문서 및 논문에 삽입되는 기하 도표와 수학 수식을 프로그래밍 방식으로 조판하는 그래픽 언어입니다.\n\n> [!NOTE]\n> Mathit은 픽셀 기반 래스터 이미지가 아닌, 벡터 기하 연산 트리를 통해 무한 해상도 조판을 보장합니다.\n\n## 핵심 기하 컴포넌트\n인라인 수식 라벨: 기하 축의 기준점은 $\\vec{r} = x\\hat{i} + y\\hat{j}$ 로 결합됩니다.\n\n블록 기하 적분 공식:\n$$\n\\oint_{\\partial \\Omega} \\vec{F} \\cdot d\\vec{r} = \\iint_{\\Omega} (\\nabla \\times \\vec{F}) \\cdot d\\vec{A}\n$$\n\n### 1. `Canvas` 블록\n모든 기하 요소는 고정 차원 캔버스 스코프 내부에서 정밀하게 평가됩니다.\n\n### 2. 컴파일 타임 좌표 검증\n정의되지 않은 교점이나 차원 불일치는 컴파일 단계에서 차단됩니다.\n"
+      },
+      {
+        id: "page-3",
+        title: "1) 구문 요약",
+        folderId: "f-spec",
+        filePath: "02-구문-명세/1) 구문요약.html",
+        rawMdPath: "02-구문-명세/1) 구문요약.md",
+        isHome: false,
+        markdown: "# 기본 구문 명세 요약\n\n파서가 처리하는 핵심 문법 연산자 및 컴파일러 제약 규칙입니다.\n\n## 구문 대조표\n\n| 구분 | 구문 예시 | 동작 규칙 |\n| :--- | :--- | :--- |\n| **Matrix** | `[[1, 2], [3, 4]]` | 컴파일 타임 차원 추론. |\n| **Pipeline** | `expr \\|> fn()` | 좌항의 계산 결과를 우항 함수의 첫 번째 인수로 전달. |\n| **Symbolic** | `solve eq for var` | 수식 트리를 대수적으로 변형하여 엄밀한 대수 해 도출. |\n\n## 핵심 기호\n- `|>`: 파이프라인 전달자\n- `==`: 기호적 방정식 등호\n"
+      }
+    ];
+
+    let siteConfig = JSON.parse(JSON.stringify(defaultSiteConfig));
+    let folders = JSON.parse(JSON.stringify(defaultFolders));
+    let pages = JSON.parse(JSON.stringify(defaultPages));
+    let activePageId = "page-home";
+
+    function updatePagePaths(page) {
+      if (page.isHome) {
+        page.filePath = "index.html";
+        page.rawMdPath = "index.md";
+        return;
+      }
+      const folder = folders.find(f => f.id === page.folderId);
+      const safeTitle = page.title.trim() || "제목없음";
+      if (folder) {
+        page.filePath = folder.name + "/" + safeTitle + ".html";
+        page.rawMdPath = folder.name + "/" + safeTitle + ".md";
+      } else {
+        page.filePath = safeTitle + ".html";
+        page.rawMdPath = safeTitle + ".md";
+      }
+    }
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ siteConfig, folders, pages, activePageId }));
+        const indicator = document.getElementById('save-indicator');
+        if (indicator) {
+          indicator.textContent = '자동 저장됨';
+          indicator.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-600 border border-emerald-200';
+        }
+      } catch (e) {
+        console.warn("로컬스토리지 저장 실패:", e);
+      }
+    }
+
+    function loadStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.siteConfig) siteConfig = parsed.siteConfig;
+          if (parsed.folders && parsed.folders.length > 0) folders = parsed.folders;
+          if (parsed.pages && parsed.pages.length > 0) pages = parsed.pages;
+          if (parsed.activePageId) activePageId = parsed.activePageId;
+        }
+      } catch (e) {
+        console.warn("로컬스토리지 복원 실패:", e);
+      }
+    }
+
+    function cleanTitle(str) {
+      return str
+        .replace(/^[\(\[]?\d+([\-_.]\d+)?[\)\]\-_.\s]*/, '')
+        .replace(/\.md$/i, '')
+        .replace(/\.html$/i, '')
+        .trim();
+    }
+
+    function getRelativePath(fromPath, toPath) {
+      if (fromPath === toPath) return '#';
+      const fromParts = fromPath.split('/');
+      fromParts.pop();
+      const toParts = toPath.split('/');
+      let i = 0;
+      while (i < fromParts.length && i < toParts.length && fromParts[i] === toParts[i]) i++;
+      const upStr = '../'.repeat(fromParts.length - i);
+      const downStr = toParts.slice(i).join('/');
+      return (upStr + downStr) || './';
+    }
+
+    // ----------------------------------------------------
+    // 마크다운 순정 파싱 (setOptions 폐기 함수 완전 제거 + LaTeX 무결성)
+    // ----------------------------------------------------
+    function parseMarkdownClean(rawMarkdown) {
+      if (!rawMarkdown) return { html: '', headings: [] };
+
+      // 1. 코드블록 보호 (수식 파서 오작동 방지)
+      const codeBlocks = [];
+      let text = rawMarkdown.replace(/(```[\s\S]*?```|`[^`\n]+`)/g, (match) => {
+        codeBlocks.push(match);
+        return '%%CODE_BLOCK_' + (codeBlocks.length - 1) + '%%';
+      });
+
+      // 2. LaTeX 수식 블록 보호
+      const mathBlocks = [];
+      text = text.replace(/\$\$([\s\S]+?)\$\$/g, (match, math) => {
+        mathBlocks.push(math);
+        return '%%MATH_BLOCK_' + (mathBlocks.length - 1) + '%%';
+      });
+
+      const mathInlines = [];
+      text = text.replace(/\$([^\$\n]+?)\$/g, (match, math) => {
+        mathInlines.push(math);
+        return '%%MATH_INLINE_' + (mathInlines.length - 1) + '%%';
+      });
+
+      // 3. 코드블록 복원
+      text = text.replace(/%%CODE_BLOCK_(\d+)%%/g, (match, idx) => codeBlocks[idx]);
+
+      // 4. Marked 순정 파싱 (setOptions 없이 옵션 직접 주입)
+      let html = '';
+      try {
+        if (typeof marked !== 'undefined' && typeof marked.parse === 'function') {
+          html = marked.parse(text, { gfm: true, breaks: false });
+        } else if (typeof marked === 'function') {
+          html = marked(text);
+        } else {
+          html = text;
+        }
+      } catch (err) {
+        console.error("Marked 파싱 에러:", err);
+        html = '<p>' + text + '</p>';
+      }
+
+      // 5. 수식 복원
+      html = html.replace(/%%MATH_BLOCK_(\d+)%%/g, (match, idx) => {
+        return '<div class="math-block my-5 overflow-x-auto text-center">$$' + mathBlocks[idx] + '$$</div>';
+      });
+      html = html.replace(/%%MATH_INLINE_(\d+)%%/g, (match, idx) => {
+        return '<span class="math-inline">$' + mathInlines[idx] + '$</span>';
+      });
+
+      // 6. DOM 가공 (헤딩 ID 부여, TOC 텍스트 추출, 콜아웃 처리)
+      const doc = document.createElement('div');
+      doc.innerHTML = html;
+
+      const headings = [];
+      let secCounter = 0;
+
+      doc.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach(h => {
+        const depth = parseInt(h.tagName.substring(1), 10);
+        const cleanText = h.textContent.trim(); // 마크다운 기호가 전혀 없는 순수 텍스트
+        const id = 'sec-' + (++secCounter) + '-' + encodeURIComponent(cleanText.replace(/[^a-zA-Z0-9가-힣]+/g, '-'));
+        h.id = id;
+        h.classList.add('scroll-mt-24');
+
+        if (depth === 2 || depth === 3) {
+          headings.push({ depth, text: cleanText, id });
+        }
+      });
+
+      doc.querySelectorAll('blockquote').forEach(bq => {
+        const contentHtml = bq.innerHTML;
+        const match = contentHtml.match(/\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*([\s\S]*)/i);
+        if (match) {
+          const type = match[1].toUpperCase();
+          const rest = match[2];
+          let badgeName = "참고";
+          if (type === "WARNING" || type === "CAUTION") badgeName = "주의";
+          else if (type === "TIP") badgeName = "팁";
+
+          const callout = document.createElement('div');
+          callout.className = 'my-5 p-4 rounded-lg bg-neutral-50 dark:bg-neutral-900/60 border-l-4 border-neutral-900 dark:border-white text-xs leading-relaxed';
+          callout.innerHTML = '<div class="font-bold text-neutral-900 dark:text-white mb-1 tracking-tight uppercase text-[11px]">' + badgeName + '</div><div class="text-neutral-600 dark:text-neutral-300">' + rest + '</div>';
+          bq.parentNode.replaceChild(callout, bq);
+        }
+      });
+
+      doc.querySelectorAll('pre').forEach(pre => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'code-block-wrapper relative group my-5';
+        pre.parentNode.insertBefore(wrapper, pre);
+        wrapper.appendChild(pre);
+
+        const btn = document.createElement('button');
+        btn.className = 'copy-btn absolute top-3 right-3 text-[11px] font-mono px-2 py-1 bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-neutral-500 dark:text-neutral-300 rounded opacity-0 group-hover:opacity-100 transition-opacity';
+        btn.textContent = '복사';
+        btn.onclick = () => {
+          navigator.clipboard.writeText(pre.textContent.trim());
+          btn.textContent = '복사됨!';
+          setTimeout(() => btn.textContent = '복사', 1500);
+        };
+        wrapper.appendChild(btn);
+      });
+
+      return { html: doc.innerHTML, headings };
+    }
+
+    // ----------------------------------------------------
+    // 사이트 공통 CSS & JS (SEO & LLM 탑재)
+    // ----------------------------------------------------
+    function generateSharedCss() {
+      return `@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.15s; }
+header.site-header { view-transition-name: site-header; }
+aside#doc-nav { view-transition-name: site-sidebar; }
+
+::selection { background-color: #ffedd5 !important; color: #ea580c !important; }
+.dark ::selection, .dark::selection { background-color: rgba(249, 115, 22, 0.3) !important; color: #ffffff !important; }
+
+html, body, button, input, textarea {
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.15); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.28); }
+.dark ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); }
+.dark ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); }
+* { scrollbar-width: thin; scrollbar-color: rgba(0, 0, 0, 0.15) transparent; }
+.dark * { scrollbar-color: rgba(255, 255, 255, 0.15) transparent; }
+
+article h1 { font-size: 1.875rem; line-height: 2.25rem; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid #f0f0f0; }
+.dark article h1 { border-color: #262626; color: #ffffff; }
+
+article h2 { font-size: 1.5rem; line-height: 2rem; font-weight: 700; letter-spacing: -0.02em; margin-top: 3rem; margin-bottom: 0.75rem; }
+.dark article h2 { color: #ffffff; }
+
+article h3 { font-size: 1.125rem; line-height: 1.75rem; font-weight: 700; letter-spacing: -0.015em; margin-top: 2rem; margin-bottom: 0.5rem; }
+.dark article h3 { color: #ffffff; }
+
+article p { font-size: 0.875rem; line-height: 1.625; color: #525252; margin-bottom: 1rem; }
+.dark article p { color: #a3a3a3; }
+
+article strong { font-weight: 700; color: #171717; }
+.dark article strong { color: #ffffff; }
+
+article em { font-style: italic; }
+
+article a { color: #171717; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #d4d4d4; transition: text-decoration-color 0.15s; }
+article a:hover { text-decoration-color: #171717; }
+.dark article a { color: #ffffff; text-decoration-color: #525252; }
+.dark article a:hover { text-decoration-color: #ffffff; }
+
+article code:not(pre code) {
+  padding: 0.15rem 0.35rem;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  background-color: #f5f5f5;
+  color: #171717;
+  border: 1px solid #e5e5e5;
+}
+.dark article code:not(pre code) {
+  background-color: #1f1f1f;
+  color: #f5f5f5;
+  border-color: #2e2e2e;
+}
+
+article pre {
+  background-color: #fafafa;
+  border: 1px solid #f0f0f0;
+  border-radius: 0.5rem;
+  padding: 1.25rem;
+  overflow-x: auto;
+  font-size: 0.8125rem;
+  line-height: 1.625;
+  color: #171717;
+}
+.dark article pre {
+  background-color: #121212;
+  border-color: #262626;
+  color: #e5e5e5;
+}
+
+article table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: 0.75rem; text-align: left; }
+article thead { border-bottom: 2px solid #171717; }
+.dark article thead { border-bottom-color: #ffffff; }
+article th { padding: 0.75rem 1rem; font-weight: 600; color: #171717; }
+.dark article th { color: #ffffff; }
+article td { padding: 0.875rem 1rem; border-bottom: 1px solid #f0f0f0; color: #404040; }
+.dark article td { border-bottom-color: #262626; color: #d4d4d4; }
+
+article ul { list-style-type: disc; padding-left: 1.25rem; margin-bottom: 1rem; color: #525252; font-size: 0.875rem; }
+.dark article ul { color: #a3a3a3; }
+article ol { list-style-type: decimal; padding-left: 1.25rem; margin-bottom: 1rem; color: #525252; font-size: 0.875rem; }
+.dark article ol { color: #a3a3a3; }
+article li { margin-bottom: 0.375rem; }
+article hr { margin: 2.5rem 0; border: 0; border-top: 1px solid #f0f0f0; }
+.dark article hr { border-top-color: #262626; }
+
+.search-active { background-color: #f5f5f5 !important; }
+.dark .search-active { background-color: #1a1a1a !important; }
+.toc-active { color: #000000 !important; font-weight: 600 !important; }
+.dark .toc-active { color: #ffffff !important; font-weight: 600 !important; }
+
+mark.find-match { background-color: #fde68a !important; color: #1a1a1a !important; border-radius: 2px; }
+mark.find-match-current { background-color: #ea580c !important; color: #ffffff !important; border-radius: 2px; }`;
+    }
+
+    function generateSharedJs(allPages, config) {
+      const rawSearchData = allPages.map(p => ({
+        id: p.id,
+        title: p.title,
+        category: p.category || '일반',
+        filePath: p.filePath,
+        rawText: p.rawText.toLowerCase()
+      }));
+
+      const fullDocsSummary = allPages.map(p => '[문서: ' + p.title + ' (' + p.filePath + ')]\n' + p.rawText.slice(0, 800) + '...').join('\n\n');
+
+      return `(function() {
+  const CURRENT_FILE = window.CURRENT_PAGE_PATH || 'index.html';
+  const SEARCH_DATA = ` + JSON.stringify(rawSearchData) + `;
+  const CONFIG_NAME = ` + JSON.stringify(config.name) + `;
+  const FULL_DOCS_SUMMARY = ` + JSON.stringify(fullDocsSummary) + `;
+
+  function toRel(toPath) {
+    if (CURRENT_FILE === toPath) return '#';
+    const fromParts = CURRENT_FILE.split('/');
+    fromParts.pop();
+    const toParts = toPath.split('/');
+    let i = 0;
+    while (i < fromParts.length && i < toParts.length && fromParts[i] === toParts[i]) i++;
+    return ('../'.repeat(fromParts.length - i) + toParts.slice(i).join('/')) || './';
+  }
+
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false }
+      ],
+      throwOnError: false
+    });
+  }
+
+  function showToast(msg) {
+    let toast = document.getElementById('global-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'global-toast';
+      toast.className = 'fixed bottom-6 right-6 z-[150] px-4 py-2.5 rounded-xl bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs shadow-2xl transition-all duration-200 opacity-0 pointer-events-none transform translate-y-2';
+      document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-2');
+    setTimeout(() => { toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-2'); }, 2500);
+  }
+
+  let aiScope = 'current';
+
+  function buildAiPrompt() {
+    const title = document.title;
+    const article = document.querySelector('article');
+    const content = article ? article.innerText.trim().slice(0, 3500) : '';
+    const currentUrl = window.location.href;
+
+    if (aiScope === 'current') {
+      return '[컨텍스트: ' + CONFIG_NAME + ' 단일 문서]\\n- 프로젝트: ' + CONFIG_NAME + ' (기술 문서 및 기하 다이어그램 그래픽 언어)\\n- 현재 문서: ' + title + '\\n- 문서 경로: ' + currentUrl + '\\n\\n[문서 본문]:\\n' + content + '\\n\\n---\\n[질문]:\\n위 문서를 바탕으로 다음 내용을 명확하게 설명해 주세요: ';
+    } else {
+      return '[컨텍스트: ' + CONFIG_NAME + ' 전체 문서 시스템]\\n- 프로젝트: ' + CONFIG_NAME + ' (기술 문서 및 기하 다이어그램 그래픽 언어)\\n- 문서 사이트: ' + currentUrl + '\\n- 전체 문서 통합 원문 링크: ' + toRel('llms-full.txt') + '\\n\\n[전체 문서 주요 내용 요약]:\\n' + FULL_DOCS_SUMMARY + '\\n\\n---\\n[질문]:\\n위 ' + CONFIG_NAME + ' 전체 문서 체계를 종합적으로 고려하여 다음 질문에 답변해 주세요: ';
+    }
+  }
+
+  const aiAskBtn = document.getElementById('ai-ask-btn');
+  const aiAskDropdown = document.getElementById('ai-ask-dropdown');
+  const aiAskArrow = document.getElementById('ai-ask-arrow');
+  const toggleThirdPartyBtn = document.getElementById('toggle-third-party-btn');
+  const thirdPartyList = document.getElementById('third-party-list');
+  const thirdPartyArrow = document.getElementById('third-party-arrow');
+
+  const scopeCurrentBtn = document.getElementById('ai-scope-current');
+  const scopeAllBtn = document.getElementById('ai-scope-all');
+
+  function updateScopeUI() {
+    if (!scopeCurrentBtn || !scopeAllBtn) return;
+    if (aiScope === 'current') {
+      scopeCurrentBtn.className = 'py-1 px-2 rounded-md font-medium text-center transition-all bg-white dark:bg-[#1a1a1a] text-black dark:text-white shadow-sm';
+      scopeAllBtn.className = 'py-1 px-2 rounded-md font-medium text-center transition-all text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white';
+    } else {
+      scopeAllBtn.className = 'py-1 px-2 rounded-md font-medium text-center transition-all bg-white dark:bg-[#1a1a1a] text-black dark:text-white shadow-sm';
+      scopeCurrentBtn.className = 'py-1 px-2 rounded-md font-medium text-center transition-all text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white';
+    }
+  }
+
+  if (scopeCurrentBtn) {
+    scopeCurrentBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      aiScope = 'current';
+      updateScopeUI();
+    });
+  }
+  if (scopeAllBtn) {
+    scopeAllBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      aiScope = 'all';
+      updateScopeUI();
+    });
+  }
+
+  if (aiAskBtn && aiAskDropdown) {
+    aiAskBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = !aiAskDropdown.classList.contains('hidden');
+      aiAskDropdown.classList.toggle('hidden');
+      if (aiAskArrow) aiAskArrow.classList.toggle('rotate-180', !isOpen);
+      if (!isOpen && thirdPartyList) {
+        thirdPartyList.classList.add('hidden');
+        if (thirdPartyArrow) thirdPartyArrow.classList.remove('rotate-180');
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!aiAskBtn.contains(e.target) && !aiAskDropdown.contains(e.target)) {
+        aiAskDropdown.classList.add('hidden');
+        if (aiAskArrow) aiAskArrow.classList.remove('rotate-180');
+      }
+    });
+
+    if (toggleThirdPartyBtn && thirdPartyList) {
+      toggleThirdPartyBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isListOpen = !thirdPartyList.classList.contains('hidden');
+        thirdPartyList.classList.toggle('hidden');
+        if (thirdPartyArrow) thirdPartyArrow.classList.remove('rotate-180');
+      });
+    }
+
+    const optEquid = document.getElementById('ai-opt-equid');
+    if (optEquid) {
+      optEquid.addEventListener('click', () => {
+        const prompt = buildAiPrompt();
+        navigator.clipboard.writeText(prompt).then(() => {
+          showToast('이퀴드 질의용 프롬프트가 복사되었습니다! (' + (aiScope === 'current' ? '이 문서' : '전체 문서') + ')');
+        });
+        aiAskDropdown.classList.add('hidden');
+      });
+    }
+
+    const optChatGpt = document.getElementById('ai-opt-chatgpt');
+    if (optChatGpt) {
+      optChatGpt.addEventListener('click', () => {
+        const prompt = buildAiPrompt();
+        navigator.clipboard.writeText(prompt);
+        const url = 'https://chatgpt.com/?q=' + encodeURIComponent(prompt);
+        window.open(url, '_blank');
+        showToast('ChatGPT로 이동합니다 (프롬프트 복사됨)');
+        aiAskDropdown.classList.add('hidden');
+      });
+    }
+
+    const optGemini = document.getElementById('ai-opt-gemini');
+    if (optGemini) {
+      optGemini.addEventListener('click', () => {
+        const prompt = buildAiPrompt();
+        navigator.clipboard.writeText(prompt);
+        window.open('https://gemini.google.com/app', '_blank');
+        showToast('Gemini로 이동합니다 (프롬프트 복사됨)');
+        aiAskDropdown.classList.add('hidden');
+      });
+    }
+
+    const optClaude = document.getElementById('ai-opt-claude');
+    if (optClaude) {
+      optClaude.addEventListener('click', () => {
+        const prompt = buildAiPrompt();
+        navigator.clipboard.writeText(prompt);
+        const url = 'https://claude.ai/new?q=' + encodeURIComponent(prompt);
+        window.open(url, '_blank');
+        showToast('Claude로 이동합니다 (프롬프트 복사됨)');
+        aiAskDropdown.classList.add('hidden');
+      });
+    }
+  }
+
+  const themeToggleBtn = document.getElementById('theme-toggle-btn');
+  function toggleTheme() {
+    const isDark = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('mathit-theme', isDark ? 'dark' : 'light');
+    updateThemeIcons();
+  }
+  function updateThemeIcons() {
+    const isDark = document.documentElement.classList.contains('dark');
+    const sun = document.getElementById('sun-icon');
+    const moon = document.getElementById('moon-icon');
+    if (sun && moon) {
+      sun.classList.toggle('hidden', !isDark);
+      moon.classList.toggle('hidden', isDark);
+    }
+  }
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener('click', toggleTheme);
+    updateThemeIcons();
+  }
+
+  const subHeader = document.getElementById('mobile-sub-header');
+  if (subHeader) {
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 100) subHeader.classList.remove('hidden');
+      else subHeader.classList.add('hidden');
+    }, { passive: true });
+  }
+
+  const mobileTocBtn = document.getElementById('mobile-toc-btn');
+  const mobileTocDrawer = document.getElementById('mobile-toc-drawer');
+  const mobileTocClose = document.getElementById('mobile-toc-close');
+  const navToggle = document.getElementById('nav-toggle');
+  const docNav = document.getElementById('doc-nav');
+  const drawerClose = document.getElementById('drawer-close');
+
+  function openToc() { if(mobileTocDrawer) { mobileTocDrawer.classList.remove('hidden'); document.body.style.overflow = 'hidden'; } }
+  function closeToc() { if(mobileTocDrawer) { mobileTocDrawer.classList.add('hidden'); document.body.style.overflow = ''; } }
+  function openNav() { if(docNav) { docNav.classList.remove('hidden'); document.body.style.overflow = 'hidden'; } }
+  function closeNav() { if(docNav) { docNav.classList.add('hidden'); document.body.style.overflow = ''; } }
+
+  if (mobileTocBtn) mobileTocBtn.addEventListener('click', openToc);
+  if (mobileTocClose) mobileTocClose.addEventListener('click', closeToc);
+  if (navToggle) navToggle.addEventListener('click', openNav);
+  if (drawerClose) drawerClose.addEventListener('click', closeNav);
+
+  const tocLinks = document.querySelectorAll('.desktop-toc-link');
+  if (tocLinks.length > 0) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.getAttribute('id');
+          tocLinks.forEach(link => {
+            link.classList.toggle('toc-active', link.getAttribute('href') === '#' + id);
+          });
+        }
+      });
+    }, { rootMargin: '0px 0px -70% 0px' });
+    document.querySelectorAll('article h2, article h3').forEach(h => observer.observe(h));
+  }
+
+  const versionBtn = document.getElementById('version-btn');
+  const versionDropdown = document.getElementById('version-dropdown');
+  const versionArrow = document.getElementById('version-arrow');
+  if (versionBtn && versionDropdown) {
+    versionBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = !versionDropdown.classList.contains('hidden');
+      versionDropdown.classList.toggle('hidden');
+      if (versionArrow) versionArrow.classList.toggle('rotate-180', !isOpen);
+    });
+    document.addEventListener('click', (e) => {
+      if (!versionBtn.contains(e.target) && !versionDropdown.contains(e.target)) {
+        versionDropdown.classList.add('hidden');
+        if (versionArrow) versionArrow.classList.remove('rotate-180');
+      }
+    });
+  }
+
+  const searchModal = document.getElementById('search-modal');
+  const searchDialog = document.getElementById('search-dialog');
+  const searchInput = document.getElementById('search-input');
+  const searchResults = document.getElementById('search-results');
+  const searchBtnPc = document.getElementById('search-btn-pc');
+  const searchBtnMobile = document.getElementById('search-btn-mobile');
+  const searchClose = document.getElementById('search-close');
+
+  let selectedIdx = 0;
+  let filtered = SEARCH_DATA;
+
+  function openGlobalSearch() {
+    if (!searchModal) return;
+    searchModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => searchInput && searchInput.focus(), 10);
+    filtered = SEARCH_DATA;
+    selectedIdx = 0;
+    renderSearch(filtered);
+  }
+
+  function closeGlobalSearch() {
+    if (!searchModal) return;
+    searchModal.classList.add('hidden');
+    document.body.style.overflow = '';
+    if (searchInput) searchInput.value = '';
+  }
+
+  function renderSearch(items) {
+    if (!searchResults) return;
+    if (items.length === 0) {
+      searchResults.innerHTML = '<div class="py-6 text-center text-neutral-400 text-xs font-light">검색 결과가 없습니다.</div>';
+      return;
+    }
+    searchResults.innerHTML = items.map((item, idx) => {
+      const isPreview = window.IS_PREVIEW_MODE === true;
+      const hrefAttr = isPreview 
+        ? 'href="javascript:void(0)" onclick="window.parent && window.parent.selectPage(\x27' + item.id + '\x27)"'
+        : 'href="' + toRel(item.filePath) + '"';
+
+      return '<a ' + hrefAttr + ' class="search-item flex items-center justify-between px-3 py-2 rounded-lg ' + (idx === selectedIdx ? 'search-active' : 'hover:bg-neutral-50 dark:hover:bg-neutral-900') + '" data-index="' + idx + '"><div class="flex items-center gap-2.5 min-w-0"><span class="text-[10px] font-mono text-neutral-400 w-16 shrink-0 truncate">' + item.category + '</span><span class="font-medium text-neutral-900 dark:text-white truncate">' + item.title + '</span></div><span class="text-[11px] text-neutral-400 font-mono shrink-0">이동 ↵</span></a>';
+    }).join('');
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      filtered = q ? SEARCH_DATA.filter(item => item.title.toLowerCase().includes(q) || item.rawText.includes(q)) : SEARCH_DATA;
+      selectedIdx = 0;
+      renderSearch(filtered);
+    });
+
+    searchInput.addEventListener('keydown', (e) => {
+      if (filtered.length === 0) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx + 1) % filtered.length;
+        renderSearch(filtered);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx - 1 + filtered.length) % filtered.length;
+        renderSearch(filtered);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const sel = filtered[selectedIdx];
+        if (sel) {
+          if (window.IS_PREVIEW_MODE && window.parent && window.parent.selectPage) {
+            window.parent.selectPage(sel.id);
+          } else {
+            window.location.href = toRel(sel.filePath);
+          }
+        }
+      }
+    });
+  }
+
+  if (searchBtnPc) searchBtnPc.addEventListener('click', openGlobalSearch);
+  if (searchBtnMobile) searchBtnMobile.addEventListener('click', openGlobalSearch);
+  if (searchClose) searchClose.addEventListener('click', closeGlobalSearch);
+  if (searchModal) {
+    searchModal.addEventListener('click', (e) => {
+      if (searchDialog && !searchDialog.contains(e.target)) closeGlobalSearch();
+    });
+  }
+
+  const findBar = document.getElementById('in-page-find-bar');
+  const findInput = document.getElementById('find-input');
+  const findCount = document.getElementById('find-count');
+  const findPrevBtn = document.getElementById('find-prev');
+  const findNextBtn = document.getElementById('find-next');
+  const findCloseBtn = document.getElementById('find-close');
+  const articleEl = document.querySelector('article');
+
+  let findMatches = [];
+  let currentMatchIdx = -1;
+
+  function openInPageFind() {
+    if (!findBar) return;
+    findBar.classList.remove('hidden');
+    setTimeout(() => findInput && findInput.focus(), 10);
+  }
+
+  function closeInPageFind() {
+    if (!findBar) return;
+    findBar.classList.add('hidden');
+    clearFindHighlights();
+    if (findInput) findInput.value = '';
+    if (findCount) findCount.textContent = '0/0';
+  }
+
+  function clearFindHighlights() {
+    if (!articleEl) return;
+    articleEl.querySelectorAll('mark.find-match').forEach(m => {
+      const p = m.parentNode;
+      p.replaceChild(document.createTextNode(m.textContent), m);
+      p.normalize();
+    });
+    findMatches = [];
+    currentMatchIdx = -1;
+  }
+
+  function escapeRegexSafe(str) {
+    let out = '';
+    const specials = '-[]{}()*+?.,\\^$|#';
+    for (let i = 0; i < str.length; i++) {
+      const c = str[i];
+      if (specials.indexOf(c) !== -1) out += '\\\\' + c;
+      else out += c;
+    }
+    return out;
+  }
+
+  function executeInPageFind() {
+    clearFindHighlights();
+    const q = findInput ? findInput.value.trim() : '';
+    if (!q || !articleEl) {
+      if (findCount) findCount.textContent = '0/0';
+      return;
+    }
+
+    const walker = document.createTreeWalker(articleEl, NodeFilter.SHOW_TEXT, null, false);
+    const nodesToReplace = [];
+
+    let node;
+    while (node = walker.nextNode()) {
+      const parent = node.parentElement;
+      if (parent && (parent.tagName === 'SCRIPT' || parent.tagName === 'STYLE' || parent.classList.contains('copy-btn'))) {
+        continue;
+      }
+      if (node.nodeValue.toLowerCase().indexOf(q.toLowerCase()) !== -1) {
+        nodesToReplace.push(node);
+      }
+    }
+
+    const reg = new RegExp(escapeRegexSafe(q), 'gi');
+
+    nodesToReplace.forEach(textNode => {
+      const parent = textNode.parentNode;
+      const val = textNode.nodeValue;
+      const frag = document.createDocumentFragment();
+      let lastIdx = 0;
+      let match;
+
+      while ((match = reg.exec(val)) !== null) {
+        frag.appendChild(document.createTextNode(val.substring(lastIdx, match.index)));
+        const mark = document.createElement('mark');
+        mark.className = 'find-match';
+        mark.textContent = match[0];
+        frag.appendChild(mark);
+        findMatches.push(mark);
+        lastIdx = reg.lastIndex;
+      }
+      frag.appendChild(document.createTextNode(val.substring(lastIdx)));
+      parent.replaceChild(frag, textNode);
+    });
+
+    if (findMatches.length > 0) {
+      currentMatchIdx = 0;
+      updateFindMatchUI();
+    } else {
+      if (findCount) findCount.textContent = '0/0';
+    }
+  }
+
+  function updateFindMatchUI() {
+    findMatches.forEach((m, i) => {
+      m.classList.toggle('find-match-current', i === currentMatchIdx);
+    });
+    if (findCount) findCount.textContent = (currentMatchIdx + 1) + '/' + findMatches.length;
+    if (findMatches[currentMatchIdx]) {
+      findMatches[currentMatchIdx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  function nextFindMatch() {
+    if (findMatches.length === 0) return;
+    currentMatchIdx = (currentMatchIdx + 1) % findMatches.length;
+    updateFindMatchUI();
+  }
+
+  function prevFindMatch() {
+    if (findMatches.length === 0) return;
+    currentMatchIdx = (currentMatchIdx - 1 + findMatches.length) % findMatches.length;
+    updateFindMatchUI();
+  }
+
+  if (findInput) {
+    findInput.addEventListener('input', executeInPageFind);
+    findInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        e.shiftKey ? prevFindMatch() : nextFindMatch();
+      }
+    });
+  }
+
+  if (findNextBtn) findNextBtn.addEventListener('click', nextFindMatch);
+  if (findPrevBtn) findPrevBtn.addEventListener('click', prevFindMatch);
+  if (findCloseBtn) findCloseBtn.addEventListener('click', closeInPageFind);
+
+  window.addEventListener('keydown', (e) => {
+    const isCmdOrCtrl = e.metaKey || e.ctrlKey;
+    const key = e.key.toLowerCase();
+
+    if (isCmdOrCtrl && key === 'k') {
+      e.preventDefault();
+      closeInPageFind();
+      openGlobalSearch();
+    } else if (isCmdOrCtrl && key === 'f') {
+      e.preventDefault();
+      closeGlobalSearch();
+      openInPageFind();
+    } else if (e.key === 'Escape') {
+      if (findBar && !findBar.classList.contains('hidden')) closeInPageFind();
+      if (searchModal && !searchModal.classList.contains('hidden')) closeGlobalSearch();
+    }
+  });
+
+  document.querySelectorAll('.feedback-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const thanks = document.getElementById('feedback-thanks');
+      if (thanks) thanks.classList.remove('hidden');
+    });
+  });
+})();`;
+    }
+
+    // ----------------------------------------------------
+    // UI 컨트롤 및 반응형 레이아웃 제어
+    // ----------------------------------------------------
+    const tabBtnDocs = document.getElementById('tab-btn-docs');
+    const tabBtnEdit = document.getElementById('tab-btn-edit');
+    const tabBtnPreview = document.getElementById('tab-btn-preview');
+    const tabBtnConfig = document.getElementById('tab-btn-config');
+
+    const viewDocs = document.getElementById('view-docs');
+    const viewEdit = document.getElementById('view-edit');
+    const viewPreview = document.getElementById('view-preview');
+    const viewConfig = document.getElementById('view-config');
+
+    const treeContainer = document.getElementById('tree-container');
+    const addFolderBtn = document.getElementById('add-folder-btn');
+    const addRootPageBtn = document.getElementById('add-root-page-btn');
+    const exportBtn = document.getElementById('export-btn');
+    const resetStorageBtn = document.getElementById('reset-storage-btn');
+
+    const editorTitleInput = document.getElementById('editor-title-input');
+    const editorFolderSelect = document.getElementById('editor-folder-select');
+    const folderSelectorWrapper = document.getElementById('folder-selector-wrapper');
+    const homeBadgeWrapper = document.getElementById('home-badge-wrapper');
+    const editorTextarea = document.getElementById('editor-textarea');
+
+    const livePreviewFrame = document.getElementById('live-preview-frame');
+    const previewPageIndicator = document.getElementById('preview-page-indicator');
+
+    let currentTab = 'docs';
+
+    function switchTab(activeTab) {
+      currentTab = activeTab;
+      const tabs = [
+        { btn: tabBtnDocs, name: 'docs' },
+        { btn: tabBtnEdit, name: 'edit' },
+        { btn: tabBtnPreview, name: 'preview' },
+        { btn: tabBtnConfig, name: 'config' }
+      ];
+
+      tabs.forEach(t => {
+        if (t.name === activeTab) {
+          t.btn.className = "px-3 py-1 rounded-md transition-all bg-white text-neutral-900 shadow-sm font-semibold";
+        } else {
+          t.btn.className = "px-3 py-1 rounded-md transition-all hover:text-black";
+        }
+      });
+
+      applyResponsiveLayout();
+    }
+
+    function applyResponsiveLayout() {
+      const isDesktop = window.innerWidth >= 1024;
+      if (isDesktop) {
+        viewDocs.style.display = 'flex';
+        viewEdit.style.display = (currentTab === 'config') ? 'none' : 'flex';
+        viewPreview.style.display = (currentTab === 'config') ? 'none' : 'flex';
+        viewConfig.style.display = (currentTab === 'config') ? 'block' : 'none';
+      } else {
+        viewDocs.style.display = (currentTab === 'docs') ? 'flex' : 'none';
+        viewEdit.style.display = (currentTab === 'edit') ? 'flex' : 'none';
+        viewPreview.style.display = (currentTab === 'preview') ? 'flex' : 'none';
+        viewConfig.style.display = (currentTab === 'config') ? 'block' : 'none';
+      }
+    }
+
+    window.addEventListener('resize', applyResponsiveLayout);
+
+    tabBtnDocs.addEventListener('click', () => switchTab('docs'));
+    tabBtnEdit.addEventListener('click', () => switchTab('edit'));
+    tabBtnPreview.addEventListener('click', () => {
+      renderLivePreview();
+      switchTab('preview');
+    });
+    tabBtnConfig.addEventListener('click', () => switchTab('config'));
+
+    // 전역 설정 바인딩
+    const cfgName = document.getElementById('cfg-name');
+    const cfgLogo = document.getElementById('cfg-logo');
+    const cfgDev = document.getElementById('cfg-developer');
+    const cfgVer = document.getElementById('cfg-version');
+    const cfgVid = document.getElementById('cfg-video');
+    const cfgTitle = document.getElementById('cfg-hero-title');
+    const cfgSub = document.getElementById('cfg-hero-sub');
+
+    function syncConfigInputs() {
+      cfgName.value = siteConfig.name;
+      cfgLogo.value = siteConfig.logo;
+      cfgDev.value = siteConfig.developer;
+      cfgVer.value = siteConfig.current_version;
+      cfgVid.value = siteConfig.hero_video;
+      cfgTitle.value = siteConfig.hero_title;
+      cfgSub.value = siteConfig.hero_subtitle;
+    }
+
+    [cfgName, cfgLogo, cfgDev, cfgVer, cfgVid, cfgTitle, cfgSub].forEach(inp => {
+      inp.addEventListener('input', () => {
+        siteConfig.name = cfgName.value.trim() || "Mathit";
+        siteConfig.logo = cfgLogo.value.trim();
+        siteConfig.developer = cfgDev.value.trim() || "Feynerin";
+        siteConfig.current_version = cfgVer.value.trim() || "v0.9.4";
+        siteConfig.hero_video = cfgVid.value.trim();
+        siteConfig.hero_title = cfgTitle.value.trim();
+        siteConfig.hero_subtitle = cfgSub.value.trim();
+        saveStorage();
+        renderLivePreview();
+      });
+    });
+
+    // 마크다운 툴바 버튼
+    document.querySelectorAll('.md-tool-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const prefix = btn.dataset.prefix || '';
+        const suffix = btn.dataset.suffix || '';
+        const insertText = btn.dataset.insert || '';
+        const isCodeblock = btn.dataset.codeblock === 'true';
+
+        const start = editorTextarea.selectionStart;
+        const end = editorTextarea.selectionEnd;
+        const text = editorTextarea.value;
+
+        if (isCodeblock) {
+          const cb = '\n' + codeTick + 'mathit\ncanvas (width: 400, height: 300) {\n  // 코드 작성\n}\n' + codeTick + '\n';
+          editorTextarea.value = text.slice(0, start) + cb + text.slice(end);
+          editorTextarea.selectionStart = editorTextarea.selectionEnd = start + cb.length;
+        } else if (insertText) {
+          editorTextarea.value = text.slice(0, start) + insertText + text.slice(end);
+          editorTextarea.selectionStart = editorTextarea.selectionEnd = start + insertText.length;
+        } else {
+          const selected = text.slice(start, end);
+          const replacement = prefix + selected + suffix;
+          editorTextarea.value = text.slice(0, start) + replacement + text.slice(end);
+          editorTextarea.selectionStart = start + prefix.length;
+          editorTextarea.selectionEnd = start + prefix.length + selected.length;
+        }
+        editorTextarea.focus();
+        onMarkdownChanged();
+      });
+    });
+
+    function updateFolderSelectOptions(targetFolderId) {
+      const currentSelected = targetFolderId !== undefined ? targetFolderId : editorFolderSelect.value;
+      editorFolderSelect.innerHTML = '<option value="">(루트 / 폴더 없음)</option>' +
+        folders.map(f => '<option value="' + f.id + '">' + f.name + '</option>').join('');
+      editorFolderSelect.value = currentSelected || "";
+    }
+
+    // 트리 렌더링
+    function renderTree() {
+      const homePage = pages.find(p => p.isHome) || pages[0];
+      const rootPages = pages.filter(p => !p.isHome && !p.folderId);
+
+      let html = '<div class="mb-4 pb-3 border-b border-neutral-100">' +
+        '<div class="font-semibold text-neutral-400 text-[10px] tracking-wider uppercase mb-1.5">대문 및 시작 페이지</div>' +
+        '<div class="group flex items-center justify-between p-2.5 rounded-xl cursor-pointer transition ' + (homePage.id === activePageId ? 'bg-neutral-900 text-white font-medium' : 'hover:bg-neutral-100 text-neutral-800 border border-neutral-200/80') + '" onclick="selectPage(\'' + homePage.id + '\')">' +
+          '<div class="flex items-center gap-2 truncate"><span class="text-sm">🏠</span><div class="flex flex-col truncate"><span class="font-semibold truncate text-xs">' + homePage.title + '</span><span class="text-[10px] text-neutral-400 font-mono">index.md / index.html</span></div></div>' +
+          '<span class="text-[10px] font-mono px-1.5 py-0.5 rounded ' + (homePage.id === activePageId ? 'bg-neutral-800 text-neutral-200' : 'bg-neutral-100 text-neutral-600') + '">HOME</span>' +
+        '</div></div>';
+
+      if (rootPages.length > 0) {
+        html += '<div class="mb-4"><div class="font-semibold text-neutral-400 text-[10px] tracking-wider uppercase mb-1.5">루트 문서 (폴더 없음)</div><div class="space-y-1">' +
+          rootPages.map(p => '<div class="group flex items-center justify-between p-2 rounded-lg cursor-pointer transition ' + (p.id === activePageId ? 'bg-neutral-900 text-white font-medium' : 'hover:bg-neutral-100 text-neutral-800') + '" onclick="selectPage(\'' + p.id + '\')"><span class="truncate pr-2">' + p.title + '</span><button onclick="event.stopPropagation(); deletePage(\'' + p.id + '\')" class="opacity-0 group-hover:opacity-100 hover:text-red-500 p-1 text-[11px] font-bold" title="문서 삭제">✕</button></div>').join('') +
+        '</div></div>';
+      }
+
+      folders.forEach(folder => {
+        const folderPages = pages.filter(p => !p.isHome && p.folderId === folder.id);
+
+        html += '<div class="mb-4 border border-neutral-200/80 rounded-xl p-2.5 bg-neutral-50/40">' +
+          '<div class="flex items-center justify-between pb-1.5 mb-2 border-b border-neutral-200/60"><div class="flex items-center gap-1.5 truncate"><span>📁</span><span class="font-bold text-neutral-900 truncate">' + folder.name + '</span><span class="text-[10px] text-neutral-400 font-mono">(' + folderPages.length + ')</span></div>' +
+          '<div class="flex items-center gap-1 shrink-0"><button onclick="renameFolder(\'' + folder.id + '\')" class="p-1 hover:bg-neutral-200 text-neutral-500 rounded text-[10px]" title="폴더명 변경">✏️</button><button onclick="deleteFolder(\'' + folder.id + '\')" class="p-1 hover:bg-red-50 hover:text-red-500 text-neutral-400 rounded text-[10px]" title="폴더 및 내부 문서 삭제">✕</button></div></div>' +
+          '<div class="space-y-1 pl-2 border-l-2 border-neutral-200/80 ml-1">' +
+          (folderPages.length === 0 ? '<div class="text-[11px] text-neutral-400 py-1 pl-1">이 폴더에 문서가 없습니다.</div>' :
+            folderPages.map(p => '<div class="group flex items-center justify-between p-1.5 rounded-lg cursor-pointer transition ' + (p.id === activePageId ? 'bg-neutral-900 text-white font-medium' : 'hover:bg-neutral-100 text-neutral-800') + '" onclick="selectPage(\'' + p.id + '\')"><span class="truncate pr-2">' + p.title + '</span><button onclick="event.stopPropagation(); deletePage(\'' + p.id + '\')" class="opacity-0 group-hover:opacity-100 hover:text-red-500 p-1 text-[11px] font-bold" title="문서 삭제">✕</button></div>').join('')
+          ) +
+          '<button onclick="addPageToFolder(\'' + folder.id + '\')" class="w-full text-left mt-1.5 py-1 px-2 rounded hover:bg-neutral-200/60 text-neutral-600 text-[11px] font-medium transition flex items-center gap-1"><span class="text-neutral-400">+</span><span>이 폴더에 새 문서 작성</span></button>' +
+          '</div></div>';
+      });
+
+      treeContainer.innerHTML = html;
+    }
+
+    addFolderBtn.addEventListener('click', () => {
+      const nextNum = folders.length + 1;
+      const defaultName = '0' + nextNum + '-새-폴더';
+      const name = prompt("생성할 폴더 이름을 입력하세요:", defaultName);
+      if (!name || !name.trim()) return;
+
+      const newFolder = { id: "f-" + Date.now(), name: name.trim() };
+      folders.push(newFolder);
+      saveStorage();
+      updateFolderSelectOptions();
+      renderTree();
+    });
+
+    window.renameFolder = function(folderId) {
+      const folder = folders.find(f => f.id === folderId);
+      if (!folder) return;
+
+      const newName = prompt("변경할 폴더 이름을 입력하세요:", folder.name);
+      if (!newName || !newName.trim() || newName.trim() === folder.name) return;
+
+      folder.name = newName.trim();
+      pages.forEach(p => {
+        if (p.folderId === folder.id) {
+          updatePagePaths(p);
+        }
+      });
+
+      saveStorage();
+      updateFolderSelectOptions();
+      renderTree();
+      renderLivePreview();
+    };
+
+    window.deleteFolder = function(folderId) {
+      const folder = folders.find(f => f.id === folderId);
+      if (!folder) return;
+
+      const count = pages.filter(p => p.folderId === folder.id).length;
+      if (!confirm("'" + folder.name + "' 폴더와 그 안의 문서 " + count + "개를 모두 삭제하시겠습니까?")) return;
+
+      folders = folders.filter(f => f.id !== folderId);
+      pages = pages.filter(p => p.folderId !== folderId);
+
+      if (!pages.find(p => p.id === activePageId)) {
+        activePageId = pages[0].id;
+      }
+
+      saveStorage();
+      updateFolderSelectOptions();
+      renderTree();
+      selectPage(activePageId);
+    };
+
+    window.addPageToFolder = function(folderId) {
+      const folder = folders.find(f => f.id === folderId);
+      if (!folder) return;
+
+      const siblingCount = pages.filter(p => p.folderId === folder.id).length + 1;
+      const title = siblingCount + ") 새 문서";
+      const newPage = {
+        id: "page-" + Date.now(),
+        title: title,
+        folderId: folder.id,
+        isHome: false,
+        markdown: "# " + cleanTitle(title) + "\n\n내용을 작성하세요."
+      };
+      updatePagePaths(newPage);
+
+      pages.push(newPage);
+      saveStorage();
+      renderTree();
+      selectPage(newPage.id);
+    };
+
+    addRootPageBtn.addEventListener('click', () => {
+      const newIdx = pages.length;
+      const title = "루트 문서 " + newIdx;
+      const newPage = {
+        id: "page-" + Date.now(),
+        title: title,
+        folderId: null,
+        isHome: false,
+        markdown: "# " + title + "\n\n루트 문서 내용입니다."
+      };
+      updatePagePaths(newPage);
+
+      pages.push(newPage);
+      saveStorage();
+      renderTree();
+      selectPage(newPage.id);
+    });
+
+    window.selectPage = function(pageId) {
+      let page = pages.find(p => p.id === pageId);
+      if (!page) {
+        page = pages[0];
+        activePageId = page.id;
+      } else {
+        activePageId = pageId;
+      }
+
+      editorTitleInput.value = page.title;
+      editorTextarea.value = page.markdown;
+      updateFolderSelectOptions(page.folderId || "");
+
+      if (page.isHome) {
+        folderSelectorWrapper.classList.add('hidden');
+        homeBadgeWrapper.classList.remove('hidden');
+      } else {
+        folderSelectorWrapper.classList.remove('hidden');
+        homeBadgeWrapper.classList.add('hidden');
+      }
+
+      renderTree();
+      renderLivePreview();
+      saveStorage();
+
+      // exmark code.js 이벤트 전파
+      editorTextarea.dispatchEvent(new Event('input', { bubbles: true }));
+      editorTextarea.dispatchEvent(new Event('change', { bubbles: true }));
+
+      if (window.innerWidth < 1024) switchTab('edit');
+    };
+
+    window.deletePage = function(pageId) {
+      const page = pages.find(p => p.id === pageId);
+      if (page && page.isHome) {
+        alert("대문 홈 문서는 삭제할 수 없습니다.");
+        return;
+      }
+      if (!confirm("이 문서를 삭제하시겠습니까?")) return;
+
+      pages = pages.filter(p => p.id !== pageId);
+      activePageId = pages[0].id;
+      saveStorage();
+      renderTree();
+      selectPage(activePageId);
+    };
+
+    editorFolderSelect.addEventListener('change', () => {
+      const page = pages.find(p => p.id === activePageId);
+      if (!page || page.isHome) return;
+
+      const chosenFolderId = editorFolderSelect.value;
+      page.folderId = chosenFolderId || null;
+      updatePagePaths(page);
+
+      saveStorage();
+      renderTree();
+      renderLivePreview();
+    });
+
+    editorTitleInput.addEventListener('input', () => {
+      const page = pages.find(p => p.id === activePageId);
+      if (!page) return;
+
+      page.title = editorTitleInput.value.trim() || "제목 없음";
+      updatePagePaths(page);
+
+      saveStorage();
+      renderTree();
+      renderLivePreview();
+    });
+
+    function onMarkdownChanged() {
+      const page = pages.find(p => p.id === activePageId);
+      if (!page) return;
+
+      page.markdown = editorTextarea.value;
+      saveStorage();
+      renderLivePreview();
+
+      editorTextarea.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    editorTextarea.addEventListener('input', onMarkdownChanged);
+
+    // ----------------------------------------------------
+    // 실시간 미리보기 렌더링
+    // ----------------------------------------------------
+    function renderLivePreview() {
+      try {
+        const groupsMap = {};
+        const allParsedPages = pages.map(p => {
+          const parsed = parseMarkdownClean(p.markdown);
+          const folder = folders.find(f => f.id === p.folderId);
+          const cat = p.isHome ? '홈' : (folder ? folder.name : '루트');
+          
+          if (!p.isHome) {
+            if (!groupsMap[cat]) groupsMap[cat] = [];
+            groupsMap[cat].push({ id: p.id, title: p.title, filePath: p.filePath });
+          }
+
+          return {
+            ...p,
+            category: cat,
+            rawText: p.markdown,
+            html: parsed.html,
+            headings: parsed.headings
+          };
+        });
+
+        const sidebarGroups = Object.keys(groupsMap).map(cat => ({
+          category: cat,
+          items: groupsMap[cat]
+        }));
+
+        const activePage = allParsedPages.find(p => p.id === activePageId) || allParsedPages[0];
+
+        const sharedCss = generateSharedCss();
+        const sharedJs = generateSharedJs(allParsedPages, siteConfig);
+
+        const html = generatePageHtml({
+          currentPage: activePage,
+          config: siteConfig,
+          allPages: allParsedPages,
+          sidebarGroups,
+          isPreview: true,
+          previewSharedJs: sharedJs,
+          previewSharedCss: sharedCss
+        });
+
+        livePreviewFrame.srcdoc = html;
+        previewPageIndicator.textContent = activePage.title + ' (' + activePage.filePath + ')';
+      } catch (err) {
+        console.error("미리보기 렌더링 에러:", err);
+      }
+    }
+
+    // ----------------------------------------------------
+    // 빌드 파일 번들 생성
+    // ----------------------------------------------------
+    function compileAllFiles() {
+      const groupsMap = {};
+      const allParsedPages = pages.map(p => {
+        const parsed = parseMarkdownClean(p.markdown);
+        const folder = folders.find(f => f.id === p.folderId);
+        const cat = p.isHome ? '홈' : (folder ? folder.name : '루트');
+        
+        if (!p.isHome) {
+          if (!groupsMap[cat]) groupsMap[cat] = [];
+          groupsMap[cat].push({ id: p.id, title: p.title, filePath: p.filePath });
+        }
+
+        return {
+          ...p,
+          category: cat,
+          rawText: p.markdown,
+          html: parsed.html,
+          headings: parsed.headings
+        };
+      });
+
+      const sidebarGroups = Object.keys(groupsMap).map(cat => ({
+        category: cat,
+        items: groupsMap[cat]
+      }));
+
+      const sharedCss = generateSharedCss();
+      const sharedJs = generateSharedJs(allParsedPages, siteConfig);
+
+      const filesMap = {
+        'assets/site.css': sharedCss,
+        'assets/site.js': sharedJs,
+        'sitemap.xml': generateSitemapXml(allParsedPages),
+        'robots.txt': generateRobotsTxt(),
+        'llms.txt': generateLlmsTxt(siteConfig, allParsedPages),
+        'llms-full.txt': generateLlmsFullTxt(siteConfig, allParsedPages)
+      };
+
+      for (const page of allParsedPages) {
+        filesMap[page.filePath] = generatePageHtml({
+          currentPage: page,
+          config: siteConfig,
+          allPages: allParsedPages,
+          sidebarGroups,
+          isPreview: false
+        });
+        filesMap[page.rawMdPath] = page.rawText;
+      }
+
+      return filesMap;
+    }
+
+    // 폴더로 내보내기 (File System API + ZIP 폴백)
+    exportBtn.addEventListener('click', async () => {
+      const filesMap = compileAllFiles();
+
+      if ('showDirectoryPicker' in window) {
+        try {
+          const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+          for await (const name of dirHandle.keys()) {
+            await dirHandle.removeEntry(name, { recursive: true });
+          }
+
+          for (const [filePath, content] of Object.entries(filesMap)) {
+            const parts = filePath.split('/');
+            const fileName = parts.pop();
+            let currentDir = dirHandle;
+            for (const f of parts) {
+              currentDir = await currentDir.getDirectoryHandle(f, { create: true });
+            }
+            const fileHandle = await currentDir.getFileHandle(fileName, { create: true });
+            const writable = await fileHandle.createWritable();
+            await writable.write(content);
+            await writable.close();
+          }
+          alert('지정한 폴더에 정적 HTML 사이트와 마크다운 원문, AI용 파일이 완벽하게 저장되었습니다!');
+          return;
+        } catch (err) {
+          if (err.name !== 'AbortError') console.error(err);
+        }
+      }
+
+      const zip = new JSZip();
+      for (const [filePath, content] of Object.entries(filesMap)) {
+        zip.file(filePath, content);
+      }
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = siteConfig.name.toLowerCase() + '-docs.zip';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      alert('모바일 환경에 맞춰 전체 사이트 번들(ZIP)로 안전하게 다운로드되었습니다!');
+    });
+
+    // ----------------------------------------------------
+    // GitHub 연동 및 푸시
+    // ----------------------------------------------------
+    const githubModalBtn = document.getElementById('github-modal-btn');
+    const githubModal = document.getElementById('github-modal');
+    const githubModalClose = document.getElementById('github-modal-close');
+    const githubCancelBtn = document.getElementById('github-cancel-btn');
+    const githubSubmitBtn = document.getElementById('github-submit-btn');
+
+    const ghToken = document.getElementById('gh-token');
+    const ghOwner = document.getElementById('gh-owner');
+    const ghRepo = document.getElementById('gh-repo');
+    const ghBranch = document.getElementById('gh-branch');
+    const ghCommitMsg = document.getElementById('gh-commit-msg');
+    const ghStatusLog = document.getElementById('gh-status-log');
+
+    function loadGhConfig() {
+      try {
+        const raw = localStorage.getItem(GH_STORAGE_KEY);
+        if (raw) {
+          const cfg = JSON.parse(raw);
+          if (cfg.token) ghToken.value = cfg.token;
+          if (cfg.owner) ghOwner.value = cfg.owner;
+          if (cfg.repo) ghRepo.value = cfg.repo;
+          if (cfg.branch) ghBranch.value = cfg.branch;
+        }
+      } catch (e) {}
+    }
+
+    function saveGhConfig() {
+      try {
+        localStorage.setItem(GH_STORAGE_KEY, JSON.stringify({
+          token: ghToken.value.trim(),
+          owner: ghOwner.value.trim(),
+          repo: ghRepo.value.trim(),
+          branch: ghBranch.value.trim() || 'main'
+        }));
+      } catch (e) {}
+    }
+
+    githubModalBtn.addEventListener('click', () => {
+      loadGhConfig();
+      ghStatusLog.classList.add('hidden');
+      ghStatusLog.textContent = '';
+      githubModal.classList.remove('hidden');
+    });
+
+    githubModalClose.addEventListener('click', () => githubModal.classList.add('hidden'));
+    githubCancelBtn.addEventListener('click', () => githubModal.classList.add('hidden'));
+
+    function logGh(msg) {
+      ghStatusLog.classList.remove('hidden');
+      ghStatusLog.textContent += msg + '\n';
+      ghStatusLog.scrollTop = ghStatusLog.scrollHeight;
+    }
+
+    githubSubmitBtn.addEventListener('click', async () => {
+      const token = ghToken.value.trim();
+      const owner = ghOwner.value.trim();
+      const repo = ghRepo.value.trim();
+      const branch = ghBranch.value.trim() || 'main';
+      const commitMsg = ghCommitMsg.value.trim() || 'docs: update documentation via Mathit Studio';
+
+      if (!token || !owner || !repo) {
+        alert('토큰, 저장소 소유자(Owner), 저장소 이름(Repo)을 입력하세요.');
+        return;
+      }
+
+      saveGhConfig();
+      githubSubmitBtn.disabled = true;
+      githubSubmitBtn.textContent = '푸시 진행 중...';
+      ghStatusLog.textContent = '';
+      logGh('GitHub 연동을 시작합니다...');
+
+      try {
+        const filesMap = compileAllFiles();
+        const headers = {
+          'Authorization': 'Bearer ' + token,
+          'Accept': 'application/vnd.github.v3+json',
+          'Content-Type': 'application/json'
+        };
+
+        logGh('1. 브랜치 (' + branch + ') 최신 커밋 확인 중...');
+        const refRes = await fetch('https://api.github.com/repos/' + owner + '/' + repo + '/git/ref/heads/' + branch, { headers });
+        if (!refRes.ok) throw new Error('브랜치 조회 실패 (' + refRes.status + '): 저장소와 토큰 권한을 확인하세요.');
+        const refData = await refRes.json();
+        const latestCommitSha = refData.object.sha;
+
+        logGh('2. 베이스 트리 정보 확인 중...');
+        const commitRes = await fetch('https://api.github.com/repos/' + owner + '/' + repo + '/git/commits/' + latestCommitSha, { headers });
+        const commitData = await commitRes.json();
+        const baseTreeSha = commitData.tree.sha;
+
+        logGh('3. 파일 ' + Object.keys(filesMap).length + '개 Blob 트리 생성 중...');
+        const treeItems = [];
+        for (const [path, content] of Object.entries(filesMap)) {
+          treeItems.push({
+            path: path,
+            mode: '100644',
+            type: 'blob',
+            content: content
+          });
+        }
+
+        const createTreeRes = await fetch('https://api.github.com/repos/' + owner + '/' + repo + '/git/trees', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ base_tree: baseTreeSha, tree: treeItems })
+        });
+        if (!createTreeRes.ok) throw new Error('트리 생성에 실패했습니다.');
+        const newTreeData = await createTreeRes.json();
+
+        logGh('4. 원자적 커밋 생성 중...');
+        const newCommitRes = await fetch('https://api.github.com/repos/' + owner + '/' + repo + '/git/commits', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            message: commitMsg,
+            tree: newTreeData.sha,
+            parents: [latestCommitSha]
+          })
+        });
+        if (!newCommitRes.ok) throw new Error('커밋 생성에 실패했습니다.');
+        const newCommitData = await newCommitRes.json();
+
+        logGh('5. 브랜치 헤드 푸시 중...');
+        const updateRefRes = await fetch('https://api.github.com/repos/' + owner + '/' + repo + '/git/refs/heads/' + branch, {
+          method: 'PATCH',
+          headers,
+          body: JSON.stringify({ sha: newCommitData.sha, force: true })
+        });
+        if (!updateRefRes.ok) throw new Error('브랜치 참조 업데이트에 실패했습니다.');
+
+        logGh('✓ GitHub 저장소에 성공적으로 푸시되었습니다!');
+        alert('GitHub 저장소 (' + owner + '/' + repo + '@' + branch + ')에 성공적으로 푸시되었습니다!');
+        githubModal.classList.add('hidden');
+
+      } catch (err) {
+        console.error(err);
+        logGh('[오류]: ' + err.message);
+        alert('GitHub 오류: ' + err.message);
+      } finally {
+        githubSubmitBtn.disabled = false;
+        githubSubmitBtn.textContent = '저장소에 푸시하기';
+      }
+    });
+
+    // 초기화 버튼
+    resetStorageBtn.addEventListener('click', () => {
+      if (!confirm("모든 폴더와 문서를 초기화하고 기본 상태로 되돌리시겠습니까?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      siteConfig = JSON.parse(JSON.stringify(defaultSiteConfig));
+      folders = JSON.parse(JSON.stringify(defaultFolders));
+      pages = JSON.parse(JSON.stringify(defaultPages));
+      activePageId = "page-home";
+      syncConfigInputs();
+      renderTree();
+      selectPage(pages[0].id);
+    });
+
+    // 안전 기동 샌드박스
+    try {
+      loadStorage();
+      syncConfigInputs();
+      renderTree();
+      selectPage(activePageId);
+    } catch (bootErr) {
+      console.error("초기 기동 오류 복구:", bootErr);
+      siteConfig = JSON.parse(JSON.stringify(defaultSiteConfig));
+      folders = JSON.parse(JSON.stringify(defaultFolders));
+      pages = JSON.parse(JSON.stringify(defaultPages));
+      activePageId = "page-home";
+      syncConfigInputs();
+      renderTree();
+      selectPage("page-home");
+    }
+  </script>
+</body>
+</html>
