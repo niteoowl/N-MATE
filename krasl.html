@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Krasl</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css" />
+
+  <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js"></script>
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #222222;
+      --muted: #71717a;
+      --border: #eaeaea;
+      --header-bg: rgba(255, 255, 255, 0.96);
+      --font-size: 16px;
+      --line-height: 1.75;
+    }
+
+    body.theme-sepia {
+      --bg: #f6f1e7;
+      --fg: #3a3226;
+      --border: #e6decb;
+      --header-bg: rgba(246, 241, 231, 0.96);
+    }
+
+    body.theme-dark {
+      --bg: #161618;
+      --fg: #e4e4e7;
+      --muted: #a1a1aa;
+      --border: #27272a;
+      --header-bg: rgba(22, 22, 24, 0.96);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; overflow-x: hidden;
+      background: var(--bg); color: var(--fg);
+      font-family: 'Pretendard', -apple-system, sans-serif;
+      font-weight: 400; line-height: 1.75; transition: background 0.3s, color 0.3s;
+    }
+    strong, b { font-weight: 600; }
+    button, input, textarea { font-family: inherit; }
+
+    /* 코딩 폰트 & 배경 없는 하이라이트 */
+    pre, code, pre code.hljs {
+      font-family: 'JetBrains Mono', monospace !important;
+      background: transparent !important;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    pre { padding: 12px 0; margin: 16px 0; overflow-x: auto; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    pre code.hljs { padding: 0; }
+    body.theme-dark .hljs { color: #e4e4e7; }
+    body.theme-dark .hljs-keyword { color: #ff7b72; }
+    body.theme-dark .hljs-string { color: #a5d6ff; }
+    body.theme-dark .hljs-title { color: #d2a8ff; }
+
+    /* 상단 고정 헤더 & 아코디언 목차 */
+    .sticky-header {
+      position: fixed; top: 0; left: 0; width: 100%; z-index: 95;
+      background: var(--header-bg); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+      transform: translateY(-100%); opacity: 0; pointer-events: none;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s;
+    }
+    .sticky-header.visible { transform: translateY(0); opacity: 1; pointer-events: auto; }
+    body.ui-hidden .sticky-header { transform: translateY(-100%) !important; opacity: 0 !important; pointer-events: none !important; }
+    body.ui-hidden .hero-bar { opacity: 0; pointer-events: none; }
+
+    .header-row { height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+    .header-left, .header-right { display: flex; align-items: center; gap: 6px; }
+    .header-title { font-size: 16px; font-weight: 600; margin: 0; }
+    .icon-action { background: none; border: none; padding: 6px; cursor: pointer; color: inherit; display: flex; align-items: center; border-radius: 4px; }
+    .icon-action:hover { background: rgba(128, 128, 128, 0.12); }
+
+    .toc-accordion { border-top: 1px solid var(--border); }
+    .toc-current { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 9px 18px; background: none; border: none; color: inherit; font-size: 13px; font-weight: 500; cursor: pointer; text-align: left; }
+    .toc-dropdown { display: none; max-height: 240px; overflow-y: auto; border-top: 1px solid var(--border); padding: 6px 12px; }
+    .toc-dropdown.open { display: block; }
+    .toc-item { display: block; width: 100%; text-align: left; background: none; border: none; padding: 8px 10px; font-size: 13px; color: inherit; opacity: 0.75; cursor: pointer; border-radius: 4px; }
+    .toc-item:hover, .toc-item.active { opacity: 1; font-weight: 600; background: rgba(128, 128, 128, 0.1); }
+    .toc-item.sub { padding-left: 24px; font-size: 12px; }
+
+    /* 상단 커버 */
+    .hero { position: relative; width: 100%; height: 260px; overflow: hidden; transition: height 0.3s; }
+    body.focus-mode .hero { height: 60px; }
+    body.focus-mode .hero-img { opacity: 0.2; }
+    .hero-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-grad { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.35) 45%, transparent 100%); pointer-events: none; }
+    .hero-bar { position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: center; color: #fff; z-index: 2; transition: opacity 0.25s; }
+    .hero-title { margin: 0; font-size: 18px; font-weight: 600; }
+
+    /* 본문 */
+    .article { max-width: 720px; width: 100%; margin: 0 auto; padding: 36px 24px 80px; overflow-x: hidden; }
+    .article-cat { font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 8px; }
+    .article-title { font-size: 26px; font-weight: 600; line-height: 1.35; margin: 0 0 28px; word-break: keep-all; }
+    .article-body { width: 100%; overflow-wrap: break-word; }
+    .article-body * { max-width: 100%; }
+    .article-body h1 { font-size: 22px; font-weight: 600; margin: 40px 0 14px; scroll-margin-top: 108px; }
+    .article-body h2, .article-body h3 { font-size: 18px; font-weight: 600; margin: 28px 0 10px; scroll-margin-top: 108px; }
+    .article-body p, .article-body li { font-size: var(--font-size); line-height: var(--line-height); margin: 0 0 14px; }
+    .article-body ul, .article-body ol { padding-left: 22px; margin: 0 0 18px; font-size: var(--font-size); }
+    .katex-display { overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 8px 0; }
+    .article-body img.diagram-img { display: block; margin: 20px auto; max-width: 100%; height: auto; cursor: zoom-in; }
+    body.show-dividers .article-body p { padding-bottom: 14px; border-bottom: 1px dashed var(--border); }
+    mark.hl { background: #fef08a; color: #111; padding: 1px 2px; border-radius: 2px; }
+
+    /* < > 독스 내비게이션 */
+    .doc-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--border); }
+    .doc-btn { flex: 1; display: flex; align-items: center; gap: 10px; padding: 14px 16px; background: none; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; color: inherit; text-align: left; min-width: 0; }
+    .doc-btn:hover:not(:disabled) { background: rgba(128,128,128,0.06); }
+    .doc-btn:disabled { opacity: 0.35; cursor: default; }
+    .doc-btn.next { justify-content: flex-end; text-align: right; }
+    .doc-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .doc-label { font-size: 11px; opacity: 0.6; }
+    .doc-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* 풀스크린 검색 */
+    .search-overlay { position: fixed; inset: 0; background: #fff; color: #111; z-index: 200; display: flex; flex-direction: column; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+    .search-overlay.open { opacity: 1; pointer-events: auto; }
+    .search-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #eaeaea; }
+    .search-box { flex: 1; display: flex; align-items: center; gap: 8px; background: #f4f4f5; border: 1px solid #e4e4e7; border-radius: 6px; padding: 8px 12px; }
+    .search-box input { flex: 1; border: none; outline: none; background: transparent; font-size: 15px; color: #111; }
+    .search-body { flex: 1; overflow-y: auto; padding: 20px; max-width: 720px; width: 100%; margin: 0 auto; }
+    .search-item { display: block; width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid #f4f4f5; padding: 12px 8px; cursor: pointer; font-size: 14px; color: #27272a; }
+
+    /* 설정 & 에디터 드로어 */
+    .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.35); opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 105; }
+    .backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer { position: fixed; bottom: 0; left: 0; width: 100%; max-height: 85vh; overflow-y: auto; background: #fff; color: #222; border-top: 1px solid #e5e5e5; border-radius: 8px 8px 0 0; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); z-index: 110; padding: 12px 24px 28px; }
+    .drawer.open { transform: translateY(0); box-shadow: 0 -6px 28px rgba(0,0,0,0.12); }
+    .handle-wrap { display: flex; justify-content: center; padding: 4px 0 12px; cursor: pointer; }
+    .handle { width: 36px; height: 4px; background: #d4d4d8; border-radius: 2px; }
+    .drawer-inner { max-width: 720px; margin: 0 auto; }
+    .drawer-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+
+    .seg { display: inline-flex; background: #f4f4f5; padding: 3px; border-radius: 4px; gap: 2px; }
+    .seg-btn { background: transparent; border: none; padding: 6px 12px; font-size: 13px; font-weight: 500; color: #52525b; border-radius: 3px; cursor: pointer; }
+    .seg-btn.active { background: #fff; color: #111; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f4f4f5; font-size: 14px; font-weight: 500; }
+    .slider-wrap { display: flex; align-items: center; gap: 10px; width: 190px; }
+    .range { -webkit-appearance: none; flex: 1; height: 6px; background: #e4e4e7; border-radius: 3px; outline: none; cursor: pointer; }
+    .range::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; background: #fff; border: 2px solid #18181b; border-radius: 4px; cursor: pointer; }
+    .switch { position: relative; width: 40px; height: 22px; display: inline-block; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch-bar { position: absolute; inset: 0; background: #e4e4e7; border-radius: 4px; cursor: pointer; transition: 0.2s; }
+    .switch-bar::before { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; bottom: 3px; background: #fff; border-radius: 2px; transition: 0.2s; }
+    .switch input:checked + .switch-bar { background: #18181b; }
+    .switch input:checked + .switch-bar::before { transform: translateX(18px); }
+
+    .editor-panel { display: none; flex-direction: column; gap: 10px; padding-top: 8px; }
+    .editor-panel.active { display: flex; }
+    .editor-area { width: 100%; min-height: 260px; padding: 12px; border: 1px solid #e4e4e7; border-radius: 4px; font-size: 13px; outline: none; background: #fafafa; resize: vertical; line-height: 1.6; font-family: 'JetBrains Mono', monospace; }
+    .btn-primary { background: #18181b; color: #fff; border: none; padding: 11px; border-radius: 4px; font-size: 14px; font-weight: 500; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <header class="sticky-header" id="stickyHeader">
+    <div class="header-row">
+      <div class="header-left">
+        <button class="icon-action" onclick="history.back()"><iconify-icon icon="solar:arrow-left-linear" style="font-size:20px;"></iconify-icon></button>
+        <h1 class="header-title">Everybody CS</h1>
+      </div>
+      <div class="header-right">
+        <button class="icon-action" onclick="toggleSearch(true)"><iconify-icon icon="solar:magnifer-linear" style="font-size:20px;"></iconify-icon></button>
+        <button class="icon-action" onclick="toggleDrawer(true)"><iconify-icon icon="solar:settings-linear" style="font-size:20px;"></iconify-icon></button>
+      </div>
+    </div>
+    <div class="toc-accordion">
+      <button class="toc-current" onclick="document.getElementById('tocDropdown').classList.toggle('open')">
+        <span id="currentToc">목차</span>
+        <iconify-icon icon="solar:alt-arrow-down-linear"></iconify-icon>
+      </button>
+      <div class="toc-dropdown" id="tocDropdown"></div>
+    </div>
+  </header>
+
+  <header class="hero">
+    <img src="https://i.postimg.cc/TwPJmcRQ/no-eul-eul-balaboneungeon-eonjebwado-jilliji-anhneungeosgatda-empaieoseuteiteubilding-nyuyog-nyuyognyuyog-nyuyog-yeohaeng-migug-yeohaeng-dongbuyeohaeng-migugsaenghwal-yeohaeng-emichida-migug.jpg" alt="커버" class="hero-img">
+    <div class="hero-grad"></div>
+    <div class="hero-bar">
+      <div class="header-left">
+        <button class="icon-action" onclick="history.back()"><iconify-icon icon="solar:arrow-left-linear" style="font-size:20px;"></iconify-icon></button>
+        <h1 class="hero-title">Everybody CS</h1>
+      </div>
+      <div class="header-right">
+        <button class="icon-action" onclick="toggleSearch(true)"><iconify-icon icon="solar:magnifer-linear" style="font-size:20px;"></iconify-icon></button>
+        <button class="icon-action" onclick="toggleDrawer(true)"><iconify-icon icon="solar:settings-linear" style="font-size:20px;"></iconify-icon></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="article" id="articleArea">
+    <div class="article-cat" id="artPart"></div>
+    <h2 class="article-title" id="artTitle"></h2>
+    <div class="article-body" id="artBody"></div>
+
+    <nav class="doc-nav">
+      <button class="doc-btn prev" id="prevBtn" onclick="moveChap(-1)">
+        <iconify-icon icon="solar:alt-arrow-left-linear" style="font-size:18px;"></iconify-icon>
+        <div class="doc-meta"><span class="doc-label">이전</span><span class="doc-title" id="prevTitle">-</span></div>
+      </button>
+      <button class="doc-btn next" id="nextBtn" onclick="moveChap(1)">
+        <div class="doc-meta"><span class="doc-label">다음</span><span class="doc-title" id="nextTitle">-</span></div>
+        <iconify-icon icon="solar:alt-arrow-right-linear" style="font-size:18px;"></iconify-icon>
+      </button>
+    </nav>
+  </main>
+
+  <div class="search-overlay" id="searchOverlay">
+    <div class="search-head">
+      <button class="icon-action" onclick="toggleSearch(false)"><iconify-icon icon="solar:arrow-left-linear" style="font-size:20px;"></iconify-icon></button>
+      <div class="search-box">
+        <iconify-icon icon="solar:magnifer-linear" style="color:#71717a;"></iconify-icon>
+        <input type="text" id="searchInput" placeholder="본문에서 찾을 단어를 입력하세요..." oninput="runSearch(this.value)">
+      </div>
+    </div>
+    <div class="search-body">
+      <p id="searchStatus" style="font-size:13px; color:#71717a; margin:0 0 12px;">검색어를 입력하면 일치하는 문단이 표시됩니다.</p>
+      <div id="searchList"></div>
+    </div>
+  </div>
+
+  <div class="backdrop" id="backdrop" onclick="toggleDrawer(false)"></div>
+  <section class="drawer" id="drawer">
+    <div class="handle-wrap" onclick="toggleDrawer(false)"><div class="handle"></div></div>
+    <div class="drawer-inner">
+      <div class="drawer-top">
+        <div class="seg">
+          <button class="seg-btn active" onclick="switchTab('view', this)">보기 설정</button>
+          <button class="seg-btn" onclick="switchTab('data', this)">데이터 · 집필</button>
+        </div>
+        <button class="icon-action" style="font-size:13px; color:#71717a;" onclick="resetSettings()">초기화</button>
+      </div>
+
+      <div id="tabView">
+        <div class="row">
+          <span>글자 크기</span>
+          <div class="slider-wrap">
+            <input type="range" class="range" id="fontSlider" min="13" max="22" value="16" oninput="setFontSize(this.value)">
+            <span id="fontVal" style="font-size:13px; min-width:34px; text-align:right;">16px</span>
+          </div>
+        </div>
+        <div class="row">
+          <span>줄간격</span>
+          <div class="seg" id="lhSeg">
+            <button class="seg-btn" onclick="setLH(1.5, this)">좁게</button>
+            <button class="seg-btn active" onclick="setLH(1.75, this)">보통</button>
+            <button class="seg-btn" onclick="setLH(2.05, this)">넓게</button>
+          </div>
+        </div>
+        <div class="row">
+          <span>배경 테마</span>
+          <div class="seg" id="themeSeg">
+            <button class="seg-btn active" onclick="setTheme('white', this)">화이트</button>
+            <button class="seg-btn" onclick="setTheme('sepia', this)">미색</button>
+            <button class="seg-btn" onclick="setTheme('dark', this)">다크</button>
+          </div>
+        </div>
+        <div class="row">
+          <span>문단 구분선</span>
+          <label class="switch"><input type="checkbox" id="divToggle" onchange="toggleOpt('dividers', this.checked)"><span class="switch-bar"></span></label>
+        </div>
+        <div class="row">
+          <span>집중 모드</span>
+          <label class="switch"><input type="checkbox" id="focusToggle" onchange="toggleOpt('focus', this.checked)"><span class="switch-bar"></span></label>
+        </div>
+      </div>
+
+      <div id="tabData" class="editor-panel">
+        <textarea class="editor-area" id="rawEditor" placeholder="# 제 1부. ...&#10;# 제 1장. ...&#10;## 1-1. ..."></textarea>
+        <button class="btn-primary" onclick="applyManuscript()">전체 원고 자동 파싱 및 적용</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    mermaid.initialize({ startOnLoad: false, theme: 'default', flowchart: { htmlLabels: false } });
+    Fancybox.bind('[data-fancybox]', {
+      Toolbar: { display: { left: [], middle: ['zoomIn', 'zoomOut', 'reset'], right: ['close'] } },
+      Images: { Panzoom: { maxScale: 10 } }
+    });
+
+    const defaultText = `# 제 1부. 운영체제 기초
+# 제 1장. 프로세스와 스레드의 이해
+운영체제에서 프로세스는 실행 중인 프로그램의 인스턴스입니다. **사과(apple)**처럼 괄호가 포함된 강조도 정상적으로 볼드 처리됩니다.
+
+* 독립된 메모리 공간 (Code, Data, Heap, Stack)
+* 프로세스 간 통신을 위한 **IPC(Inter-Process Communication)** 지원
+
+\`\`\`cpp
+#include <iostream>
+using namespace std;
+
+int main() {
+    cout << "Hello, Everybody CS!" << endl;
+    return 0;
+}
+\`\`\`
+
+## 1-1. 독립된 메모리 공간
+각 프로세스는 메모리를 독립적으로 할당받습니다. 시간 복잡도는 $O(1)$ 또는 $O(n)$으로 표현할 수 있습니다.
+
+\`\`\`svg
+<svg width="240" height="80" viewBox="0 0 240 80" xmlns="http://www.w3.org/2000/svg">
+  <rect x="10" y="15" width="90" height="50" rx="6" fill="#f4f4f5" stroke="#18181b" stroke-width="1.5"/>
+  <text x="55" y="45" font-size="13" text-anchor="middle" fill="#18181b">Process A</text>
+  <rect x="140" y="15" width="90" height="50" rx="6" fill="#f4f4f5" stroke="#18181b" stroke-width="1.5"/>
+  <text x="185" y="45" font-size="13" text-anchor="middle" fill="#18181b">Process B</text>
+  <path d="M100 40 L140 40" stroke="#18181b" stroke-width="1.5" stroke-dasharray="3,3"/>
+</svg>
+\`\`\`
+
+## 1-2. 스레드(Thread) 구조
+스레드는 프로세스 내의 실행 흐름 단위입니다.
+
+\`\`\`mermaid
+graph LR
+  A[프로그램] --> B[프로세스]
+  B --> C[스레드 1]
+  B --> D[스레드 2]
+\`\`\`
+
+# 제 2부. 자료구조와 알고리즘
+# 제 1장. 시간 복잡도와 점근적 표기법
+알고리즘의 효율성을 평가할 때 최악의 경우를 기준으로 삼습니다.
+
+$$T(n) = \\sum_{i=1}^{n} i = \\frac{n(n+1)}{2} = O(n^2)$$
+
+## 1-1. 주요 시간 복잡도 비교
+상수 시간 $O(1)$부터 지수 시간 $O(2^n)$까지 다양한 복잡도가 존재합니다.`;
+
+    let chapters = [], chapIdx = 0, tocItems = [];
+    let cfg = JSON.parse(localStorage.getItem('krasl_cfg')) || { fontSize: 16, lh: 1.75, theme: 'white', dividers: false, focus: false, chapIdx: 0 };
+
+    function saveCfg() { localStorage.setItem('krasl_cfg', JSON.stringify(cfg)); }
+
+    function svgToImg(svgCode) {
+      const a = document.createElement('a');
+      const src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgCode);
+      a.href = src;
+      a.setAttribute('data-fancybox', 'diagram');
+      const img = document.createElement('img');
+      img.className = 'diagram-img';
+      img.src = src;
+      a.appendChild(img);
+      return a;
+    }
+
+    function parseBook(raw) {
+      const res = [];
+      let part = '기본 부', chap = null;
+      for (const line of raw.split('\n')) {
+        const pM = line.match(/^#\s*(제\s*\d+\s*부\.?\s*.*)$/);
+        const cM = line.match(/^#\s*(제\s*\d+\s*장\.?\s*.*)$/);
+        if (pM) part = pM[1].trim();
+        else if (cM) { if (chap) res.push(chap); chap = { part, title: cM[1].trim(), content: '' }; }
+        else { if (!chap) chap = { part, title: '서문', content: '' }; chap.content += line + '\n'; }
+      }
+      if (chap) res.push(chap);
+      return res.length ? res : [{ part: '기본 부', title: '무제', content: raw }];
+    }
+
+    async function loadChap(idx) {
+      chapIdx = Math.min(Math.max(0, idx), chapters.length - 1);
+      cfg.chapIdx = chapIdx;
+      saveCfg();
+
+      const c = chapters[chapIdx];
+      document.getElementById('artPart').textContent = c.part;
+      document.getElementById('artTitle').textContent = c.title;
+      document.getElementById('prevBtn').disabled = chapIdx === 0;
+      document.getElementById('nextBtn').disabled = chapIdx === chapters.length - 1;
+      document.getElementById('prevTitle').textContent = chapIdx > 0 ? chapters[chapIdx - 1].title : '없음';
+      document.getElementById('nextTitle').textContent = chapIdx < chapters.length - 1 ? chapters[chapIdx + 1].title : '없음';
+
+      const svgs = [];
+      let md = c.content.replace(/```svg\s*([\s\S]*?)```/gi, (_, code) => {
+        svgs.push(code.trim());
+        return `\n<div class="svg-slot" data-i="${svgs.length - 1}"></div>\n`;
+      }).replace(/\*\*([^\*\n]+?)\*\*/g, '<strong>$1</strong>');
+
+      const body = document.getElementById('artBody');
+      body.innerHTML = marked.parse(md);
+
+      body.querySelectorAll('.svg-slot').forEach(el => el.replaceWith(svgToImg(svgs[el.dataset.i])));
+
+      const mCodes = body.querySelectorAll('pre code.language-mermaid');
+      for (let i = 0; i < mCodes.length; i++) {
+        const { svg } = await mermaid.render('m-' + Date.now() + '-' + i, mCodes[i].textContent);
+        mCodes[i].parentElement.replaceWith(svgToImg(svg));
+      }
+
+      body.querySelectorAll('pre code:not(.language-mermaid)').forEach(block => hljs.highlightElement(block));
+      renderMathInElement(body, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false });
+      buildToc();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function moveChap(d) { if (chapIdx + d >= 0 && chapIdx + d < chapters.length) loadChap(chapIdx + d); }
+
+    function buildToc() {
+      const dd = document.getElementById('tocDropdown');
+      dd.innerHTML = '';
+      tocItems = [];
+      document.querySelectorAll('#artBody h1, #artBody h2, #artBody h3').forEach((h, i) => {
+        h.id = 'sec-' + i;
+        const btn = document.createElement('button');
+        btn.className = 'toc-item' + (h.tagName !== 'H2' ? ' sub' : '');
+        btn.textContent = h.textContent;
+        btn.onclick = () => { h.scrollIntoView({ behavior: 'smooth' }); dd.classList.remove('open'); };
+        dd.appendChild(btn);
+        tocItems.push({ el: h, btn, text: h.textContent });
+      });
+      document.getElementById('currentToc').textContent = tocItems.length ? tocItems[0].text : '목차 없음';
+    }
+
+    document.getElementById('articleArea').addEventListener('click', (e) => {
+      if (e.target.closest('button, a, img, pre, code')) return;
+      document.body.classList.toggle('ui-hidden');
+    });
+
+    window.addEventListener('scroll', () => {
+      document.getElementById('stickyHeader').classList.toggle('visible', window.scrollY > 120);
+      let cur = tocItems[0];
+      for (const item of tocItems) if (item.el.getBoundingClientRect().top <= 140) cur = item;
+      if (cur) {
+        document.getElementById('currentToc').textContent = cur.text;
+        tocItems.forEach(t => t.btn.classList.toggle('active', t === cur));
+      }
+    });
+
+    function toggleSearch(open) {
+      if (open) toggleDrawer(false);
+      document.getElementById('searchOverlay').classList.toggle('open', open);
+      if (open) setTimeout(() => document.getElementById('searchInput').focus(), 100);
+    }
+
+    function runSearch(q) {
+      const list = document.getElementById('searchList'), status = document.getElementById('searchStatus');
+      list.innerHTML = '';
+      if (!q.trim()) { status.textContent = '검색어를 입력하면 일치하는 문단이 표시됩니다.'; return; }
+      const regex = new RegExp(`(${q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+      let count = 0;
+      document.querySelectorAll('#artBody p, #artBody li').forEach(el => {
+        if (regex.test(el.textContent)) {
+          const btn = document.createElement('button');
+          btn.className = 'search-item';
+          btn.innerHTML = el.textContent.replace(regex, m => { count++; return `<mark class="hl">${m}</mark>`; });
+          btn.onclick = () => { toggleSearch(false); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+          list.appendChild(btn);
+        }
+      });
+      status.textContent = count ? `총 ${count}개의 일치하는 결과를 찾았습니다.` : '검색 결과가 없습니다.';
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById('drawer').classList.toggle('open', open);
+      document.getElementById('backdrop').classList.toggle('open', open);
+    }
+
+    function switchTab(tab, btn) {
+      btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tabView').style.display = tab === 'view' ? 'block' : 'none';
+      document.getElementById('tabData').classList.toggle('active', tab === 'data');
+    }
+
+    function applyManuscript() {
+      const raw = document.getElementById('rawEditor').value;
+      localStorage.setItem('krasl_manuscript', raw);
+      chapters = parseBook(raw);
+      loadChap(0);
+      toggleDrawer(false);
+    }
+
+    function setFontSize(val) {
+      cfg.fontSize = Number(val); saveCfg();
+      document.getElementById('fontSlider').value = val;
+      document.getElementById('fontVal').textContent = val + 'px';
+      document.documentElement.style.setProperty('--font-size', val + 'px');
+      const pct = ((val - 13) / 9) * 100;
+      document.getElementById('fontSlider').style.background = `linear-gradient(to right, #18181b ${pct}%, #e4e4e7 ${pct}%)`;
+    }
+
+    function setLH(val, btn) {
+      cfg.lh = val; saveCfg();
+      document.querySelectorAll('#lhSeg .seg-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.documentElement.style.setProperty('--line-height', val);
+    }
+
+    function setTheme(theme, btn) {
+      cfg.theme = theme; saveCfg();
+      document.querySelectorAll('#themeSeg .seg-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.body.classList.remove('theme-sepia', 'theme-dark');
+      if (theme !== 'white') document.body.classList.add('theme-' + theme);
+    }
+
+    function toggleOpt(key, val) {
+      cfg[key] = val; saveCfg();
+      document.body.classList.toggle(key === 'dividers' ? 'show-dividers' : 'focus-mode', val);
+    }
+
+    function resetSettings() {
+      setFontSize(16);
+      setLH(1.75, document.querySelectorAll('#lhSeg .seg-btn')[1]);
+      setTheme('white', document.querySelectorAll('#themeSeg .seg-btn')[0]);
+      document.getElementById('divToggle').checked = false; toggleOpt('dividers', false);
+      document.getElementById('focusToggle').checked = false; toggleOpt('focus', false);
+    }
+
+    const saved = localStorage.getItem('krasl_manuscript') || defaultText;
+    document.getElementById('rawEditor').value = saved;
+    chapters = parseBook(saved);
+
+    // 저장된 설정 복원
+    setFontSize(cfg.fontSize);
+    setLH(cfg.lh, document.querySelectorAll('#lhSeg .seg-btn')[cfg.lh === 1.5 ? 0 : cfg.lh === 2.05 ? 2 : 1]);
+    setTheme(cfg.theme, document.querySelectorAll('#themeSeg .seg-btn')[cfg.theme === 'sepia' ? 1 : cfg.theme === 'dark' ? 2 : 0]);
+    document.getElementById('divToggle').checked = cfg.dividers; toggleOpt('dividers', cfg.dividers);
+    document.getElementById('focusToggle').checked = cfg.focus; toggleOpt('focus', cfg.focus);
+    loadChap(cfg.chapIdx || 0);
+  </script>
+</body>
+</html>
