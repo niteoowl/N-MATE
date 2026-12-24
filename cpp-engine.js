@@ -275,7 +275,7 @@
     exec(code, stdin = '', opts = {}) {
       const c = this.compile(code, opts);
       if (!c.ok) return { ok: false, diags: c.diags, stdout: '', stderr: c.diags.map(d => `Line ${d.line}: ${d.msg}`).join('\n'), exitCode: 1 };
-      const gen = this.run(c.prog, { stdin, vfs: opts.vfs });
+      const gen = this.run(c.prog, { stdin, batchStdin: true, vfs: opts.vfs });
       let last = null;
       while (true) {
         const step = gen.next();
@@ -329,7 +329,6 @@
     }
     patch(idx, target) { this.bc[idx][1] = target; }
 
-    // Sub-buffer compiler for argument evaluation before overload resolution
     captureSegment(fn) {
       const savedBc = this.bc, savedLm = this.lineMap;
       this.bc = []; this.lineMap = [];
@@ -525,7 +524,6 @@
       return best;
     }
 
-    // Emit buffered arg segments with proper LValue->RValue LOADs, casts, temp refs & default args
     emitCallArgs(fn, segs) {
       for (let i = 0; i < segs.length; i++) {
         const seg = segs[i];
@@ -539,7 +537,6 @@
         if (isRef(pt)) {
           const pBase = baseT(pt);
           if (r.cat !== 1) {
-            // Materialize temporary for const T& or T&&
             if (pBase === 'Cstd::string' && isPtr(r.tid) && stripK(deref(r.tid)) === 'c') {
               const tmpOff = this.allocLocal(pBase);
               const strMeta = this.typeMeta.get(pBase);
@@ -549,7 +546,7 @@
               this.emit('CALL', cstrCtor, 2);
               this.emit('LEA', 1, tmpOff);
             } else if (isClass(pBase) && !this.typeMeta.get(pBase)?.isNativeHandle) {
-              // User struct temp already on stack as address
+              // User struct temp address already on stack
             } else {
               const tmpOff = this.allocLocal(pBase);
               this.emitCast(r.tid, pBase);
@@ -559,10 +556,8 @@
             }
           }
         } else {
-          // Value parameter
           if (r.cat !== 0 && (!isClass(r.tid) || this.typeMeta.get(baseT(r.tid))?.isNativeHandle)) {
-            if (isArr(r.tid)) { /* array decayed already */ }
-            else this.emit('LOAD', baseT(r.tid));
+            if (!isArr(r.tid)) this.emit('LOAD', baseT(r.tid));
           }
           if (baseT(pt) === 'Cstd::string' && isPtr(r.tid) && stripK(deref(r.tid)) === 'c') {
             const tmpOff = this.allocLocal('Cstd::string');
@@ -576,7 +571,6 @@
           }
         }
       }
-      // Emit missing default arguments
       if (fn.defSpans && segs.length < fn.params.length) {
         const savedP = this.p;
         for (let i = segs.length; i < fn.params.length; i++) {
@@ -968,7 +962,7 @@
                 this.emit('LEA', 1, thisOff); this.emit('LOAD', 'j');
                 if (bMeta.off) this.emit('LEA', 2, bMeta.off);
                 this.emitCallArgs(ctorFn, segs);
-                this.emit('CALL', ctorFn.id, segs.length + 1);
+                this.emit('CALL', ctorFn.id, Math.max(segs.length, ctorFn.params.length) + 1);
               }
             }
             this.expect(isBr ? '}' : ')'); this.eat(',');
@@ -1138,8 +1132,8 @@
           } else {
             if (isArr(vTid) && (this.peek()[1] === '{' || this.peek()[0] === 'S')) {
               off = this.allocLocal(vTid); this.initLocalArray(off, vTid);
-            } else if ((hasParen || hasBrace) && isClass(vTid)) {
-              off = this.allocLocal(vTid); this.initLocalClassCtor(off, vTid, hasBrace ? '{' : '(');
+            } else if ((hasParen || hasBrace || (hasEq && this.peek()[1] === '{')) && isClass(vTid)) {
+              off = this.allocLocal(vTid); this.initLocalClassCtor(off, vTid, hasParen ? '(' : '{');
             } else {
               const isBr = this.peek()[1] === '{';
               if (isBr || hasParen) this.next();
@@ -1165,6 +1159,10 @@
                 this.emitCast(rv.tid, vTid);
                 this.emit('LEA', 1, off); this.emit('STK', 2); this.emit('STORE', vTid); this.emit('STK', 1);
               }
+              this.scope.vars.set(name, { mode: 1, off, tid: vTid, isRefVar: isRef(vTid), ce: isConstExpr && r.ce, ceVal: r.val });
+              const m = this.typeMeta.get(baseT(vTid));
+              if (m?.dtor && !isRef(vTid)) { this.emit('LEA', 1, off); this.emit('SCOPE', 1, m.dtor); }
+              name = ''; continue;
             }
             this.scope.vars.set(name, { mode: 1, off, tid: vTid, isRefVar: isRef(vTid), ce: isConstExpr });
             const m = this.typeMeta.get(baseT(vTid));
@@ -1214,13 +1212,30 @@
         while (this.peek()[1] !== closeTok && this.peek()[0] !== 'E') { segs.push(this.captureSegment(() => this.rval(this.expr(2)))); if (!this.eat(',')) break; }
         this.expect(closeTok);
         this.emit('LEA', 1, off);
-        for (const s of segs) this.appendSegment(s);
+        const strCtor = meta.elemTid === 'Cstd::string' ? this.typeMeta.get('Cstd::string').ctors.find(id => this.funcs[id].params[0] === 'PKc') : null;
+        for (const s of segs) {
+          this.appendSegment(s);
+          if (strCtor && isPtr(s.res.tid) && stripK(deref(s.res.tid)) === 'c') {
+            const tOff = this.allocLocal('Cstd::string');
+            this.emit('LEA', 1, tOff); this.emit('STK', 2); this.emit('CALL', strCtor, 2);
+            this.emit('LEA', 1, tOff); this.emit('LOAD', 'j');
+          } else if (meta.elemTid) this.emitCast(s.res.tid, meta.elemTid);
+        }
         this.emit('CALL', meta.initListCtor.id, segs.length + 1);
         return;
       }
       const segs = [];
       while (this.peek()[1] !== closeTok && this.peek()[0] !== 'E') { segs.push(this.captureSegment(() => this.expr(2))); if (!this.eat(',')) break; }
       this.expect(closeTok);
+      if (openTok === '{' && !meta.isNativeHandle && meta.fieldList.length && segs.length <= meta.fieldList.length && meta.ctors.length <= 1) {
+        for (let i = 0; i < segs.length; i++) {
+          const f = meta.fieldList[i];
+          this.emit('LEA', 1, off + f.off); this.appendSegment(segs[i]);
+          const rv = this.rval(segs[i].res); this.emitCast(rv.tid, f.tid);
+          this.emit('STORE', f.tid); this.emit('STK', 1);
+        }
+        return;
+      }
       const ctor = this.resolveOverload(meta.ctors.map(id => this.funcs[id]), segs.map(s => s.res), meta.name);
       this.emit('LEA', 1, off);
       this.emitCallArgs(ctor, segs);
@@ -1675,11 +1690,11 @@
               this.emit('CALL', fn.id, Math.max(segs.length, fn.params.length) + 1);
               left = { tid: stripRef(fn.ret), cat: isRef(fn.ret) ? 1 : 0 };
             } else if (isFuncPtr(left.tid)) {
-              const sig = parseFnSig(left.tid);
+              const sig = parseFnSig(left.tid), fnPtrOff = this.allocLocal('j');
               if (left.cat === 1) this.emit('LOAD', 'j');
+              this.emit('LEA', 1, fnPtrOff); this.emit('STK', 2); this.emit('STORE', 'j'); this.emit('STK', 1);
               for (const s of segs) { this.appendSegment(s); if (s.res.cat !== 0) this.emit('LOAD', baseT(s.res.tid)); }
-              // Move fnPtr above args via CALL/ICALL convention: rotate or push fnPtr after
-              this.emit('ICALL', segs.length);
+              this.emit('LEA', 1, fnPtrOff); this.emit('LOAD', 'j'); this.emit('ICALL', segs.length);
               left = { tid: stripRef(sig.ret), cat: isRef(sig.ret) ? 1 : 0 };
             } else this.err(`Object '${formatType(left.tid)}' is not callable`);
             continue;
@@ -1756,8 +1771,7 @@
             }
             if (fCands.length) {
               const fn = this.resolveOverload(fCands, [left, seg.res], 'operator' + op);
-              this.emitCallArgs(fn, [{ bc: [], lm: [], res: left }, seg]); // left already on stack
-              // Note: left is already emitted on stack; ensure rval if fn.params[0] is value
+              this.emitCallArgs(fn, [{ bc: [], lm: [], res: left }, seg]);
               this.emit('CALL', fn.id, 2);
               left = { tid: stripRef(fn.ret), cat: isRef(fn.ret) ? 1 : 0 }; continue;
             }
@@ -1806,6 +1820,10 @@
       if (t[1] === '++' || t[1] === '--') {
         this.p++; const r = this.expr(17);
         if (r.cat !== 1) this.err('Expression is not assignable');
+        if (isClass(r.tid)) {
+          const fn = this.typeMeta.get(baseT(r.tid))?.methods.get('operator' + t[1])?.[0];
+          if (fn) { this.emit('CALL', fn.id, 1); return { tid: stripRef(fn.ret), cat: isRef(fn.ret) ? 1 : 0 }; }
+        }
         this.emit('UN', `pre${t[1]}`, baseT(r.tid));
         return { tid: baseT(r.tid), cat: 1 };
       }
@@ -1932,7 +1950,6 @@
         while (this.eat('::')) parts.push(this.expect('I')[1]);
         const fullName = parts.join('::'), cleanName = fullName.replace(/^(?:std|PPP)::/, '');
 
-        // std::move(x) intrinsic
         if (cleanName === 'move' && this.peek()[1] === '(') {
           this.next(); const r = this.expr(); this.expect(')');
           return { tid: baseT(r.tid), cat: 2 };
@@ -2163,7 +2180,7 @@
       addNsFn(stdNs, 'stoi', ['KR' + strTid], 'i', (vm, s) => { const n = parseInt(getStr(vm, s), 10); if (isNaN(n)) vm.throwNative('Cstd::invalid_argument', 'stoi'); return n; });
       addNsFn(stdNs, 'stod', ['KR' + strTid], 'd', (vm, s) => { const n = parseFloat(getStr(vm, s)); if (isNaN(n)) vm.throwNative('Cstd::invalid_argument', 'stod'); return n; });
 
-      // Streams (ostream, istream, stringstream, fstream via VFS)
+      // Streams (ostream, istream with on-demand yield, stringstream, fstream)
       const { tid: osTid, meta: osMeta } = addClass(stdNs, 'ostream');
       const { tid: isTid, meta: isMeta } = addClass(stdNs, 'istream');
       const { tid: ossTid, meta: ossMeta } = addClass(stdNs, 'ostringstream');
@@ -2202,9 +2219,16 @@
       stdNs.vars.set('cin', { mode: 0, off: cinAddr, tid: isTid });
       this.streamInitAddrs = { endlAddr, coutAddr, cerrAddr, cinAddr };
 
-      const readTok = (st) => {
-        while (st.pos < st.buf.length && /\s/.test(st.buf[st.pos])) st.pos++;
-        if (st.pos >= st.buf.length) { st.eof = true; st.fail = true; return null; }
+      const ensureInput = (vm, st) => {
+        if (st.kind === 'cin' && !st.eof && st.pos >= st.buf.length && !vm.stdinClosed) throw { __needInput: true };
+      };
+      const readTok = (vm, st) => {
+        while (true) {
+          while (st.pos < st.buf.length && /\s/.test(st.buf[st.pos])) st.pos++;
+          if (st.pos < st.buf.length) break;
+          ensureInput(vm, st);
+          st.eof = true; st.fail = true; return null;
+        }
         const s = st.pos; while (st.pos < st.buf.length && !/\s/.test(st.buf[st.pos])) st.pos++;
         return st.buf.slice(s, st.pos);
       };
@@ -2214,10 +2238,13 @@
           if (st.fail) return self;
           if (pt === 'Rc') {
             while (st.pos < st.buf.length && /\s/.test(st.buf[st.pos])) st.pos++;
-            if (st.pos >= st.buf.length) { st.eof = true; st.fail = true; return self; }
+            if (st.pos >= st.buf.length) {
+              ensureInput(vm, st);
+              st.eof = true; st.fail = true; return self;
+            }
             vm.memWrite(dst, 'c', st.buf.charCodeAt(st.pos++)); return self;
           }
-          const sv = st.pos, tok = readTok(st);
+          const sv = st.pos, tok = readTok(vm, st);
           if (tok === null) return self;
           if (pt === 'R' + strTid) { setStr(vm, dst, tok); return self; }
           const n = pt === 'Ri' ? parseInt(tok, 10) : parseFloat(tok);
@@ -2226,7 +2253,11 @@
         });
       }
       addMethod(isMeta, 'putback', ['c'], 'R' + isTid, (vm, s, ch) => { const st = vm.handles.get(vm.memRead(s, 'j')); st.buf = st.buf.slice(0, st.pos) + String.fromCharCode(ch & 0xff) + st.buf.slice(st.pos); st.fail = false; st.eof = false; return s; });
-      addMethod(isMeta, 'get', ['Rc'], 'R' + isTid, (vm, s, d) => { const st = vm.handles.get(vm.memRead(s, 'j')); if (st.pos >= st.buf.length) { st.eof = true; st.fail = true; return s; } vm.memWrite(d, 'c', st.buf.charCodeAt(st.pos++)); return s; });
+      addMethod(isMeta, 'get', ['Rc'], 'R' + isTid, (vm, s, d) => {
+        const st = vm.handles.get(vm.memRead(s, 'j'));
+        if (st.pos >= st.buf.length) { ensureInput(vm, st); st.eof = true; st.fail = true; return s; }
+        vm.memWrite(d, 'c', st.buf.charCodeAt(st.pos++)); return s;
+      });
       addMethod(isMeta, 'clear', [], 'v', (vm, s) => { const st = vm.handles.get(vm.memRead(s, 'j')); st.fail = false; st.eof = false; });
       addMethod(isMeta, 'fail', [], 'b', (vm, s) => vm.handles.get(vm.memRead(s, 'j')).fail ? 1 : 0);
       addMethod(isMeta, 'eof', [], 'b', (vm, s) => vm.handles.get(vm.memRead(s, 'j')).eof ? 1 : 0);
@@ -2240,7 +2271,7 @@
       ifsMeta.boolConv = isMeta.boolConv; ofsMeta.boolConv = addMethod(ofsMeta, '__bool', [], 'b', () => 1);
       addNsFn(stdNs, 'getline', ['R' + isTid, 'R' + strTid], 'R' + isTid, (vm, isa, sa) => {
         const st = vm.handles.get(vm.memRead(isa, 'j'));
-        if (st.pos >= st.buf.length) { st.eof = true; st.fail = true; return isa; }
+        if (st.pos >= st.buf.length) { ensureInput(vm, st); st.eof = true; st.fail = true; return isa; }
         let nl = st.buf.indexOf('\n', st.pos); if (nl < 0) nl = st.buf.length;
         setStr(vm, sa, st.buf.slice(st.pos, nl)); st.pos = nl < st.buf.length ? nl + 1 : st.buf.length; return isa;
       });
@@ -2301,7 +2332,7 @@
       const makeSeqFactory = (tplName, isCheckedDef = false) => {
         this.stlTemplates.set(tplName, (targs, key) => {
           const elemTid = targs[0].tid, elemSz = Math.max(1, this.sizeofT(elemTid));
-          const meta = { kind: 'class', name: key, size: 4, align: 4, fields: new Map(), fieldList: [], bases: [], vtable: [], ctors: [], dtor: 0, methods: new Map(), convOps: new Map(), isNativeHandle: true };
+          const meta = { kind: 'class', name: key, size: 4, align: 4, fields: new Map(), fieldList: [], bases: [], vtable: [], ctors: [], dtor: 0, methods: new Map(), convOps: new Map(), isNativeHandle: true, elemTid };
           this.typeMeta.set(key, meta);
           const { tid: itTid, meta: itMeta } = addClass(stdNs, `__it_${key}`);
           itMeta.elemTid = elemTid; itMeta.elemSz = elemSz;
@@ -2398,7 +2429,7 @@
         });
       }
 
-      // Adapters: stack, queue, priority_queue & optional<T>
+      // Adapters & optional
       for (const aName of ['stack', 'queue', 'priority_queue']) {
         this.stlTemplates.set(aName, (targs, key) => {
           const t = targs[0].tid;
@@ -2479,11 +2510,12 @@
         });
       }
 
-      // <random>
+      // <random> (FIXED ctor minArgs bug!)
       for (const eng of ['default_random_engine', 'mt19937']) {
         const { meta: em } = addClass(stdNs, eng);
-        em.ctors.push(addMethod(em, eng, ['j'], 'v', (vm, s, seed = 5489) => vm.memWrite(s, 'j', seed)).id);
-        em.ctors[0].minArgs = 0;
+        const ctorFn = addMethod(em, eng, ['j'], 'v', (vm, s, seed = 5489) => vm.memWrite(s, 'j', seed));
+        ctorFn.minArgs = 0;
+        em.ctors.push(ctorFn.id);
         addMethod(em, 'operator()', [], 'j', (vm, s) => {
           let x = vm.memRead(s, 'j') || 1;
           x ^= x << 13; x ^= x >>> 17; x ^= x << 5;
@@ -2493,16 +2525,17 @@
       this.stlTemplates.set('uniform_int_distribution', (targs, key) => {
         const t = targs[0]?.tid || 'i', meta = { kind: 'class', name: key, size: 4, align: 4, fields: new Map(), fieldList: [], bases: [], vtable: [], ctors: [], dtor: 0, methods: new Map(), convOps: new Map(), isNativeHandle: true };
         this.typeMeta.set(key, meta);
-        meta.ctors.push(addMethod(meta, 'uniform_int_distribution', [t, t], 'v', (vm, s, lo = 0, hi = 100) => vm.memWrite(s, 'j', vm.allocHandle({ lo, hi }))).id);
+        const cf = addMethod(meta, 'uniform_int_distribution', [t, t], 'v', (vm, s, lo = 0, hi = 100) => vm.memWrite(s, 'j', vm.allocHandle({ lo, hi })));
+        cf.minArgs = 0; meta.ctors.push(cf.id);
         addMethod(meta, 'operator()', ['z'], t, (vm, s) => { const d = vm.handles.get(vm.memRead(s, 'j')); return Math.floor(Math.random() * (d.hi - d.lo + 1)) + d.lo; });
         return key;
       });
 
-      // <algorithm>, <ranges>, <numeric> (Supports typed stride + lambda callbacks)
+      // <algorithm>, <ranges>, <numeric>
       const regAlgo = (ns) => {
-        const iterMeta = (vm, itTid) => this.typeMeta.get(baseT(itTid)) || { elemTid: 'i', elemSz: 4 };
+        const iterMeta = (itTid) => this.typeMeta.get(baseT(itTid)) || { elemTid: 'i', elemSz: 4 };
         this.stlFnTemplates.set('sort', (_, args) => {
-          const im = iterMeta(null, args[0]?.tid || ''), eT = im.elemTid, sz = im.elemSz;
+          const im = iterMeta(args[0]?.tid || ''), eT = im.elemTid, sz = im.elemSz;
           return regNative('sort', 'sort_' + eT, args.length === 3 ? [args[0].tid, args[1].tid, args[2].tid] : [args[0].tid, args[1].tid], 'v', (vm, b, e, cmp = 0) => {
             const arr = [];
             for (let p = b; p < e; p += sz) arr.push(vm.memRead(p, eT));
@@ -2529,7 +2562,6 @@
       };
       regAlgo(stdNs); regAlgo(rangesNs);
 
-      // <cmath> & <iomanip>
       for (const mFn of ['sqrt', 'sin', 'cos', 'tan', 'abs', 'floor', 'ceil', 'round', 'log', 'log10', 'exp']) addNsFn(stdNs, mFn, ['d'], 'd', (vm, x) => Math[mFn](x));
       addNsFn(stdNs, 'pow', ['d', 'd'], 'd', (vm, a, b) => Math.pow(a, b));
       addNsFn(stdNs, 'abs', ['i'], 'i', (vm, x) => Math.abs(x) | 0);
@@ -2558,10 +2590,8 @@
     '<<': [19, 20], '>>': [19, 20], '+': [21, 22], '-': [21, 22], '*': [23, 24], '/': [23, 24], '%': [23, 24]
   };
 
-  Compiler.prototype._compileTU = Compiler.prototype.compileTU;
-
   // ============================================================================
-  // 5. POLYMORPHIC GENERATOR VM + SHADOW MEMORY + SANITIZER
+  // 5. POLYMORPHIC GENERATOR VM + SHADOW MEMORY + ON-DEMAND CIN
   // ============================================================================
   class VM {
     constructor(prog, opts) {
@@ -2579,7 +2609,9 @@
         this.u8[prog.staticBase + i] = prog.roBytes[i];
         this.shadow[prog.staticBase + i] = 1;
       }
-      this.stdout = ''; this.stderr = ''; this.stdinBuf = opts.stdin || '';
+      this.stdout = ''; this.stderr = '';
+      this.stdinBuf = opts.stdin || '';
+      this.stdinClosed = !!opts.batchStdin;
       this.opStack = []; this.frames = []; this.exVal = null; this.exTid = '';
       this.steps = 0; this.pc = 0;
       this.initRuntimeStreams();
@@ -2735,7 +2767,20 @@
           if (++this.steps > this.opts.maxSteps) throw new RuntimeTrap('Step limit exceeded', this.curLine());
           const prevOut = this.stdout;
           try { this.stepOne(); }
-          catch (ex) { if (ex && ex.__cppEx) this.handleException(); else throw ex; }
+          catch (ex) {
+            if (ex && ex.__needInput) {
+              const inp = yield {
+                status: 'input', line: this.curLine(), stdout: this.stdout, stderr: this.stderr,
+                snapshot: { callStack: this.frames.map(f => f.fn.name), ubWarnings: this.ubWarnings, vfs: this.vfs }
+              };
+              const cinHandle = this.handles.get(this.memRead(this.prog._streamAddrs.cinAddr, 'j'));
+              if (inp === null || inp === undefined) this.stdinClosed = true;
+              else cinHandle.buf += String(inp) + '\n';
+              continue;
+            }
+            if (ex && ex.__cppEx) this.handleException();
+            else throw ex;
+          }
           const ln = this.curLine();
           if (ln !== lastLine || this.stdout !== prevOut) {
             lastLine = ln;
@@ -2775,6 +2820,7 @@
     }
 
     stepOne() {
+      const savedPc = this.pc;
       const ins = this.prog.bc[this.pc++];
       if (!ins) { this.frames.pop(); return; }
       const [op, a, b] = ins, fr = this.frames[this.frames.length - 1], st = this.opStack;
@@ -2814,8 +2860,15 @@
         case 'JZ': { const c = st.pop(); if (b ? !!c : !c) this.pc = a; break; }
         case 'CALL': {
           const args = st.splice(st.length - b, b);
-          if (a < 0) { const r = this.prog.nativeMap.get(a)(this, ...args); if (r !== undefined) st.push(r); }
-          else this.pushFrame(this.prog.funcs[a], args);
+          if (a < 0) {
+            try {
+              const r = this.prog.nativeMap.get(a)(this, ...args);
+              if (r !== undefined) st.push(r);
+            } catch (ex) {
+              if (ex && ex.__needInput) { this.pc = savedPc; st.push(...args); }
+              throw ex;
+            }
+          } else this.pushFrame(this.prog.funcs[a], args);
           break;
         }
         case 'VCALL': {
