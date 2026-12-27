@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>C++ Studio</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.7/ace.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+<script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { display: flex; flex-direction: column; height: 100dvh; background: #000; color: #fff; font-family: -apple-system, BlinkMacSystemFont, sans-serif; overflow: hidden; }
+  .nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: linear-gradient(180deg, #000 0%, rgba(0,0,0,0.75) 100%); position: relative; z-index: 5; min-height: 52px; }
+  .nav-l { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .left { font-size: 16px; font-weight: 600; letter-spacing: -0.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; }
+  .center-title { position: absolute; left: 50%; transform: translateX(-50%); font-size: 16px; font-weight: 600; letter-spacing: -0.3px; pointer-events: none; max-width: 50%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .actions { display: flex; align-items: center; gap: 10px; }
+  button { display: flex; align-items: center; justify-content: center; border: none; background: none; font-size: 20px; padding: 4px; color: rgba(255,255,255,0.45); user-select: none; -webkit-touch-callout: none; }
+  button:active { opacity: 0.3; }
+  .run { color: #fff; font-size: 22px; }
+  #editor { flex: 1; width: 100%; }
+  .ace_editor, .ace_gutter { background: #000 !important; }
+  .wrap { position: relative; }
+  .glass { background: rgba(34,34,36,0.92); backdrop-filter: blur(24px); border: 0.5px solid rgba(255,255,255,0.15); box-shadow: 0 12px 36px rgba(0,0,0,0.75); }
+  .pop { display: none; position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); border-radius: 14px; padding: 6px; z-index: 25; flex-direction: column; gap: 2px; min-width: max-content; }
+  .pop.show { display: flex; }
+  .pop::before { content: ""; position: absolute; top: -5px; left: 50%; transform: translateX(-50%) rotate(45deg); width: 9px; height: 9px; background: rgba(34,34,36,0.95); border-left: 0.5px solid rgba(255,255,255,0.15); border-top: 0.5px solid rgba(255,255,255,0.15); }
+  .pop.right { left: auto; right: -4px; transform: none; max-height: 75dvh; overflow-y: auto; }
+  .pop.right::before { left: auto; right: 12px; }
+  .pop button { color: #fff; font-size: 14px; font-weight: 500; justify-content: flex-start; gap: 10px; padding: 8px 12px; border-radius: 9px; width: 100%; text-align: left; }
+  .pop button:active { background: rgba(255,255,255,0.12); opacity: 1; }
+  .pop ion-icon { font-size: 17px; color: rgba(255,255,255,0.7); flex-shrink: 0; }
+  .pop-sub { font-size: 11px; color: #8e8e93; font-weight: 400; display: block; margin-top: 1px; }
+  .page { position: fixed; inset: 0; background: #000; z-index: 10; display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .page:not(.open), .f-modal:not(.open) { pointer-events: none; }
+  .page.open { transform: translateX(0); }
+
+  #drawerBg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 28; }
+  #drawerBg.open { display: block; }
+  #drawer { position: fixed; inset: 0 auto 0 0; width: 82%; max-width: 320px; background: #111113; border-right: 0.5px solid rgba(255,255,255,0.14); z-index: 29; display: flex; flex-direction: column; transform: translateX(-100%); transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  #drawer.open { transform: translateX(0); }
+  .dr-head { display: flex; align-items: center; justify-content: space-between; padding: 15px 16px; border-bottom: 0.5px solid rgba(255,255,255,0.08); font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+  .dna-box { padding: 11px 14px; border-bottom: 0.5px solid rgba(255,255,255,0.08); background: #161618; }
+  .dna-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; color: #8e8e93; letter-spacing: 0.4px; margin-bottom: 7px; }
+  .dna-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .dna-tag { font-size: 11px; padding: 4px 8px; border-radius: 7px; background: rgba(255,69,58,0.15); color: #ff6961; border: 0.5px solid rgba(255,69,58,0.25); }
+  .dna-tag.ok { background: rgba(48,209,88,0.12); color: #30d158; border-color: rgba(48,209,88,0.2); }
+  .dr-add { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 0.5px solid rgba(255,255,255,0.08); }
+  .dr-add input { flex: 1; min-width: 0; background: rgba(118,118,128,0.22); border: none; border-radius: 11px; padding: 9px 12px; color: #fff; font-size: 14px; outline: none; }
+  .dr-add input::placeholder { color: #8e8e93; }
+  .ios-pill { border-radius: 10px; padding: 8px 11px; font-size: 13px; font-weight: 600; flex-shrink: 0; gap: 4px; }
+  .ios-pill.blue { background: rgba(10,132,255,0.18); color: #0a84ff; }
+  .ios-pill.gray { background: rgba(118,118,128,0.24); color: #e5e5ea; }
+  #fileList { flex: 1; overflow-y: auto; padding: 8px 10px 40px; }
+  .f-row { display: flex; align-items: center; gap: 8px; padding: 10px 10px; border-radius: 11px; margin-bottom: 2px; position: relative; }
+  .f-row.active { background: rgba(255,255,255,0.11); }
+  .f-name { flex: 1; font-size: 14px; font-weight: 500; color: #e5e5ea; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .f-row.active .f-name { color: #fff; font-weight: 600; }
+  .f-rename { flex: 1; background: #2c2c2e; border: 1px solid #0a84ff; border-radius: 7px; padding: 4px 8px; color: #fff; font-size: 14px; outline: none; }
+  .row-more { color: rgba(255,255,255,0.4); font-size: 17px; padding: 4px 6px; flex-shrink: 0; }
+  .folder-children { padding-left: 16px; margin-bottom: 4px; min-height: 8px; }
+  .folder-children.collapsed { display: none; }
+  .folder-children:empty::after { content: "여기로 파일 드래그"; display: block; font-size: 11px; color: #48484a; padding: 6px 10px; }
+  .drag-ghost { opacity: 0.35; background: rgba(10,132,255,0.18) !important; border-radius: 11px; }
+  #rowMenu { display: none; position: fixed; z-index: 40; border-radius: 13px; padding: 5px; min-width: 135px; flex-direction: column; }
+  #rowMenu.show { display: flex; }
+  #rowMenu button { color: #fff; font-size: 14px; justify-content: flex-start; gap: 9px; padding: 9px 12px; border-radius: 8px; width: 100%; }
+  #rowMenu button:active { background: rgba(255,255,255,0.12); opacity: 1; }
+
+  .sel-acts { display: flex; gap: 6px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+  .sel-acts.show { opacity: 1; pointer-events: auto; }
+  .pill-btn { background: rgba(255,255,255,0.14); color: #fff; border-radius: 99px; padding: 5px 11px; font-size: 12px; font-weight: 500; gap: 4px; }
+  #docView, #docEdit { flex: 1; width: 100%; overflow-y: auto; padding: 12px 18px 90px; font-size: 15px; line-height: 1.7; color: #e5e5ea; word-break: break-word; }
+  #docEdit { display: none; background: #000; border: none; outline: none; resize: none; font-family: ui-monospace, Menlo, monospace; font-size: 14px; color: #fff; }
+  #doc.editing #docView { display: none; }
+  #doc.editing #docEdit { display: block; }
+  #docView h1, #docView h2, #docView h3, #docView h4 { color: #fff; margin: 20px 0 10px; line-height: 1.35; }
+  #docView h1 { font-size: 22px; padding-bottom: 6px; border-bottom: 0.5px solid rgba(255,255,255,0.14); }
+  #docView h2 { font-size: 18px; padding-bottom: 4px; border-bottom: 0.5px solid rgba(255,255,255,0.08); }
+  #docView h3 { font-size: 16px; }
+  #docView p { margin-bottom: 12px; }
+  #docView ul, #docView ol { margin-bottom: 12px; padding-left: 20px; }
+  #docView li { margin: 4px 0; }
+  #docView li input[type="checkbox"] { accent-color: #0a84ff; margin-right: 6px; transform: scale(1.1); }
+  #docView blockquote { border-left: 3px solid #636366; background: rgba(255,255,255,0.04); padding: 10px 14px; border-radius: 0 10px 10px 0; margin: 12px 0; color: #aeaeb2; }
+  #docView blockquote.callout-note { border-left-color: #0a84ff; background: rgba(10,132,255,0.1); }
+  #docView blockquote.callout-tip { border-left-color: #30d158; background: rgba(48,209,88,0.1); }
+  #docView blockquote.callout-warn { border-left-color: #ffd60a; background: rgba(255,214,10,0.1); }
+  #docView blockquote.callout-danger { border-left-color: #ff453a; background: rgba(255,69,58,0.1); }
+  #docView hr { border: none; border-top: 0.5px solid rgba(255,255,255,0.18); margin: 20px 0; }
+  #docView a { color: #0a84ff; text-decoration: none; }
+  #docView img { max-width: 100%; border-radius: 12px; margin: 10px 0; }
+  #docView del { color: #8e8e93; }
+  #docView details { background: #141416; border: 0.5px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 14px; margin: 12px 0; }
+  #docView summary { font-weight: 600; color: #fff; cursor: pointer; }
+  #docView table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; margin: 14px 0; font-size: 13px; }
+  #docView th, #docView td { border: 0.5px solid rgba(255,255,255,0.16); padding: 8px 11px; text-align: left; }
+  #docView th { background: #1c1c1e; color: #fff; font-weight: 600; }
+  #docView :not(pre) > code { font-family: ui-monospace, Menlo, monospace; font-size: 13px; background: rgba(118,118,128,0.24); color: #ff9f0a; padding: 2px 6px; border-radius: 6px; }
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 6px 0; margin: 10px 0; }
+  .doc-code-wrap { position: relative; margin: 12px 0; }
+  .doc-code-wrap pre, .q-stage pre { border-radius: 12px; overflow-x: auto; background: #141416; padding: 14px; }
+  .doc-code-wrap pre { padding-top: 34px; }
+  .doc-code-wrap pre code, .q-stage code { font-family: ui-monospace, Menlo, monospace; font-size: 13px; background: none; color: inherit; padding: 0; }
+  .code-more { position: absolute; top: 6px; right: 8px; font-size: 18px; color: rgba(255,255,255,0.55); background: rgba(255,255,255,0.08); border-radius: 8px; padding: 3px 6px; z-index: 2; }
+  .code-pop { display: none; position: absolute; top: 34px; right: 8px; border-radius: 12px; padding: 5px; z-index: 18; flex-direction: column; min-width: 155px; }
+  .code-pop.show { display: flex; }
+  .code-pop button { color: #fff; font-size: 13px; justify-content: flex-start; gap: 8px; padding: 8px 10px; border-radius: 8px; width: 100%; }
+  .code-pop button:active { background: rgba(255,255,255,0.12); opacity: 1; }
+  mark.hl { background: rgba(255,214,10,0.3); color: #fff; border-radius: 3px; }
+  mark.hl.cur { background: #ffd60a; color: #000; }
+  mark.md-hl { background: rgba(255,214,10,0.28); color: #fff; padding: 0 3px; border-radius: 4px; }
+
+  #docBar { position: absolute; bottom: 20px; left: 50%; transform: translate(-50%, 150%); transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); display: flex; gap: 20px; padding: 10px 22px; border-radius: 99px; z-index: 15; }
+  #docBar.show { transform: translate(-50%, 0); }
+  #docBar button { color: #fff; font-size: 20px; }
+  #docSearch { display: none; position: absolute; bottom: 76px; left: 14px; right: 14px; padding: 8px 12px; border-radius: 16px; align-items: center; gap: 8px; z-index: 16; }
+  #docSearch.show { display: flex; }
+  #docSearch input { flex: 1; background: none; border: none; outline: none; color: #fff; font-size: 14px; }
+  #docSearch span { font-size: 12px; color: #8e8e93; }
+  .f-modal { position: fixed; left: 10px; right: 10px; bottom: 14px; border-radius: 26px; z-index: 30; transform: translateY(135%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); display: flex; flex-direction: column; max-height: 82dvh; overflow: hidden; }
+  .f-modal.open { transform: translateY(0); }
+  .s-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 0.5px solid rgba(255,255,255,0.08); font-size: 15px; font-weight: 600; }
+  .toc-list { overflow-y: auto; padding: 6px 14px 16px; }
+  .toc-item { padding: 10px 6px; font-size: 14px; color: #e5e5ea; border-bottom: 0.5px solid rgba(255,255,255,0.06); }
+  #aiModal { background: #171717; border: 0.5px solid rgba(255,255,255,0.12); box-shadow: 0 18px 48px rgba(0,0,0,0.85); height: 74dvh; }
+  #chatLog { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .gpt-home { margin: auto 0; display: flex; flex-direction: column; gap: 14px; }
+  .gpt-hero { text-align: center; font-size: 18px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+  .gpt-suggest { display: flex; flex-direction: column; gap: 8px; }
+  .gpt-suggest button { justify-content: flex-start; gap: 10px; background: #212121; color: #e5e5ea; padding: 12px 14px; border-radius: 14px; font-size: 14px; text-align: left; font-weight: 400; border: 0.5px solid rgba(255,255,255,0.06); }
+  .gpt-suggest ion-icon { font-size: 17px; color: #9b9b9b; flex-shrink: 0; }
+  .msg { max-width: 85%; padding: 10px 14px; border-radius: 18px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+  .msg.ai { align-self: flex-start; background: #242424; color: #ececec; }
+  .msg.me { align-self: flex-end; background: #2f2f2f; color: #fff; }
+  .composer { margin: 4px 12px 12px; background: #2f2f2f; border-radius: 24px; padding: 6px; display: flex; flex-direction: column; }
+  .quote-in { display: none; align-items: center; gap: 8px; padding: 6px 10px 8px; border-bottom: 0.5px solid rgba(255,255,255,0.08); margin-bottom: 4px; font-size: 12px; color: #b4b4b4; }
+  .quote-in.show { display: flex; }
+  .quote-in span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-row { display: flex; align-items: flex-end; gap: 8px; padding: 2px 2px 2px 10px; }
+  #aiIn { flex: 1; background: none; border: none; outline: none; color: #fff; font-size: 15px; line-height: 1.4; max-height: 120px; resize: none; font-family: inherit; padding: 5px 0; overflow-y: auto; }
+  .send { background: #fff; color: #000; border-radius: 50%; width: 32px; height: 32px; font-size: 17px; flex-shrink: 0; }
+  .list-body { flex: 1; overflow-y: auto; padding: 8px 18px 40px; }
+  .deck-row { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; border-bottom: 0.5px solid rgba(255,255,255,0.1); gap: 12px; }
+  .deck-info { flex: 1; }
+  .deck-title { font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+  .deck-meta { font-size: 13px; color: #8e8e93; }
+  .prog { height: 2px; background: rgba(255,255,255,0.1); width: 100%; }
+  .prog > div { height: 100%; background: #fff; transition: width 0.25s; }
+  .q-stage { flex: 1; overflow-y: auto; padding: 22px 20px 100px; display: flex; flex-direction: column; }
+  .q-num { font-size: 13px; font-weight: 600; color: #8e8e93; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .q-txt { font-size: 18px; font-weight: 600; line-height: 1.5; margin-bottom: 14px; white-space: pre-wrap; color: #fff; }
+  .q-hint { display: none; font-size: 13px; color: #ffd60a; margin-bottom: 14px; line-height: 1.5; align-items: center; gap: 6px; }
+  .q-hint.show { display: flex; }
+  .q-opts { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+  .q-opt, .p-line, .bug-line { justify-content: flex-start; text-align: left; background: #161618; color: #e5e5ea; padding: 13px 15px; border-radius: 14px; font-size: 14px; border: 1px solid rgba(255,255,255,0.08); width: 100%; line-height: 1.45; }
+  .p-line, .bug-line { font-family: ui-monospace, Menlo, monospace; font-size: 13px; padding: 10px 12px; border-radius: 10px; }
+  .p-box { min-height: 60px; border: 1px dashed rgba(255,255,255,0.18); border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .sel { background: rgba(10,132,255,0.2) !important; border-color: #0a84ff !important; color: #fff !important; }
+  .ok { background: rgba(48,209,88,0.16) !important; border-color: #30d158 !important; color: #30d158 !important; }
+  .no { background: rgba(255,69,58,0.16) !important; border-color: #ff453a !important; color: #ff453a !important; }
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+  .match-col { display: flex; flex-direction: column; gap: 8px; }
+  .q-in { display: flex; gap: 8px; margin-top: 8px; }
+  .q-in input { flex: 1; background: #161618; border: 0.5px solid rgba(255,255,255,0.16); border-radius: 14px; padding: 13px 15px; color: #fff; font-size: 15px; outline: none; }
+  .q-in button, .act-btn { background: #fff; color: #000; border-radius: 14px; padding: 13px 18px; font-size: 14px; font-weight: 600; }
+  .q-exp { display: none; margin-top: 20px; font-size: 14px; line-height: 1.6; color: #b4b4b8; white-space: pre-wrap; }
+  .q-exp.show { display: block; }
+  .q-next { position: absolute; bottom: 22px; left: 20px; right: 20px; background: #fff; color: #000; border-radius: 99px; padding: 14px; font-size: 15px; font-weight: 600; display: none; }
+  .q-next.show { display: flex; }
+  .sm2-row { display: none; gap: 8px; margin-top: 16px; }
+  .sm2-row.show { display: flex; }
+  .sm2-row button { flex: 1; background: #1c1c1e; color: #fff; font-size: 13px; padding: 10px; border-radius: 12px; border: 0.5px solid rgba(255,255,255,0.12); }
+  .paste-modal { background: #1c1c1e; border: 0.5px solid rgba(255,255,255,0.16); padding-bottom: 14px; }
+  .paste-modal textarea { margin: 12px; height: 150px; background: #000; border: 0.5px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 12px; color: #fff; font-family: ui-monospace, Menlo, monospace; font-size: 13px; resize: none; outline: none; }
+  .cloze-code { background: #141416; border: 0.5px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 18px 16px; font-family: ui-monospace, Menlo, monospace; font-size: 14px; line-height: 2.35; overflow-x: auto; white-space: pre-wrap; color: #d4d4d4; margin-bottom: 20px; }
+  .slot { display: inline-flex; align-items: center; justify-content: center; height: 26px; min-width: 64px; padding: 0 10px; margin: 0 3px; border-radius: 8px; background: #262629; color: #fff; border: 1px solid rgba(255,255,255,0.22); font-family: inherit; font-size: 13px; font-weight: 600; vertical-align: middle; line-height: 1; }
+  .slot.cur { border-color: #0a84ff; background: rgba(10,132,255,0.22); box-shadow: 0 0 0 2px rgba(10,132,255,0.2); }
+  .tok-bank { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+  .tok { background: #1c1c1e; color: #fff; padding: 10px 15px; border-radius: 12px; font-family: ui-monospace, Menlo, monospace; font-size: 14px; border: 0.5px solid rgba(255,255,255,0.16); }
+  .t-code { flex: 1; overflow-y: auto; padding: 10px 14px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+  .t-line { display: flex; gap: 10px; padding: 5px 8px; border-radius: 6px; border-left: 2px solid transparent; color: #8e8e93; white-space: pre-wrap; }
+  .t-line.active { background: rgba(10,132,255,0.18); border-left-color: #0a84ff; color: #fff; }
+  .t-panel { background: #141416; border-top: 0.5px solid rgba(255,255,255,0.12); padding: 12px 16px 22px; display: flex; flex-direction: column; gap: 8px; }
+  .mem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mem-box { background: #1c1c1e; border-radius: 10px; padding: 8px 10px; border: 0.5px solid rgba(255,255,255,0.08); }
+  .mem-lbl { font-size: 10px; font-weight: 700; color: #8e8e93; letter-spacing: 0.5px; margin-bottom: 5px; }
+  .t-vars { display: flex; flex-wrap: wrap; gap: 5px; }
+  .t-var { background: #2c2c2e; padding: 3px 8px; border-radius: 6px; font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: #e5e5ea; }
+  .t-var.chg { background: rgba(255,214,10,0.2); color: #ffd60a; }
+  .t-ctrl { display: flex; align-items: center; gap: 12px; }
+  .t-ctrl input { flex: 1; accent-color: #fff; }
+  .cnt-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 14px 16px 8px; }
+  .cnt-grid button { background: #2c2c2e; color: #fff; border-radius: 12px; padding: 12px 0; font-size: 14px; font-weight: 600; }
+  .sec-pick { display: flex; gap: 6px; padding: 10px 12px 0; overflow-x: auto; }
+  .sec-pick button { background: #2c2c2e; color: #aeaeb2; font-size: 12px; padding: 6px 11px; border-radius: 99px; flex-shrink: 0; }
+  .sec-pick button.on { background: #fff; color: #000; font-weight: 600; }
+  #errToast { display: none; position: fixed; top: 56px; left: 12px; right: 12px; background: #ff453a; color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 12px; z-index: 99; }
+</style>
+</head>
+<body>
+<div id="errToast" onclick="this.style.display='none'"></div>
+
+<div class="nav">
+  <div class="nav-l">
+    <button onclick="toggleDrawer(true)" style="color:#fff;font-size:21px"><ion-icon name="menu"></ion-icon></button>
+    <div id="curFileName" class="left">main.cpp</div>
+  </div>
+  <div class="actions">
+    <div class="wrap">
+      <button id="bookBtn"><ion-icon name="book"></ion-icon></button>
+      <div id="docPop" class="pop glass">
+        <button onclick="openDoc(true)"><ion-icon name="create"></ion-icon><div>마크다운 편집</div></button>
+        <button onclick="run('note')"><ion-icon name="sparkles"></ion-icon><div>현재 코드 → 학습 노트</div></button>
+      </div>
+    </div>
+    <div class="wrap">
+      <button id="labBtn"><ion-icon name="layers"></ion-icon></button>
+      <div id="labPop" class="pop glass">
+        <button onclick="newLab()"><ion-icon name="sparkles"></ion-icon><div>현재 코드 → 빈칸 훈련</div></button>
+        <button onclick="openLab()"><ion-icon name="folder-open"></ion-icon><div>훈련 목록 열기</div></button>
+      </div>
+    </div>
+    <button onclick="openQuiz()"><ion-icon name="extension-puzzle"></ion-icon></button>
+    <button onclick="editor.undo()"><ion-icon name="arrow-undo"></ion-icon></button>
+    <button onclick="editor.redo()"><ion-icon name="arrow-redo"></ion-icon></button>
+    <div class="wrap">
+      <button id="runBtn" class="run"><ion-icon name="play"></ion-icon></button>
+      <div id="runPop" class="pop right glass">
+        <button onclick="run('exec')"><ion-icon name="terminal"></ion-icon><div>바로 실행<span class="pop-sub">g++ 결과만 빠르게 확인</span></div></button>
+        <button onclick="openPrimm()"><ion-icon name="eye"></ion-icon><div>결과 맞히기 → 실행<span class="pop-sub">출력 먼저 예측하고 검증</span></div></button>
+        <button onclick="run('explain_exec')"><ion-icon name="reader"></ion-icon><div>에러·결과 쉽게 풀기<span class="pop-sub">실행 결과 + 초보자 해설</span></div></button>
+        <button onclick="startSabotage()"><ion-icon name="flame"></ion-icon><div>내 코드 사보타주<span class="pop-sub">AI가 내 코드에 몰래 심은 버그 찾기</span></div></button>
+        <button onclick="startLie()"><ion-icon name="shield-half"></ion-icon><div>거짓말하는 AI 감별<span class="pop-sub">그럴듯한 가짜 리뷰 속 함정 찾기</span></div></button>
+        <button onclick="startTraceGPT()"><ion-icon name="pulse"></ion-icon><div>메모리 흐름 보기<span class="pop-sub">Stack·Heap 단계별 디버거</span></div></button>
+        <button onclick="openFeynman(true)"><ion-icon name="mic"></ion-icon><div>내 설명 점검받기<span class="pop-sub">백지 복습 · 역으로 설명하기</span></div></button>
+        <button onclick="run('socrates')"><ion-icon name="help-buoy"></ion-icon><div>질문으로 원리 깨치기<span class="pop-sub">답 대신 질문으로 사고 훈련</span></div></button>
+        <button onclick="run('trace')"><ion-icon name="git-network"></ion-icon><div>흐름도 그리기<span class="pop-sub">Mermaid 실행 구조도</span></div></button>
+        <button onclick="run('perf')"><ion-icon name="speedometer"></ion-icon><div>속도·메모리 최적화<span class="pop-sub">복잡도 · 복사 · 누수 진단</span></div></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="editor"></div>
+
+<!-- Left Portfolio + Genome Sidebar -->
+<div id="drawerBg" onclick="toggleDrawer(false)"></div>
+<div id="drawer">
+  <div class="dr-head">
+    <span>포트폴리오</span>
+    <button onclick="toggleDrawer(false)" style="color:#8e8e93"><ion-icon name="close"></ion-icon></button>
+  </div>
+  <div class="dna-box">
+    <div class="dna-top">
+      <span>나의 취약점 DNA</span>
+      <button onclick="quizFromGenome()" style="font-size:11px;color:#0a84ff;padding:0;font-weight:600">약점 저격 퀴즈</button>
+    </div>
+    <div id="dnaTags" class="dna-tags"></div>
+  </div>
+  <div class="dr-add">
+    <input id="newNameIn" placeholder="이름 입력..." onkeydown="if(event.key==='Enter')addItem('file')">
+    <button class="ios-pill blue" onclick="addItem('file')">파일</button>
+    <button class="ios-pill gray" onclick="addItem('folder')">폴더</button>
+  </div>
+  <div id="fileList"></div>
+  <div id="rowMenu" class="glass">
+    <button onclick="startRename()"><ion-icon name="pencil-outline"></ion-icon>이름 변경</button>
+    <button onclick="deleteNode()" style="color:#ff453a"><ion-icon name="trash-outline" style="color:#ff453a"></ion-icon>삭제</button>
+  </div>
+</div>
+
+<!-- Docs Page -->
+<div id="doc" class="page">
+  <div class="nav">
+    <button onclick="closeDoc()" style="color:#fff"><ion-icon name="chevron-back"></ion-icon></button>
+    <div class="center-title">Docs</div>
+    <div id="selActs" class="sel-acts">
+      <button class="pill-btn" onmousedown="event.preventDefault()" onclick="openAi(true)">질문</button>
+      <button class="pill-btn" onmousedown="event.preventDefault()" onclick="quizFromSel()">퀴즈</button>
+    </div>
+  </div>
+  <div id="docView"></div>
+  <textarea id="docEdit" placeholder="마크다운 및 LaTeX($...$, $$...$$)을 붙여넣으세요..."></textarea>
+
+  <div id="docSearch" class="glass">
+    <ion-icon name="search" style="font-size:16px;color:#8e8e93"></ion-icon>
+    <input id="searchIn" placeholder="문서 내 검색..." oninput="doSearch(this.value)">
+    <span id="searchCnt"></span>
+    <button onclick="nextMatch()" style="color:#fff;font-size:17px"><ion-icon name="chevron-down"></ion-icon></button>
+    <button onclick="toggleSearch(false)" style="color:#8e8e93;font-size:18px"><ion-icon name="close"></ion-icon></button>
+  </div>
+
+  <div id="docBar" class="glass">
+    <button onclick="toggleSearch()"><ion-icon name="search"></ion-icon></button>
+    <button onclick="openToc()"><ion-icon name="list"></ion-icon></button>
+    <button onclick="openFeynman(false)"><ion-icon name="mic"></ion-icon></button>
+    <button onclick="openAi(false)"><ion-icon name="sparkles"></ion-icon></button>
+  </div>
+
+  <div id="tocSheet" class="f-modal glass">
+    <div class="s-head"><span>차례</span><button onclick="tocSheet.classList.remove('open')" style="color:#8e8e93"><ion-icon name="close"></ion-icon></button></div>
+    <div id="tocList" class="toc-list"></div>
+  </div>
+
+  <div id="aiModal" class="f-modal">
+    <div class="s-head" style="border:none">
+      <span style="color:#b4b4b4;font-size:14px">ChatGPT</span>
+      <button onclick="closeAi()" style="color:#8e8e93"><ion-icon name="close"></ion-icon></button>
+    </div>
+    <div id="chatLog"></div>
+    <div class="composer">
+      <div id="quoteIn" class="quote-in">
+        <ion-icon name="return-down-forward" style="font-size:14px;color:#8e8e93;flex-shrink:0"></ion-icon>
+        <span id="quoteTxt"></span>
+        <button onclick="clearQuote()" style="font-size:16px;color:#8e8e93;padding:0"><ion-icon name="close"></ion-icon></button>
+      </div>
+      <div class="bar-row">
+        <textarea id="aiIn" rows="1" placeholder="무엇이든 물어보세요" oninput="autoGrow(this);LS.setItem('ai_draft',this.value)"></textarea>
+        <button class="send" onclick="sendAi()"><ion-icon name="arrow-up"></ion-icon></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Code Lab Page -->
+<div id="lab" class="page">
+  <div class="nav">
+    <button onclick="closeLab()" style="color:#fff"><ion-icon name="chevron-back"></ion-icon></button>
+    <div class="center-title">Code Lab</div>
+    <div style="display:flex;gap:10px">
+      <button onclick="toggleLabDsl(true)" style="color:rgba(255,255,255,0.6);font-size:18px"><ion-icon name="clipboard"></ion-icon></button>
+      <button onclick="newLab()" style="color:#fff;font-size:24px"><ion-icon name="add"></ion-icon></button>
+    </div>
+  </div>
+  <div id="labList" class="list-body"></div>
+
+  <div id="labPlay" class="page" style="z-index:12">
+    <div class="nav">
+      <button onclick="exitLabDeck()" style="color:#fff"><ion-icon name="chevron-back"></ion-icon></button>
+      <div id="labHead" class="center-title">Code Lab</div>
+      <div id="labProg" style="font-size:13px;color:#8e8e93"></div>
+    </div>
+    <div class="prog"><div id="labProgBar"></div></div>
+    <div id="labStage" class="q-stage"></div>
+    <button id="labNext" class="q-next" onclick="nextLab()">다음 단계</button>
+  </div>
+
+  <div id="labDslModal" class="f-modal paste-modal">
+    <div class="s-head"><span>Code Lab DSL 붙여넣기</span><button onclick="toggleLabDsl(false)" style="color:#8e8e93"><ion-icon name="close"></ion-icon></button></div>
+    <textarea id="labDslIn" placeholder="ChatGPT가 작성한 빈칸 코딩 DSL을 붙여넣으세요..." oninput="LS.setItem('lab_draft',this.value)"></textarea>
+    <div style="padding:0 12px"><button class="act-btn" onclick="applyLabDsl()" style="width:100%">훈련 추가</button></div>
+  </div>
+</div>
+
+<!-- High-Freedom Quiz Page -->
+<div id="quiz" class="page">
+  <div class="nav">
+    <button onclick="closeQuiz()" style="color:#fff"><ion-icon name="chevron-back"></ion-icon></button>
+    <div class="center-title">Quiz</div>
+    <div style="display:flex;gap:10px">
+      <button onclick="toggleDsl(true)" style="color:rgba(255,255,255,0.6);font-size:18px"><ion-icon name="clipboard"></ion-icon></button>
+      <button onclick="askQuizCount()" style="color:#fff;font-size:24px"><ion-icon name="add"></ion-icon></button>
+    </div>
+  </div>
+  <div id="quizList" class="list-body"></div>
+
+  <div id="quizPlay" class="page" style="z-index:12">
+    <div class="nav">
+      <button onclick="exitDeck()" style="color:#fff"><ion-icon name="chevron-back"></ion-icon></button>
+      <div id="deckHead" class="center-title">Quiz</div>
+      <div id="deckProg" style="font-size:13px;color:#8e8e93"></div>
+    </div>
+    <div class="prog"><div id="progBar"></div></div>
+    <div id="qStage" class="q-stage"></div>
+    <button id="qNext" class="q-next" onclick="nextQ()">다음 문제</button>
+  </div>
+
+  <div id="qCntModal" class="f-modal paste-modal">
+    <div class="s-head"><span>몇 문항을 만들까요?</span><button onclick="qCntModal.classList.remove('open')" style="color:#8e8e93"><ion-icon name="close"></ion-icon></button></div>
+    <div class="cnt-grid">
+      <button onclick="launchQuizGPT(3)">3문제</button>
+      <button onclick="launchQuizGPT(5)">5문제</button>
+      <button onclick="launchQuizGPT(7)">7문제</button>
+      <button onclick="launchQuizGPT(10)">10문제</button>
+    </div>
+    <div class="q-in" style="padding:4px 16px 0">
+      <input id="customQcnt" type="number" min="1" max="30" placeholder="직접 입력 (예: 8)">
+      <button onclick="launchQuizGPT(+$('customQcnt').value||5)">생성</button>
+    </div>
+  </div>
+
+  <div id="dslModal" class="f-modal paste-modal">
+    <div class="s-head"><span>퀴즈 / 챌린지 DSL 붙여넣기</span><button onclick="toggleDsl(false)" style="color:#8e8e93"><ion-icon name="close"></ion-icon></button></div>
+    <textarea id="dslIn" placeholder="ChatGPT가 작성한 DSL을 붙여넣으세요..." oninput="LS.setItem('dsl_draft',this.value)"></textarea>
+    <div style="padding:0 12px"><button class="act-btn" onclick="applyDsl()" style="width:100%">추가하기</button></div>
+  </div>
+</div>
+
+<!-- Memory Debugger Page -->
+<div id="tracePage" class="page" style="z-index:15">
+  <div class="nav">
+    <button onclick="closeTrace()" style="color:#fff"><ion-icon name="chevron-back"></ion-icon></button>
+    <div class="center-title">Memory Debugger</div>
+    <button onclick="toggleTracePaste(true)" style="color:rgba(255,255,255,0.6);font-size:18px"><ion-icon name="clipboard"></ion-icon></button>
+  </div>
+  <div id="tCode" class="t-code"></div>
+  <div class="t-panel">
+    <div class="mem-grid">
+      <div class="mem-box"><div class="mem-lbl">STACK</div><div id="tStack" class="t-vars"></div></div>
+      <div class="mem-box"><div class="mem-lbl">HEAP</div><div id="tHeap" class="t-vars"></div></div>
+    </div>
+    <div id="tOut" style="font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#30d158"></div>
+    <div id="tNote" style="font-size:13px;color:#e5e5ea;line-height:1.45"></div>
+    <div class="t-ctrl">
+      <button onclick="stepTrace(-1)" style="color:#fff"><ion-icon name="chevron-back"></ion-icon></button>
+      <input id="tSlider" type="range" min="0" value="0" oninput="setTrace(+this.value)">
+      <span id="tStep" style="font-size:12px;color:#8e8e93;min-width:44px;text-align:center"></span>
+      <button onclick="stepTrace(1)" style="color:#fff"><ion-icon name="chevron-forward"></ion-icon></button>
+    </div>
+  </div>
+  <div id="traceModal" class="f-modal paste-modal">
+    <div class="s-head"><span>스텝·메모리 Trace DSL 붙여넣기</span><button onclick="toggleTracePaste(false)" style="color:#8e8e93"><ion-icon name="close"></ion-icon></button></div>
+    <textarea id="traceIn" placeholder="ChatGPT가 작성한 Trace DSL을 붙여넣으세요..." oninput="LS.setItem('trace_draft',this.value)"></textarea>
+    <div style="padding:0 12px"><button class="act-btn" onclick="applyTrace()" style="width:100%">디버거 실행</button></div>
+  </div>
+</div>
+
+<!-- PRIMM & Feynman Modals -->
+<div id="primmModal" class="f-modal paste-modal">
+  <div class="s-head"><span>결과 맞히기 → 실행</span><button onclick="closePrimm()" style="color:#8e8e93"><ion-icon name="close"></ion-icon></button></div>
+  <textarea id="primmIn" style="height:110px" placeholder="실행하면 무엇이 출력되거나 어떤 에러/UB가 발생할지 먼저 예측해 보세요..." oninput="LS.setItem('primm_draft',this.value)"></textarea>
+  <div style="padding:0 12px"><button class="act-btn" onclick="submitPrimm()" style="width:100%">예측 검증 & 실행</button></div>
+</div>
+
+<div id="feynModal" class="f-modal paste-modal">
+  <div class="s-head"><span id="feynTitle">내 설명 점검받기</span><button onclick="closeFeynman()" style="color:#8e8e93"><ion-icon name="close"></ion-icon></button></div>
+  <div id="feynSecPick" class="sec-pick"></div>
+  <textarea id="feynIn" placeholder="선택한 내용이나 코드를 초보자에게 가르치듯 내 말로 설명해 보세요..." oninput="LS.setItem('feyn_draft',this.value)"></textarea>
+  <div style="padding:0 12px"><button class="act-btn" onclick="submitFeynman()" style="width:100%">AI에게 이해도 검증받기</button></div>
+</div>
+
+<script>
+  window.onerror = (msg, _, line) => {
+    const t = document.getElementById("errToast");
+    if (t) { t.textContent = `Error (L${line}): ${msg}`; t.style.display = "block"; }
+  };
+
+  const LS = localStorage, $ = id => document.getElementById(id), esc = s => String(s ?? "").replace(/</g,"&lt;");
+  const safeJSON = (k, fb) => { try { const v = LS.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } };
+
+  const editor = typeof ace !== "undefined" ? ace.edit("editor") : { getValue:()=>"", setValue:()=>{}, undo:()=>{}, redo:()=>{}, setTheme:()=>{}, setOptions:()=>{}, session:{ setMode:()=>{}, setScrollTop:()=>{}, on:()=>{} } };
+  try {
+    editor.setTheme("ace/theme/one_dark");
+    editor.session.setMode("ace/mode/c_cpp");
+    editor.setOptions({ fontSize: "15px", showPrintMargin: false, tabSize: 2, useSoftTabs: true });
+  } catch {}
+
+  // 1. Cognitive Bug Genome (Sidebar)
+  let genome = safeJSON("cpp_genome", { memory_lifetime: 2, pointer_ref: 1 });
+  const tagLabels = { memory_lifetime:"메모리 수명주기", pointer_ref:"포인터·참조", type_overflow:"타입·오버플로우", stl_container:"STL 컨테이너", loop_bounds:"반복문 경계", modern_cpp:"모던 C++" };
+  function inferTags(txt) {
+    const t = [];
+    if (/new\b|delete\b|nullptr|dangling|unique_ptr|shared_ptr|heap|할당|해제/.test(txt)) t.push("memory_lifetime");
+    if (/\*[a-zA-Z_]|&[a-zA-Z_]|->|포인터|참조/.test(txt)) t.push("pointer_ref");
+    if (/size_t|unsigned|overflow|int\b|long\b|오버플로우/.test(txt)) t.push("type_overflow");
+    if (/vector|map|set|push_back|iterator|이터레이터/.test(txt)) t.push("stl_container");
+    if (/for\s*\(|while\s*\(|<=|경계|루프/.test(txt)) t.push("loop_bounds");
+    if (/const\s+&|auto\b|move\b|lambda/.test(txt)) t.push("modern_cpp");
+    return t.length ? t : ["pointer_ref"];
+  }
+  function updateGenome(q, ok) {
+    const tags = q.tag ? q.tag.split(",").map(s=>s.trim()).filter(Boolean) : inferTags((q.code||"") + " " + (q.q||""));
+    tags.forEach(t => { genome[t] = Math.max(0, (genome[t] || 0) + (ok ? -1 : 2)); if (genome[t] === 0) delete genome[t]; });
+    LS.setItem("cpp_genome", JSON.stringify(genome)); renderGenome();
+  }
+  function genomeSummary() {
+    const entries = Object.entries(genome).sort((a,b)=>b[1]-a[1]).slice(0,4);
+    return entries.length ? `[학습자 취약점 DNA: ${entries.map(([k,v])=>`${tagLabels[k]||k}(오류지수:${v})`).join(", ")}]` : "";
+  }
+  function renderGenome() {
+    const box = $("dnaTags"), entries = Object.entries(genome).sort((a,b)=>b[1]-a[1]);
+    box.innerHTML = entries.length ? entries.slice(0,5).map(([k,v])=>`<span class="dna-tag">${tagLabels[k]||k} · ${v}</span>`).join("") : `<span class="dna-tag ok">취약점 없음 · 안정</span>`;
+  }
+  function quizFromGenome() { toggleDrawer(false); askQuizCount(`내 취약점 집중 공략: ${Object.keys(genome).map(k=>tagLabels[k]||k).join(", ") || "C++ 핵심 개념"}`); }
+
+  // 2. Folder + File Portfolio with SortableJS & ⋮ Rename/Delete
+  const defaultCode = `#include <iostream>\nusing namespace std;\n\nint main() {\n    int* p = new int(10);\n    *p += 5;\n    cout << *p << endl;\n    delete p;\n    return 0;\n}`;
+  let fs = safeJSON("cpp_fs", null);
+  if (!Array.isArray(fs) || !fs.length) {
+    const oldFiles = safeJSON("cpp_files", null);
+    fs = Array.isArray(oldFiles) && oldFiles.length ? oldFiles.map(f => ({ ...f, type: "file" })) : [{ id: "f1", type: "file", name: "main.cpp", code: LS.getItem("cpp_code") ?? defaultCode, scroll: +LS.getItem("cpp_scroll") || 0 }];
+    LS.setItem("cpp_fs", JSON.stringify(fs));
+  }
+  const saveFs = () => LS.setItem("cpp_fs", JSON.stringify(fs));
+  const allFiles = () => fs.flatMap(n => n.type === "folder" ? (n.items || []) : [n]);
+  if (!allFiles().length) { fs.push({ id: "f1", type: "file", name: "main.cpp", code: defaultCode, scroll: 0 }); saveFs(); }
+  const findNode = (id) => { for (const n of fs) { if (n.id === id) return n; if (n.type === "folder") { const c = (n.items || []).find(x => x.id === id); if (c) return c; } } return null; };
+
+  let curFileId = LS.getItem("active_file_id") || allFiles()[0].id;
+  if (!findNode(curFileId) || findNode(curFileId).type !== "file") curFileId = allFiles()[0].id;
+  const curFile = () => findNode(curFileId) || allFiles()[0];
+
+  let switchingFile = false;
+  function loadFile(id) {
+    const f = findNode(id); if (!f || f.type !== "file") return;
+    switchingFile = true; curFileId = id; LS.setItem("active_file_id", id);
+    $("curFileName").textContent = f.name;
+    try { editor.setValue(f.code || "", -1); } catch {}
+    setTimeout(() => { try { editor.session.setScrollTop(f.scroll || 0); } catch {} switchingFile = false; }, 30);
+    try { renderFiles(); } catch {}
+  }
+  try { loadFile(curFileId); } catch {}
+
+  try {
+    editor.session.on("change", () => { if (!switchingFile) { curFile().code = editor.getValue(); saveFs(); } });
+    editor.session.on("changeScrollTop", (y) => { if (!switchingFile) { curFile().scroll = y; saveFs(); } });
+  } catch {}
+
+  function toggleDrawer(show) {
+    $("drawer").classList.toggle("open", show); $("drawerBg").classList.toggle("open", show);
+    $("rowMenu").classList.remove("show");
+    LS.setItem("drawer_open", show ? "1" : "0");
+    if (show) { renderGenome(); renderFiles(); }
+  }
+
+  function addItem(type, customName, customCode) {
+    const inp = $("newNameIn");
+    let name = (customName || inp.value).trim();
+    if (!name) name = type === "folder" ? "새 폴더" : `file_${allFiles().length + 1}.cpp`;
+    if (type === "file" && !name.includes(".")) name += ".cpp";
+    if (!customName) inp.value = "";
+    const node = type === "folder"
+      ? { id: "d" + Date.now(), type: "folder", name, open: true, items: [] }
+      : { id: "f" + Date.now(), type: "file", name, code: customCode ?? `#include <iostream>\nusing namespace std;\n\nint main() {\n    return 0;\n}`, scroll: 0 };
+    fs.unshift(node); saveFs();
+    if (type === "file") loadFile(node.id); else renderFiles();
+  }
+
+  function toggleFolder(id) {
+    const f = findNode(id); if (!f || f.type !== "folder") return;
+    f.open = !f.open; saveFs(); renderFiles();
+  }
+
+  let menuNodeId = null, sortables = [];
+  function openRowMenu(e, id) {
+    e.stopPropagation(); menuNodeId = id;
+    const m = $("rowMenu"), r = e.currentTarget.getBoundingClientRect();
+    m.style.top = Math.min(window.innerHeight - 100, r.bottom + 4) + "px";
+    m.style.left = Math.min(window.innerWidth - 150, Math.max(10, r.right - 135)) + "px";
+    m.classList.add("show");
+  }
+  document.addEventListener("click", (e) => { if (!e.target.closest?.("#rowMenu,.row-more")) $("rowMenu").classList.remove("show"); });
+
+  function startRename() {
+    $("rowMenu").classList.remove("show");
+    const n = findNode(menuNodeId), row = document.querySelector(`.f-row[data-id="${menuNodeId}"]`);
+    if (!n || !row) return;
+    const nameEl = row.querySelector(".f-name");
+    const inp = document.createElement("input"); inp.className = "f-rename"; inp.value = n.name;
+    nameEl.replaceWith(inp); inp.focus(); inp.select();
+    const commit = () => {
+      let v = inp.value.trim();
+      if (v) { if (n.type === "file" && !v.includes(".")) v += ".cpp"; n.name = v; saveFs(); if (n.id === curFileId) $("curFileName").textContent = v; }
+      renderFiles();
+    };
+    inp.onblur = commit; inp.onkeydown = (e) => { if (e.key === "Enter") inp.blur(); if (e.key === "Escape") renderFiles(); };
+    inp.onclick = (e) => e.stopPropagation();
+  }
+
+  function deleteNode() {
+    $("rowMenu").classList.remove("show");
+    const n = findNode(menuNodeId); if (!n) return;
+    const remaining = allFiles().length - (n.type === "folder" ? (n.items || []).length : 1);
+    if (remaining < 1) return;
+    fs = fs.filter(x => x.id !== menuNodeId);
+    fs.forEach(x => { if (x.type === "folder") x.items = (x.items || []).filter(c => c.id !== menuNodeId); });
+    saveFs();
+    if (!findNode(curFileId)) loadFile(allFiles()[0].id); else renderFiles();
+  }
+
+  function syncFsFromDom() {
+    const map = {};
+    fs.forEach(n => { map[n.id] = n; if (n.type === "folder") (n.items || []).forEach(c => map[c.id] = c); });
+    const nextFs = [];
+    [...$("fileList").children].forEach(el => {
+      const node = map[el.dataset.id]; if (!node) return;
+      if (node.type === "folder") {
+        const box = el.querySelector(".folder-children");
+        node.items = [...box.children].map(c => map[c.dataset.id]).filter(Boolean);
+      }
+      nextFs.push(node);
+    });
+    fs = nextFs; saveFs();
+  }
+
+  function renderFiles() {
+    sortables.forEach(s => { try { s.destroy(); } catch {} }); sortables = [];
+    const list = $("fileList"); list.innerHTML = "";
+    const makeFileEl = (f) => {
+      const row = document.createElement("div");
+      row.className = `f-row file-item ${f.id === curFileId ? "active" : ""}`;
+      row.dataset.id = f.id;
+      row.onclick = () => { loadFile(f.id); toggleDrawer(false); };
+      row.innerHTML = `<div class="f-name">${esc(f.name)}</div><button class="row-more" onclick="openRowMenu(event,'${f.id}')"><ion-icon name="ellipsis-horizontal"></ion-icon></button>`;
+      return row;
+    };
+    const hasSort = typeof Sortable !== "undefined";
+    fs.forEach(n => {
+      if (n.type === "folder") {
+        const wrap = document.createElement("div"); wrap.className = "folder-item"; wrap.dataset.id = n.id;
+        const head = document.createElement("div"); head.className = "f-row"; head.dataset.id = n.id;
+        head.onclick = () => toggleFolder(n.id);
+        head.innerHTML = `<ion-icon name="${n.open?'chevron-down':'chevron-forward'}" style="font-size:14px;color:#8e8e93"></ion-icon><ion-icon name="folder" style="font-size:16px;color:#0a84ff"></ion-icon><div class="f-name" style="font-weight:600">${esc(n.name)}</div><button class="row-more" onclick="openRowMenu(event,'${n.id}')"><ion-icon name="ellipsis-horizontal"></ion-icon></button>`;
+        const box = document.createElement("div"); box.className = `folder-children ${n.open ? "" : "collapsed"}`;
+        (n.items || []).forEach(c => box.append(makeFileEl(c)));
+        wrap.append(head, box); list.append(wrap);
+        if (hasSort) try {
+          sortables.push(Sortable.create(box, {
+            group: { name: "fs", put: (to, from, el) => el.classList.contains("file-item") },
+            animation: 180, delay: 300, delayOnTouchOnly: true, touchStartThreshold: 5,
+            filter: ".row-more, input", preventOnFilter: false, ghostClass: "drag-ghost", onEnd: syncFsFromDom
+          }));
+        } catch {}
+      } else list.append(makeFileEl(n));
+    });
+    if (hasSort) try {
+      sortables.push(Sortable.create(list, {
+        group: { name: "fs", put: (to, from, el) => el.classList.contains("file-item") || to.el === list },
+        animation: 180, delay: 300, delayOnTouchOnly: true, touchStartThreshold: 5,
+        filter: ".row-more, input", preventOnFilter: false, ghostClass: "drag-ghost", onEnd: syncFsFromDom
+      }));
+    } catch {}
+  }
+
+  // 3. Full GFM Markdown + KaTeX Renderer
+  function extractMath(str) {
+    const mathPH = [];
+    let s = String(str || "");
+    s = s.replace(/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]/g, (_, a, b) => {
+      mathPH.push({ tex: a || b || "", disp: true }); return `MTHPH${mathPH.length-1}END`;
+    });
+    s = s.replace(/(^|[^\\])\$([^$\n]+?)\$/g, (_, pre, a) => {
+      mathPH.push({ tex: a || "", disp: false }); return `${pre}MTHPH${mathPH.length-1}END`;
+    });
+    s = s.replace(/\\\((.+?)\\\)/g, (_, b) => {
+      mathPH.push({ tex: b || "", disp: false }); return `MTHPH${mathPH.length-1}END`;
+    });
+    return { s, mathPH };
+  }
+  function applyKatex(html, mathPH) {
+    return html.replace(/MTHPH(\d+)END/g, (_, i) => {
+      const m = mathPH[i]; if (!m) return "";
+      if (typeof katex === "undefined") return esc(m.tex);
+      try { return katex.renderToString(m.tex.trim(), { displayMode: m.disp, throwOnError: false, strict: false }); }
+      catch { return esc(m.tex); }
+    });
+  }
+  function renderMdMath(md) {
+    const codePH = [];
+    let s = String(md || "").replace(/(```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]+`)/g, m => { codePH.push(m); return `CODEPH${codePH.length-1}END`; });
+    const ext = extractMath(s);
+    s = ext.s.replace(/==([^=\n]+)==/g, "<mark class=\"md-hl\">$1</mark>");
+    s = s.replace(/CODEPH(\d+)END/g, (_, i) => codePH[i]);
+    let html = esc(s).replace(/\n/g, "<br>");
+    if (typeof marked !== "undefined") {
+      try { html = marked.parse(s, { gfm: true, breaks: true }); } catch {}
+    }
+    return applyKatex(html, ext.mathPH);
+  }
+  function renderMathInline(text) {
+    const ext = extractMath(text);
+    return applyKatex(esc(ext.s), ext.mathPH);
+  }
+
+  const doc = $("doc"), view = $("docView"), edit = $("docEdit"), selActs = $("selActs"),
+        docBar = $("docBar"), docSearch = $("docSearch"), tocSheet = $("tocSheet"),
+        aiModal = $("aiModal"), lab = $("lab"), labPlay = $("labPlay"), labDslModal = $("labDslModal"),
+        quiz = $("quiz"), quizPlay = $("quizPlay"), dslModal = $("dslModal"), qCntModal = $("qCntModal"),
+        tracePage = $("tracePage"), traceModal = $("traceModal"),
+        primmModal = $("primmModal"), feynModal = $("feynModal");
+
+  let docCodeSnippets = [];
+  const defaultDocMd = `# C++ 알고리즘 & 포인터 노트
+
+> [!NOTE]
+> 이제 **표, 체크리스트, 취소선, ==하이라이트==, LaTeX 수식**까지 완벽히 지원됩니다.
+
+## 1. 시간복잡도와 수식
+이분 탐색의 시간복잡도는 $O(\\log N)$ 이며, 정렬 후 탐색은 다음과 같습니다:
+
+$$T(N) = O(N \\log N) + O(Q \\log N)$$
+
+| 연산 | 평균 | 최악 |
+| :--- | :---: | :---: |
+| \`vector::push_back\` | $O(1)$ | $O(N)$ |
+| \`std::sort\` | $O(N \\log N)$ | $O(N \\log N)$ |
+
+- [x] LaTeX 수식 \`$...$\` / \`$$...$$\` 지원
+- [x] 코드 블록별 \`⋮\` 메뉴 지원
+
+\`\`\`cpp
+int* p = new int(10);
+*p += 5;
+delete p;
+\`\`\``;
+
+  function renderDoc() {
+    try {
+      const md = LS.getItem("doc_md") || defaultDocMd;
+      edit.value = LS.getItem("doc_md") || "";
+      view.innerHTML = renderMdMath(md);
+      view.querySelectorAll("blockquote").forEach(bq => {
+        const t = bq.innerHTML;
+        if (/\[!NOTE\]/i.test(t)) { bq.className = "callout-note"; bq.innerHTML = t.replace(/\[!NOTE\]/i, "<strong>NOTE</strong><br>"); }
+        else if (/\[!TIP\]/i.test(t)) { bq.className = "callout-tip"; bq.innerHTML = t.replace(/\[!TIP\]/i, "<strong>TIP</strong><br>"); }
+        else if (/\[!(WARNING|IMPORTANT)\]/i.test(t)) { bq.className = "callout-warn"; bq.innerHTML = t.replace(/\[!(WARNING|IMPORTANT)\]/i, "<strong>$1</strong><br>"); }
+        else if (/\[!CAUTION\]/i.test(t)) { bq.className = "callout-danger"; bq.innerHTML = t.replace(/\[!CAUTION\]/i, "<strong>CAUTION</strong><br>"); }
+      });
+      docCodeSnippets = [];
+      view.querySelectorAll("pre").forEach((pre, idx) => {
+        const codeEl = pre.querySelector("code");
+        if (codeEl && typeof hljs !== "undefined") try { hljs.highlightElement(codeEl); } catch {}
+        docCodeSnippets[idx] = (codeEl || pre).innerText;
+        const wrap = document.createElement("div"); wrap.className = "doc-code-wrap";
+        pre.parentNode.insertBefore(wrap, pre); wrap.append(pre);
+        wrap.insertAdjacentHTML("beforeend", `<button class="code-more" onclick="toggleCodePop(event,${idx})"><ion-icon name="ellipsis-horizontal"></ion-icon></button><div id="cp${idx}" class="code-pop glass"><button onclick="askCodeBlock(${idx})"><ion-icon name="sparkles"></ion-icon>이 코드 질문</button><button onclick="labFromCode(${idx})"><ion-icon name="layers"></ion-icon>빈칸 훈련 만들기</button><button onclick="importCode(${idx})"><ion-icon name="folder-open"></ion-icon>새 파일로 열기</button><button onclick="copyCode(${idx})"><ion-icon name="copy-outline"></ion-icon>복사</button></div>`);
+      });
+      view.scrollTop = +LS.getItem("doc_scroll") || 0;
+    } catch {}
+  }
+  renderDoc();
+  view.addEventListener("scroll", () => LS.setItem("doc_scroll", view.scrollTop));
+  edit.addEventListener("input", () => LS.setItem("doc_md", edit.value));
+
+  function toggleCodePop(e, i) { e.stopPropagation(); const t = $("cp" + i), w = t.classList.contains("show"); document.querySelectorAll(".code-pop").forEach(p => p.classList.remove("show")); if (!w) t.classList.add("show"); }
+  function askCodeBlock(i) { document.querySelectorAll(".code-pop").forEach(p => p.classList.remove("show")); docSel = docCodeSnippets[i]; openAi(true); }
+  function labFromCode(i) { document.querySelectorAll(".code-pop").forEach(p => p.classList.remove("show")); newLab(docCodeSnippets[i]); }
+  function importCode(i) { document.querySelectorAll(".code-pop").forEach(p => p.classList.remove("show")); addItem("file", `study_${allFiles().length + 1}.cpp`, docCodeSnippets[i]); closeDoc(); }
+  function copyCode(i) { document.querySelectorAll(".code-pop").forEach(p => p.classList.remove("show")); navigator.clipboard?.writeText(docCodeSnippets[i]); }
+
+  let docSel = "", hadSel = false, activeQuote = "";
+  view.addEventListener("touchstart", () => { hadSel = !!window.getSelection().toString().trim(); }, { passive: true });
+  view.addEventListener("mousedown", () => { hadSel = !!window.getSelection().toString().trim(); });
+  view.addEventListener("click", (e) => {
+    if (e.target.closest?.(".code-more,.code-pop,a,summary,input")) return;
+    document.querySelectorAll(".code-pop").forEach(p => p.classList.remove("show"));
+    if (hadSel || window.getSelection().toString().trim()) return;
+    if (tocSheet.classList.contains("open") || aiModal.classList.contains("open")) { tocSheet.classList.remove("open"); closeAi(); return; }
+    docBar.classList.toggle("show");
+    if (!docBar.classList.contains("show")) toggleSearch(false);
+  });
+  document.addEventListener("selectionchange", () => {
+    if (!doc.classList.contains("open") || doc.classList.contains("editing")) return;
+    const t = window.getSelection().toString().trim();
+    if (t) docSel = t;
+    selActs.classList.toggle("show", !!t);
+  });
+
+  const closePops = () => document.querySelectorAll(".pop,.code-pop").forEach(p => p.classList.remove("show"));
+  document.addEventListener("click", (e) => { if (!e.target.closest?.(".wrap,.doc-code-wrap")) closePops(); });
+  function hold(btn, pop, onTap) {
+    let t, h = false;
+    const s = () => { h = false; t = setTimeout(() => { h = true; closePops(); pop.classList.add("show"); }, 420); };
+    const e = (ev) => { clearTimeout(t); if (h) ev.preventDefault(); };
+    btn.addEventListener("touchstart", s, { passive: true }); btn.addEventListener("touchend", e);
+    btn.addEventListener("mousedown", s); btn.addEventListener("mouseup", e);
+    btn.addEventListener("click", () => { if (!h) { closePops(); onTap(); } });
+  }
+  hold($("bookBtn"), $("docPop"), () => openDoc(false));
+  hold($("labBtn"), $("labPop"), () => openLab());
+  hold($("runBtn"), $("runPop"), () => run("exec"));
+
+  function openDoc(isEdit) {
+    closePops(); selActs.classList.remove("show"); docBar.classList.remove("show");
+    doc.classList.toggle("editing", isEdit); LS.setItem("doc_editing", isEdit ? "1" : "0");
+    if (!isEdit) renderDoc();
+    doc.classList.add("open"); LS.setItem("active_view", "doc");
+    if (isEdit) setTimeout(() => edit.focus(), 300);
+  }
+  function closeDoc() {
+    selActs.classList.remove("show"); docBar.classList.remove("show");
+    toggleSearch(false); tocSheet.classList.remove("open"); closeAi();
+    if (doc.classList.contains("editing")) { LS.setItem("doc_md", edit.value); renderDoc(); }
+    doc.classList.remove("open"); LS.setItem("doc_editing", "0"); LS.setItem("active_view", "editor");
+  }
+
+  let marks = [], mIdx = 0;
+  function toggleSearch(force) {
+    const show = force !== undefined ? force : !docSearch.classList.contains("show");
+    docSearch.classList.toggle("show", show);
+    if (show) $("searchIn").focus(); else { $("searchIn").value = ""; $("searchCnt").textContent = ""; renderDoc(); }
+  }
+  function doSearch(q) {
+    renderDoc(); marks = []; mIdx = 0;
+    const cnt = $("searchCnt"); if (!q.trim()) { cnt.textContent = ""; return; }
+    const w = document.createTreeWalker(view, NodeFilter.SHOW_TEXT), nodes = [];
+    while (w.nextNode()) if (!w.currentNode.parentNode?.closest(".code-pop,.code-more,.katex")) nodes.push(w.currentNode);
+    const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+    nodes.forEach(n => {
+      if (!re.test(n.nodeValue)) return;
+      const frag = document.createDocumentFragment(); let last = 0; re.lastIndex = 0;
+      n.nodeValue.replace(re, (m, i) => { frag.append(n.nodeValue.slice(last, i)); const mk = document.createElement("mark"); mk.className = "hl"; mk.textContent = m; frag.append(mk); marks.push(mk); last = i + m.length; });
+      frag.append(n.nodeValue.slice(last)); n.parentNode.replaceChild(frag, n);
+    });
+    cnt.textContent = marks.length ? `1/${marks.length}` : "0";
+    if (marks.length) focusMatch(0);
+  }
+  function focusMatch(i) {
+    marks.forEach(m => m.classList.remove("cur")); mIdx = (i + marks.length) % marks.length;
+    marks[mIdx].classList.add("cur"); marks[mIdx].scrollIntoView({ behavior: "smooth", block: "center" });
+    $("searchCnt").textContent = `${mIdx + 1}/${marks.length}`;
+  }
+  const nextMatch = () => { if (marks.length) focusMatch(mIdx + 1); };
+
+  function openToc() {
+    tocSheet.classList.add("open"); closeAi();
+    const list = $("tocList"), hs = [...view.querySelectorAll("h1,h2,h3")];
+    list.innerHTML = hs.length ? "" : '<div class="toc-item" style="color:#8e8e93">목차가 없습니다</div>';
+    hs.forEach(h => {
+      const d = document.createElement("div"); d.className = "toc-item";
+      d.style.paddingLeft = ((+h.tagName[1] - 1) * 14 + 8) + "px"; d.textContent = h.textContent;
+      d.onclick = () => { tocSheet.classList.remove("open"); h.scrollIntoView({ behavior: "smooth", block: "start" }); };
+      list.append(d);
+    });
+  }
+
+  function autoGrow(el) { el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 120) + "px"; }
+  function openAi(fromSel, restoreQuote) {
+    tocSheet.classList.remove("open");
+    activeQuote = restoreQuote !== undefined ? restoreQuote : (fromSel ? docSel : "");
+    LS.setItem("ai_open", "1"); LS.setItem("ai_quote", activeQuote);
+    const qi = $("quoteIn"), log = $("chatLog"), aiIn = $("aiIn");
+    qi.classList.toggle("show", !!activeQuote); $("quoteTxt").textContent = activeQuote;
+    aiIn.value = LS.getItem("ai_draft") || ""; autoGrow(aiIn);
+    aiIn.placeholder = activeQuote ? "코멘트 추가 (비우고 보내면 바로 설명)" : "무엇이든 물어보세요";
+    const items = activeQuote
+      ? [["sparkles","입력 없이 바로 설명 듣기","sendAi('',true)"],["color-wand","쉬운 비유로 풀어줘","sendAi('쉬운 비유로 설명해줘')"],["code-slash","짧은 C++ 예제로 보여줘","sendAi('짧은 C++ 예제로 보여줘')"]]
+      : [["git-compare","포인터와 참조의 핵심 차이 설명해줘","sendAi('C++ 포인터와 참조의 핵심 차이 알려줘')"],["speedometer","시간복잡도 O(n log n) 쉽게 설명해줘","sendAi('시간복잡도 O(n log n) 쉽게 설명해줘')"],["layers","STL vector 실전 핵심 패턴 알려줘","sendAi('STL vector 자주 쓰는 패턴 알려줘')"]];
+    log.innerHTML = `<div class="gpt-home"><div class="gpt-hero">무엇을 도와드릴까요?</div><div class="gpt-suggest">${items.map(([ic,txt,fn])=>`<button onclick="${fn}"><ion-icon name="${ic}"></ion-icon>${txt}</button>`).join("")}</div></div>`;
+    aiModal.classList.add("open");
+  }
+  function closeAi() { aiModal.classList.remove("open"); LS.setItem("ai_open", "0"); }
+  function clearQuote() { activeQuote = ""; LS.setItem("ai_quote", ""); $("quoteIn").classList.remove("show"); $("aiIn").placeholder = "무엇이든 물어보세요"; }
+  function sendAi(preset, justExplain) {
+    const inp = $("aiIn"), comment = (preset !== undefined ? preset : inp.value).trim();
+    if (preset === undefined) { inp.value = ""; LS.setItem("ai_draft", ""); autoGrow(inp); }
+    if (!comment && !activeQuote) return;
+    const log = $("chatLog"); if (log.querySelector(".gpt-home")) log.innerHTML = "";
+    const disp = activeQuote ? (comment && !justExplain ? `"${activeQuote.slice(0,50)}..."\n\n${comment}` : `"${activeQuote.slice(0,60)}..." 설명`) : comment;
+    log.innerHTML += `<div class="msg me">${esc(disp)}</div><div class="msg ai">ChatGPT에서 답변을 생성합니다...</div>`;
+    log.scrollTop = log.scrollHeight;
+    const q = activeQuote
+      ? (justExplain || !comment ? `아래 내용을 직관적인 비유와 짧은 C++ 예제로 알기 쉽게 설명해줘.\n\n"${activeQuote}"` : `아래 인용 내용에 대해 다음 질문에 답해줘.\n\n[인용]\n"${activeQuote}"\n\n[질문]\n${comment}`)
+      : comment;
+    openGPT(q);
+  }
+
+  // PRIMM & Section-based Feynman
+  function openPrimm() { closePops(); primmModal.classList.add("open"); LS.setItem("primm_open", "1"); $("primmIn").value = LS.getItem("primm_draft") || ""; setTimeout(() => $("primmIn").focus(), 250); }
+  function closePrimm() { primmModal.classList.remove("open"); LS.setItem("primm_open", "0"); }
+  function submitPrimm() {
+    const p = $("primmIn").value.trim() || "(예측 없음)";
+    LS.setItem("primm_draft", ""); closePrimm();
+    openGPT(`나는 PRIMM 학습법으로 아래 C++ 코드(${curFile().name})를 실행하기 전에 결과를 먼저 예측해 봤어.
+${genomeSummary()}
+[내 예측]: "${p}"
+
+1. 먼저 g++ (-std=c++20 -Wall) 실제 컴파일/실행 결과를 코드 블록 1개로 보여줘.
+2. 내 예측이 맞았는지 판정하고, 틀렸거나 놓친 부분이 있다면 왜 내 사고 과정과 실제 실행이 달랐는지 핵심 원인을 짚어줘.
+
+\`\`\`cpp
+${editor.getValue()}
+\`\`\``);
+  }
+
+  let feynFromCode = true, docSections = [], feynSecIdx = 0;
+  function parseDocSections() {
+    const md = LS.getItem("doc_md") || view.innerText;
+    const lines = md.split("\n"), secs = [];
+    let cur = { title: "전체 요약", body: "" };
+    for (const l of lines) {
+      const m = l.match(/^(#{1,3})\s+(.+)/);
+      if (m) { if (cur.body.trim()) secs.push(cur); cur = { title: m[2].trim(), body: l + "\n" }; }
+      else cur.body += l + "\n";
+    }
+    if (cur.body.trim()) secs.push(cur);
+    return secs.length ? secs : [{ title: "전체 문서", body: md }];
+  }
+  function openFeynman(fromCode) {
+    closePops(); feynFromCode = fromCode;
+    LS.setItem("feyn_open", "1"); LS.setItem("feyn_mode", fromCode ? "code" : "doc");
+    $("feynTitle").textContent = fromCode ? `내 설명 점검 (${curFile().name})` : "소제목별 이해도 평가";
+    const pick = $("feynSecPick");
+    if (fromCode) { pick.innerHTML = ""; pick.style.display = "none"; }
+    else {
+      docSections = parseDocSections();
+      feynSecIdx = Math.min(+LS.getItem("feyn_sec") || 0, docSections.length - 1);
+      pick.style.display = "flex";
+      pick.innerHTML = docSections.map((s, i) => `<button class="${i===feynSecIdx?'on':''}" onclick="pickFeynSec(${i})">${esc(s.title)}</button>`).join("");
+    }
+    $("feynIn").value = LS.getItem("feyn_draft") || "";
+    feynModal.classList.add("open"); setTimeout(() => $("feynIn").focus(), 250);
+  }
+  function pickFeynSec(i) { feynSecIdx = i; LS.setItem("feyn_sec", i); [...$("feynSecPick").children].forEach((b, n) => b.classList.toggle("on", n === i)); }
+  function closeFeynman() { feynModal.classList.remove("open"); LS.setItem("feyn_open", "0"); }
+  function submitFeynman() {
+    const exp = $("feynIn").value.trim(); if (!exp) return;
+    LS.setItem("feyn_draft", ""); closeFeynman();
+    const target = feynFromCode ? `\`\`\`cpp\n${editor.getValue()}\n\`\`\`` : `[선택 소제목: ${docSections[feynSecIdx]?.title}]\n${(docSections[feynSecIdx]?.body || "").slice(0, 1800)}`;
+    openGPT(`나는 지금 파인만 학습법으로 아래 C++ 내용을 이해했는지 검증하려 해.
+${genomeSummary()}
+[학습 대상]
+${target}
+
+[내가 설명한 내용]
+"${exp}"
+
+1. 내 설명 정확도를 0~100점으로 평가해 줘.
+2. 정확히 이해한 부분 vs 논리적 비약이나 빠뜨린 원리를 명확히 짚어줘.
+3. 놓친 핵심을 스스로 깨닫도록 날카로운 꼬리 질문 1개만 던져줘.`);
+  }
+
+  // Code Lab
+  const defaultLabDSL = `@title: 동적 할당 & 포인터 3단계 빈칸 훈련
+@level: Level 1 · 기초 문법
+@note: new로 힙 메모리를 할당하고 사용 후 delete로 해제합니다.
+@code:
+int* p = {{new}} int(10);
+{{*p}} += 5;
+{{delete}} p;
+@extra: malloc, &p, free
+===
+@level: Level 2 · 댕글링 포인터 방지
+@note: 해제 후 nullptr로 초기화하면 이중 해제나 오용을 막을 수 있습니다.
+@code:
+int* p = new int(20);
+delete {{p}};
+p = {{nullptr}};
+@extra: *p, NULL, 0
+===
+@level: Level 3 · 스마트 포인터 전환
+@note: unique_ptr은 스코프를 벗어나면 자동으로 메모리를 해제(RAII)합니다.
+@code:
+auto p = {{make_unique}}<int>(30);
+cout << {{*p}} << endl;
+@extra: make_shared, new, p`;
+  let labs = safeJSON("lab_decks", null) || [{ id: "l1", title: "동적 할당 & 포인터 3단계 빈칸 훈련", dsl: defaultLabDSL }];
+  const saveLabs = () => LS.setItem("lab_decks", JSON.stringify(labs));
+
+  function parseLabDSL(raw) {
+    raw = String(raw || "").replace(/^```[\w]*\n?/, "").replace(/\n?```\s*$/, "");
+    let title = "";
+    const steps = raw.split(/^\s*===\s*$/m).map(b => {
+      const o = { extra: [] }; let cur = null;
+      for (const line of b.trim().split("\n")) {
+        const tm = line.match(/^@title\s*:?\s*(.+)$/i); if (tm) { title = tm[1].trim(); continue; }
+        const m = line.match(/^@(level|note|code|extra)\s*:?\s*(.*)$/i);
+        if (m) { cur = m[1].toLowerCase(); if (cur === "extra") o.extra = m[2].split(",").map(s=>s.trim()).filter(Boolean); else o[cur] = m[2]; }
+        else if (cur) o[cur] = (o[cur] ? o[cur] + "\n" : "") + line;
+      }
+      return o.code ? o : null;
+    }).filter(Boolean);
+    return { title: title || "빈칸 코딩 훈련", steps };
+  }
+
+  function openLab() { closePops(); doc.classList.remove("open"); quiz.classList.remove("open"); tracePage.classList.remove("open"); lab.classList.add("open"); LS.setItem("active_view", "lab"); renderLabList(); }
+  function closeLab() { toggleLabDsl(false); exitLabDeck(); lab.classList.remove("open"); LS.setItem("active_view", "editor"); }
+  function toggleLabDsl(show) { labDslModal.classList.toggle("open", show); LS.setItem("lab_dsl_open", show ? "1" : "0"); if (show) { $("labDslIn").value = LS.getItem("lab_draft") || ""; setTimeout(() => $("labDslIn").focus(), 250); } }
+  function newLab(topic) {
+    LS.setItem("active_view", "lab"); LS.setItem("lab_pending", "1"); openLab();
+    const src = topic ? `[참고 코드]\n\`\`\`cpp\n${topic}\n\`\`\`` : `[참고 코드]\n\`\`\`cpp\n${editor.getValue()}\n\`\`\``;
+    openGPT(`${genomeSummary()}\n아래 C++ 코드와 학습자 취약점을 반영해 Faded Worked Example(점진적 빈칸 코딩) 3단계를 반드시 하나의 \`\`\` 코드 블록 안에 아래 DSL로만 작성해 줘. 다른 설명 금지.
+규칙:
+- @title: 훈련 제목
+- 단계 구분은 ===
+- @level: Level 1 · ... / Level 2 · ... / Level 3 · ...
+- @note: 핵심 원리 1줄 해설
+- @code: C++ 코드 (빈칸으로 만들 핵심 토큰만 {{정답}} 으로 감쌀 것. 단계당 2~4개)
+- @extra: 헷갈리는 오답 함정 토큰 2~3개 (쉼표 구분)
+
+${src}`);
+  }
+  function applyLabDsl() {
+    const raw = $("labDslIn").value.trim(); if (!raw) return;
+    const { title, steps } = parseLabDSL(raw); if (!steps.length) return;
+    labs.unshift({ id: "l" + Date.now(), title, dsl: raw }); saveLabs();
+    $("labDslIn").value = ""; LS.setItem("lab_draft", ""); toggleLabDsl(false); renderLabList();
+  }
+  function renderLabList() {
+    const list = $("labList"); list.innerHTML = "";
+    labs.forEach(d => {
+      const { steps } = parseLabDSL(d.dsl);
+      const row = document.createElement("div"); row.className = "deck-row";
+      row.innerHTML = `<div class="deck-info" onclick="startLab('${d.id}')"><div class="deck-title">${esc(d.title)}</div><div class="deck-meta">${steps.length}단계 점진적 훈련</div></div><button onclick="delLab('${d.id}')" style="color:#636366;font-size:18px"><ion-icon name="trash-outline"></ion-icon></button><button onclick="startLab('${d.id}')" style="color:#636366;font-size:18px"><ion-icon name="chevron-forward"></ion-icon></button>`;
+      list.append(row);
+    });
+  }
+  function delLab(id) { labs = labs.filter(x => x.id !== id); saveLabs(); renderLabList(); }
+
+  let curLab = null, labIdx = 0, labBlanks = [], labFilled = [], activeSlot = 0, labDone = false;
+  const saveLabPlay = () => LS.setItem("lab_play", curLab ? JSON.stringify({ id: curLab.id, idx: labIdx }) : "");
+  function startLab(id, rIdx = 0) {
+    const d = labs.find(x => x.id === id); if (!d) return;
+    const { title, steps } = parseLabDSL(d.dsl); if (!steps.length) return;
+    curLab = { id, title, steps }; labIdx = rIdx; saveLabPlay();
+    $("labHead").textContent = title; labPlay.classList.add("open"); renderLabStep();
+  }
+  function exitLabDeck() { curLab = null; saveLabPlay(); labPlay.classList.remove("open"); renderLabList(); }
+
+  function renderLabStep() {
+    const stage = $("labStage"), nextBtn = $("labNext"), steps = curLab.steps;
+    nextBtn.classList.remove("show"); labDone = false;
+    if (labIdx >= steps.length) {
+      $("labProg").textContent = "완료"; $("labProgBar").style.width = "100%";
+      stage.innerHTML = `<div style="margin:auto;text-align:center"><div style="font-size:32px;font-weight:700;margin-bottom:8px">훈련 완료</div><div style="color:#8e8e93;font-size:14px;margin-bottom:28px">${steps.length}단계를 모두 마스터했습니다</div><button onclick="labIdx=0;saveLabPlay();renderLabStep()" style="margin:0 auto 12px;background:#fff;color:#000;border-radius:99px;padding:12px 28px;font-size:15px;font-weight:600">다시 훈련하기</button><button onclick="exitLabDeck()" style="margin:0 auto;color:#8e8e93;font-size:14px">목록으로</button></div>`;
+      return;
+    }
+    const st = steps[labIdx];
+    $("labProg").textContent = `${labIdx + 1} / ${steps.length}`;
+    $("labProgBar").style.width = `${((labIdx + 1) / steps.length) * 100}%`;
+    nextBtn.textContent = labIdx === steps.length - 1 ? "훈련 완료" : "다음 단계";
+
+    labBlanks = [];
+    const codeHtml = esc(st.code.trim()).replace(/\{\{(.*?)\}\}/g, (_, ans) => {
+      const i = labBlanks.length; labBlanks.push(ans.trim());
+      return `<button class="slot ${i===0?'cur':''}" data-i="${i}" onclick="pickSlot(${i})">___</button>`;
+    });
+    labFilled = Array(labBlanks.length).fill(""); activeSlot = 0;
+    const tokens = [...labBlanks, ...(st.extra || [])].sort(() => Math.random() - 0.5);
+    stage.innerHTML = `<div class="q-num"><span>${esc(st.level || `STEP ${labIdx+1}`)}</span></div><div class="cloze-code">${codeHtml}</div><div id="tokBank" class="tok-bank">${tokens.map(t=>`<button class="tok" data-t="${t.replace(/"/g,'&quot;')}" onclick="useTok(this)">${esc(t)}</button>`).join("")}</div><button class="act-btn" style="width:100%" onclick="chkLab()">채점하기</button><div id="labExp" class="q-exp"><strong style="color:#fff">핵심 원리</strong>\n${esc(st.note||"")}</div>`;
+  }
+  function pickSlot(i) {
+    if (labDone) return;
+    if (labFilled[i]) {
+      const tok = [...document.querySelectorAll("#tokBank .tok")].find(b => b.style.opacity === "0.25" && b.dataset.t === labFilled[i]);
+      if (tok) { tok.style.opacity = "1"; tok.style.pointerEvents = "auto"; }
+      labFilled[i] = ""; document.querySelector(`.slot[data-i="${i}"]`).textContent = "___";
+    }
+    activeSlot = i; document.querySelectorAll(".slot").forEach(s => s.classList.toggle("cur", +s.dataset.i === i));
+  }
+  function useTok(btn) {
+    if (labDone || !labBlanks.length) return;
+    let idx = labFilled[activeSlot] ? labFilled.indexOf("") : activeSlot;
+    if (idx < 0) idx = activeSlot;
+    if (labFilled[idx]) pickSlot(idx);
+    labFilled[idx] = btn.dataset.t;
+    document.querySelector(`.slot[data-i="${idx}"]`).textContent = btn.dataset.t;
+    btn.style.opacity = "0.25"; btn.style.pointerEvents = "none";
+    const nxt = labFilled.indexOf(""); activeSlot = nxt >= 0 ? nxt : idx;
+    document.querySelectorAll(".slot").forEach(s => s.classList.toggle("cur", +s.dataset.i === activeSlot));
+  }
+  function chkLab() {
+    if (labDone) return; labDone = true; let allOk = true;
+    document.querySelectorAll(".slot").forEach((s, i) => {
+      const ok = labFilled[i] === labBlanks[i]; if (!ok) allOk = false;
+      s.classList.remove("cur"); s.classList.add(ok ? "ok" : "no");
+      if (!ok) s.textContent = `${labFilled[i] || "?"} → ${labBlanks[i]}`;
+    });
+    const st = curLab.steps[labIdx];
+    updateGenome({ code: st.code, q: st.note }, allOk);
+    $("labExp").classList.add("show"); $("labNext").classList.add("show");
+  }
+  function nextLab() { labIdx++; saveLabPlay(); renderLabStep(); }
+
+  // High-Freedom Multi-Format Quiz Engine
+  const defaultDSL = `@title: C++ 종합 마스터 (10종 혼합 챌린지)
+@type: lie
+@tag: pointer_ref
+@q: 주니어 AI의 코드 리뷰 중 교묘하게 틀린 1가지를 찾아 반박하세요!
+@code:
+void printVec(vector<int>& v) {
+    for (int x : v) cout << x << " ";
+}
+@c:
+v를 참조(&)로 받아 불필요한 벡터 전체 복사를 피할 수 있다.
+읽기 전용이라면 const vector<int>& 로 받는 것이 안전하다.
+성능을 높이려면 int x 대신 vector<int> v로 값 전달해야 캐시 지역성이 좋아진다.
+임시 객체(rvalue)를 넘기려면 const 참조가 필요하다.
+@a: 3
+@exp: 3번이 거짓말! 큰 vector를 값 전달하면 매 호출마다 $O(N)$ 힙 복사가 일어납니다.
+===
+@type: match
+@tag: memory_lifetime
+@q: C++ 키워드·연산자와 역할을 정확히 짝지어 보세요.
+@c:
+new -> 힙 메모리 동적 할당
+delete -> 힙 메모리 해제
+nullptr -> 빈 포인터 리터럴
+&x -> 변수 x의 메모리 주소
+@exp: 각 연산자의 정확한 역할이 메모리 안전성의 기초입니다.
+===
+@type: multi
+@tag: modern_cpp
+@q: C++에서 Dangling Pointer(해제 후 참조)를 예방하는 올바른 방법을 모두 고르세요.
+@c:
+delete 후 포인터에 nullptr 대입하기
+생 포인터 대신 std::unique_ptr 사용하기
+지역 변수의 주소를 return 하기
+delete를 두 번 연속 호출하기
+@a: 1, 2
+@exp: 1, 2번이 올바른 예방법입니다. 지역 변수 주소 반환과 이중 delete는 대표적인 UB입니다.
+===
+@type: order
+@tag: stl_container
+@q: 시간복잡도가 빠른 순서(낮은 차수 → 높은 차수)대로 배열하세요.
+@c:
+$O(1)$
+$O(\\log N)$
+$O(N)$
+$O(N \\log N)$
+@exp: $O(1) < O(\\log N) < O(N) < O(N \\log N)$ 순서입니다.
+===
+@type: cloze
+@tag: stl_container
+@q: 범위 기반 for문에서 복사 없이 읽기 전용으로 vector를 순회하도록 빈칸을 채우세요.
+@code:
+for ({{const}} auto{{&}} item : vec) {
+    cout << item << '\\n';
+}
+@c: *, mutable, &&
+@exp: 큰 원소 복사 방지에는 const auto& 조합이 표준입니다.`;
+
+  let decks = safeJSON("quiz_decks", null) || [{ id: "d1", title: "C++ 종합 마스터 (10종 혼합 챌린지)", dsl: defaultDSL }];
+  let wrongQs = (safeJSON("wrong_qs", []) || []).map(x => typeof x === "string" ? { raw: x, rep: 0, iv: 0, ease: 2.5, due: 0 } : x);
+  const saveDecks = () => LS.setItem("quiz_decks", JSON.stringify(decks));
+  const saveWrong = () => LS.setItem("wrong_qs", JSON.stringify(wrongQs));
+
+  function parseDSL(raw) {
+    raw = String(raw || "").replace(/^```[\w]*\n?/, "").replace(/\n?```\s*$/, "");
+    let title = "";
+    const qs = raw.split(/^\s*===\s*$/m).map(blk => {
+      const o = { choices: [], raw: blk.trim() }; let cur = null;
+      for (const line of blk.trim().split("\n")) {
+        const tm = line.match(/^@(?:title|t)\s*:?\s*(.+)$/i); if (tm) { title = tm[1].trim(); continue; }
+        const m = line.match(/^@(type|tag|q|code|c|opt|a|hint|exp)\s*:?\s*(.*)$/i);
+        if (m) {
+          cur = m[1].toLowerCase(); if (cur === "opt") cur = "c";
+          if (cur === "c") { if (m[2]) o.choices.push(m[2].replace(/^(\d+[.)]|[-*])\s*/, "").trim()); }
+          else o[cur] = m[2];
+        } else if (cur === "c") { if (line.trim()) o.choices.push(line.replace(/^(\d+[.)]|[-*])\s*/, "").trim()); }
+        else if (cur) o[cur] = (o[cur] ? o[cur] + "\n" : "") + line;
+      }
+      if (!o.q && !o.code) return null;
+      if (!o.type) {
+        if (/\{\{.*?\}\}/.test((o.code||"") + (o.q||""))) o.type = "cloze";
+        else if (o.choices.some(c => /\s*(?:->|::|\|)\s*/.test(c))) o.type = "match";
+        else if (o.choices.length) o.type = /,\s*\d+/.test(o.a || "") ? "multi" : "mc";
+        else if (/^[ox]$/i.test((o.a||"").trim())) o.type = "ox";
+        else o.type = "short";
+      }
+      if (o.type === "mc" && /,/.test(o.a || "")) o.type = "multi";
+      return o;
+    }).filter(Boolean);
+    return { title: title || (qs[0]?.q?.slice(0, 22) + "...") || "새 퀴즈", qs };
+  }
+
+  function openQuiz() { closePops(); doc.classList.remove("open"); lab.classList.remove("open"); tracePage.classList.remove("open"); quiz.classList.add("open"); LS.setItem("active_view", "quiz"); renderDeckList(); }
+  function closeQuiz() { toggleDsl(false); qCntModal.classList.remove("open"); exitDeck(); quiz.classList.remove("open"); LS.setItem("active_view", "editor"); }
+  function toggleDsl(show) { dslModal.classList.toggle("open", show); LS.setItem("dsl_open", show ? "1" : "0"); if (show) { $("dslIn").value = LS.getItem("dsl_draft") || ""; setTimeout(() => $("dslIn").focus(), 250); } }
+
+  let quizTopic = "";
+  function askQuizCount(topic = "") { quizTopic = topic; openQuiz(); qCntModal.classList.add("open"); }
+  function quizFromSel() { if (docSel) askQuizCount(docSel); }
+  function launchQuizGPT(n) {
+    qCntModal.classList.remove("open"); LS.setItem("active_view", "quiz"); LS.setItem("quiz_pending", "1");
+    const src = quizTopic ? `[학습 주제]\n"${quizTopic}"` : `[참고 코드]\n\`\`\`cpp\n${editor.getValue()}\n\`\`\``;
+    const spec = `${genomeSummary()}
+위 학습자 취약점과 아래 내용을 바탕으로 다양한 유형을 자유롭게 섞어 초경량 Quiz DSL로만 정확히 ${n}문제를 작성해 줘. 반드시 하나의 \`\`\` 코드 블록 안에 DSL만 출력하고 다른 설명은 절대 쓰지 마.
+형식 규칙 (다양한 유형 적극 혼합, 수식은 LaTeX $...$ 사용 가능):
+- 맨 첫 줄에 @title: 퀴즈 제목, 문제 구분은 ===
+- @type:
+  mc(객관식) | multi(복수정답 @a: 1,3) | ox(O/X) | short(단답/출력예측) |
+  parsons(@code 줄 순서 조립) | order(@c 개념/절차 순서 조립) |
+  bug/sabotage(버그 줄 번호 터치) | lie(거짓 주장 1개 고르기) |
+  match(@c에 "A -> B" 쌍 나열) | cloze(@code 내 {{정답}} 빈칸, 오답보기는 @c에 쉼표로)
+- @tag: memory_lifetime | pointer_ref | type_overflow | stl_container | loop_bounds | modern_cpp
+- @q: 문제 내용
+- @code: (필요 시) C++ 코드 (parsons/order는 반드시 정답 순서대로 작성)
+- @c: (mc/multi/lie/order/match/cloze용)
+- @a: 정답 (parsons/order/match/cloze는 생략 가능)
+- @hint: (선택) 힌트
+- @exp: 해설`;
+    openGPT(`${spec}\n\n${src}`);
+  }
+
+  function startSabotage() {
+    closePops(); LS.setItem("active_view", "quiz"); LS.setItem("quiz_pending", "1"); openQuiz();
+    openGPT(`내 아래 C++ 코드를 기반으로 **'내 코드 사보타주' 문제 2개**를 반드시 하나의 \`\`\` 코드 블록 안에 Quiz DSL로만 출력해 줘.
+규칙: 내 코드 구조를 유지하되 실무에서 치명적인 C++ 버그(= vs ==, size_t 언더플로우, 댕글링 참조/포인터, 경계 초과)를 각 1줄씩 몰래 심어라.
+형식: @title: ${curFile().name} 사보타주 디펜스 / === 구분 / @type: sabotage / @tag / @q / @code / @a(버그 줄 번호 1부터) / @hint / @exp
+
+\`\`\`cpp
+${editor.getValue()}
+\`\`\``);
+  }
+
+  function startLie() {
+    closePops(); LS.setItem("active_view", "quiz"); LS.setItem("quiz_pending", "1"); openQuiz();
+    openGPT(`내 아래 C++ 코드에 대해 **'거짓말하는 주니어 AI 감별' 문제 2개**를 반드시 하나의 \`\`\` 코드 블록 안에 Quiz DSL로만 출력해 줘.
+규칙: 주니어 AI의 그럴듯한 주장 4줄 중 딱 1줄만 C++ 표준/메모리/성능 관점에서 교묘한 거짓말이다.
+형식: @title: ${curFile().name} AI 거짓말 감별 / === 구분 / @type: lie / @tag / @q / @code / @c(4줄) / @a(거짓 번호) / @exp
+
+\`\`\`cpp
+${editor.getValue()}
+\`\`\``);
+  }
+
+  function applyDsl() {
+    const raw = $("dslIn").value.trim(); if (!raw) return;
+    const { title, qs } = parseDSL(raw); if (!qs.length) return;
+    decks.unshift({ id: "d" + Date.now(), title, dsl: raw }); saveDecks();
+    $("dslIn").value = ""; LS.setItem("dsl_draft", ""); toggleDsl(false); renderDeckList();
+  }
+
+  function renderDeckList() {
+    const list = $("quizList"); list.innerHTML = "";
+    const due = wrongQs.filter(w => w.due <= Date.now());
+    if (wrongQs.length) {
+      const row = document.createElement("div"); row.className = "deck-row";
+      row.innerHTML = `<div class="deck-info" onclick="startDeck('__wrong')"><div class="deck-title" style="color:#ffd60a"><ion-icon name="refresh-circle"></ion-icon>SM-2 오답 복습</div><div class="deck-meta">복습 대기 ${due.length}문제 · 전체 ${wrongQs.length}문제</div></div><button onclick="startDeck('__wrong')" style="color:#ffd60a;font-size:18px"><ion-icon name="chevron-forward"></ion-icon></button>`;
+      list.append(row);
+    }
+    decks.forEach(d => {
+      const { qs } = parseDSL(d.dsl);
+      const row = document.createElement("div"); row.className = "deck-row";
+      row.innerHTML = `<div class="deck-info" onclick="startDeck('${d.id}')"><div class="deck-title">${esc(d.title)}</div><div class="deck-meta">${qs.length}문제</div></div><button onclick="delDeck('${d.id}')" style="color:#636366;font-size:18px"><ion-icon name="trash-outline"></ion-icon></button><button onclick="startDeck('${d.id}')" style="color:#636366;font-size:18px"><ion-icon name="chevron-forward"></ion-icon></button>`;
+      list.append(row);
+    });
+  }
+  function delDeck(id) { decks = decks.filter(d => d.id !== id); saveDecks(); renderDeckList(); }
+
+  let curDeck = null, curIdx = 0, score = 0, answered = false;
+  let orderAns = [], matchMap = {}, matchSelL = null, matchDone = 0, matchErr = false;
+  let qBlanks = [], qFilled = [], qActiveSlot = 0;
+
+  const savePlayState = () => LS.setItem("quiz_play", curDeck ? JSON.stringify({ id: curDeck.id, idx: curIdx, score }) : "");
+  function startDeck(id, rIdx = 0, rScore = 0) {
+    let title, qs;
+    if (id === "__wrong") {
+      const due = wrongQs.filter(w => w.due <= Date.now()), pool = due.length ? due : wrongQs;
+      title = "SM-2 오답 복습"; qs = parseDSL(pool.map(w => w.raw).join("\n===\n")).qs;
+    } else { const d = decks.find(x => x.id === id); if (!d) return; ({ title, qs } = parseDSL(d.dsl)); }
+    if (!qs.length) return;
+    curDeck = { id, title, qs }; curIdx = rIdx; score = rScore; savePlayState();
+    $("deckHead").textContent = title; quizPlay.classList.add("open"); renderQ();
+  }
+  function exitDeck() { curDeck = null; savePlayState(); quizPlay.classList.remove("open"); renderDeckList(); }
+
+  function recordResult(q, ok) {
+    updateGenome(q, ok);
+    if (ok) score++;
+    else if (!wrongQs.some(w => w.raw === q.raw)) { wrongQs.push({ raw: q.raw, rep: 0, iv: 0, ease: 2.5, due: 0 }); saveWrong(); }
+    savePlayState();
+    if (curDeck.id === "__wrong") $("sm2Row").classList.add("show"); else $("qNext").classList.add("show");
+  }
+  function rateSM2(grade) {
+    const q = curDeck.qs[curIdx], w = wrongQs.find(x => x.raw === q.raw);
+    if (w) {
+      if (grade === 0) { w.rep = 0; w.iv = 0; w.due = Date.now() + 60000; }
+      else { w.iv = w.rep === 0 ? 1 : w.rep === 1 ? 6 : Math.round(w.iv * w.ease); w.rep++; w.ease = Math.max(1.3, w.ease + (grade === 2 ? 0.1 : -0.15)); w.due = Date.now() + w.iv * 86400000; }
+      saveWrong();
+    }
+    nextQ();
+  }
+
+  function renderQ() {
+    const stage = $("qStage"), nextBtn = $("qNext"), qs = curDeck.qs;
+    nextBtn.classList.remove("show"); answered = false;
+    if (curIdx >= qs.length) {
+      $("deckProg").textContent = "완료"; $("progBar").style.width = "100%";
+      stage.innerHTML = `<div style="margin:auto;text-align:center"><div style="font-size:44px;font-weight:700;margin-bottom:8px">${score} / ${qs.length}</div><div style="color:#8e8e93;font-size:15px;margin-bottom:28px">수고하셨습니다</div><button onclick="curIdx=0;score=0;savePlayState();renderQ()" style="margin:0 auto 12px;background:#fff;color:#000;border-radius:99px;padding:12px 28px;font-size:15px;font-weight:600">다시 풀기</button><button onclick="exitDeck()" style="margin:0 auto;color:#8e8e93;font-size:14px">목록으로</button></div>`;
+      return;
+    }
+    const q = qs[curIdx], typeName = { mc:"객관식", multi:"복수 선택", ox:"O/X", short:"단답형", parsons:"코드 조립", order:"순서 배열", bug:"버그 찾기", sabotage:"사보타주 디펜스", lie:"AI 거짓말 감별", match:"짝짓기", cloze:"인라인 빈칸" }[q.type] || q.type;
+    $("deckProg").textContent = `${curIdx + 1} / ${qs.length}`;
+    $("progBar").style.width = `${((curIdx + 1) / qs.length) * 100}%`;
+    nextBtn.textContent = curIdx === qs.length - 1 ? "결과 보기" : "다음 문제";
+
+    let html = `<div class="q-num"><span>Q${curIdx + 1} · ${typeName}</span>${q.hint ? `<button onclick="$('qHint').classList.add('show')" style="font-size:13px;color:#ffd60a;gap:4px"><ion-icon name="bulb-outline" style="font-size:15px"></ion-icon>힌트</button>` : ""}</div>`;
+    html += `<div class="q-txt">${renderMathInline(q.q || "")}</div>`;
+    if (q.hint) html += `<div id="qHint" class="q-hint"><ion-icon name="bulb-outline" style="font-size:16px;flex-shrink:0"></ion-icon><span>${renderMathInline(q.hint)}</span></div>`;
+
+    if (q.type === "parsons" || q.type === "order") {
+      const isCode = q.type === "parsons";
+      orderAns = isCode ? (q.code || "").trim().split("\n").filter(Boolean) : q.choices;
+      const shuf = [...orderAns].sort(() => Math.random() - 0.5);
+      html += `<div id="pTop" class="p-box"></div><div id="pPool" class="q-opts">${shuf.map(l=>`<button class="${isCode?'p-line':'q-opt'}" data-raw="${l.replace(/"/g,'&quot;')}" onclick="moveP(this)">${isCode?esc(l):renderMathInline(l)}</button>`).join("")}</div><button class="act-btn" style="margin-top:14px;width:100%" onclick="chkOrder()">순서 확인</button>`;
+    } else if (q.type === "match") {
+      const pairs = q.choices.map(c => c.split(/\s*(?:->|::|\|)\s*/)).filter(p => p.length >= 2);
+      matchMap = {}; matchSelL = null; matchDone = 0; matchErr = false;
+      pairs.forEach(([l, r]) => matchMap[l] = r);
+      const rights = pairs.map(p => p[1]).sort(() => Math.random() - 0.5);
+      html += `<div class="match-grid"><div id="mLeft" class="match-col">${pairs.map(([l])=>`<button class="q-opt" data-l="${l.replace(/"/g,'&quot;')}" onclick="pickMatch(this,'L')">${renderMathInline(l)}</button>`).join("")}</div><div id="mRight" class="match-col">${rights.map(r=>`<button class="q-opt" data-r="${r.replace(/"/g,'&quot;')}" onclick="pickMatch(this,'R')">${renderMathInline(r)}</button>`).join("")}</div></div>`;
+    } else if (q.type === "cloze") {
+      qBlanks = [];
+      const src = (q.code || q.q || "").trim();
+      const codeHtml = esc(src).replace(/\{\{(.*?)\}\}/g, (_, ans) => {
+        const i = qBlanks.length; qBlanks.push(ans.trim());
+        return `<button class="slot ${i===0?'cur':''}" data-i="${i}" onclick="pickQSlot(${i})">___</button>`;
+      });
+      qFilled = Array(qBlanks.length).fill(""); qActiveSlot = 0;
+      const extras = q.choices.flatMap(c => c.split(",")).map(s => s.trim()).filter(Boolean);
+      const tokens = [...qBlanks, ...extras].sort(() => Math.random() - 0.5);
+      html += `<div class="cloze-code">${codeHtml}</div><div id="qTokBank" class="tok-bank">${tokens.map(t=>`<button class="tok" data-t="${t.replace(/"/g,'&quot;')}" onclick="useQTok(this)">${esc(t)}</button>`).join("")}</div><button class="act-btn" style="width:100%" onclick="chkQCloze()">채점하기</button>`;
+    } else if (q.type === "bug" || q.type === "sabotage") {
+      const lines = (q.code || "").trim().split("\n");
+      html += `<div class="q-opts">${lines.map((l,i)=>`<button class="bug-line" data-v="${i+1}" onclick="chkBug(this)"><span style="color:#636366;margin-right:10px">${i+1}</span>${esc(l)}</button>`).join("")}</div>`;
+    } else {
+      if (q.code) html += `<pre><code class="language-cpp">${esc(q.code)}</code></pre>`;
+      if (q.type === "mc" || q.type === "ox" || q.type === "lie") {
+        const opts = q.type === "ox" ? ["O", "X"] : q.choices;
+        html += `<div class="q-opts">${opts.map((c, i) => `<button class="q-opt" data-v="${q.type==='ox'?c:(i+1)}" onclick="chkOpt(this)">${q.type==='ox'?'':(i+1)+'. '}${renderMathInline(c)}</button>`).join("")}</div>`;
+      } else if (q.type === "multi") {
+        html += `<div class="q-opts">${q.choices.map((c, i) => `<button class="q-opt" data-v="${i+1}" onclick="if(!answered)this.classList.toggle('sel')">${i+1}. ${renderMathInline(c)}</button>`).join("")}</div><button class="act-btn" style="margin-top:14px;width:100%" onclick="chkMulti()">선택 확인</button>`;
+      } else {
+        html += `<div class="q-in"><input id="qAnsIn" placeholder="정답 입력" onkeydown="if(event.key==='Enter')chkIn()"><button onclick="chkIn()">확인</button></div>`;
+      }
+    }
+    const ansDisp = q.type === "parsons" || q.type === "order" ? "순서 조립" : q.type === "match" ? "모두 연결" : q.type === "cloze" ? qBlanks.join(", ") : (q.a || "");
+    html += `<div id="qExp" class="q-exp"><strong style="color:#fff">정답: ${renderMathInline(ansDisp)}</strong>\n${renderMathInline(q.exp || "")}</div>`;
+    html += `<div id="sm2Row" class="sm2-row"><button onclick="rateSM2(0)" style="color:#ff453a">다시(1분)</button><button onclick="rateSM2(1)">보통(1일+)</button><button onclick="rateSM2(2)" style="color:#30d158">완벽(장기)</button></div>`;
+    stage.innerHTML = html;
+    if (typeof hljs !== "undefined") try { stage.querySelectorAll("pre code").forEach(el => hljs.highlightElement(el)); } catch {}
+    stage.scrollTop = 0;
+  }
+
+  function moveP(btn) { if (!answered) ($("pPool") === btn.parentNode ? $("pTop") : $("pPool")).append(btn); }
+  function chkOrder() {
+    if (answered) return; const picked = [...$("pTop").children]; if (!picked.length) return; answered = true;
+    let ok = picked.length === orderAns.length;
+    picked.forEach((b, i) => { const m = b.dataset.raw === orderAns[i]; if (!m) ok = false; b.classList.add(m ? "ok" : "no"); });
+    $("qExp").classList.add("show"); recordResult(curDeck.qs[curIdx], ok);
+  }
+  function pickMatch(btn, side) {
+    if (answered || btn.classList.contains("ok")) return;
+    if (side === "L") {
+      [...$("mLeft").children].forEach(b => b.classList.remove("sel"));
+      btn.classList.add("sel"); matchSelL = btn;
+    } else if (matchSelL) {
+      const ok = matchMap[matchSelL.dataset.l] === btn.dataset.r;
+      if (ok) {
+        matchSelL.classList.remove("sel"); matchSelL.classList.add("ok"); btn.classList.add("ok");
+        matchSelL = null; matchDone++;
+        if (matchDone === Object.keys(matchMap).length) { answered = true; $("qExp").classList.add("show"); recordResult(curDeck.qs[curIdx], !matchErr); }
+      } else { matchErr = true; btn.classList.add("no"); setTimeout(() => btn.classList.remove("no"), 350); }
+    }
+  }
+  function pickQSlot(i) {
+    if (answered) return;
+    if (qFilled[i]) {
+      const tok = [...document.querySelectorAll("#qTokBank .tok")].find(b => b.style.opacity === "0.25" && b.dataset.t === qFilled[i]);
+      if (tok) { tok.style.opacity = "1"; tok.style.pointerEvents = "auto"; }
+      qFilled[i] = ""; document.querySelector(`#qStage .slot[data-i="${i}"]`).textContent = "___";
+    }
+    qActiveSlot = i; document.querySelectorAll("#qStage .slot").forEach(s => s.classList.toggle("cur", +s.dataset.i === i));
+  }
+  function useQTok(btn) {
+    if (answered || !qBlanks.length) return;
+    let idx = qFilled[qActiveSlot] ? qFilled.indexOf("") : qActiveSlot;
+    if (idx < 0) idx = qActiveSlot;
+    if (qFilled[idx]) pickQSlot(idx);
+    qFilled[idx] = btn.dataset.t;
+    document.querySelector(`#qStage .slot[data-i="${idx}"]`).textContent = btn.dataset.t;
+    btn.style.opacity = "0.25"; btn.style.pointerEvents = "none";
+    const nxt = qFilled.indexOf(""); qActiveSlot = nxt >= 0 ? nxt : idx;
+    document.querySelectorAll("#qStage .slot").forEach(s => s.classList.toggle("cur", +s.dataset.i === qActiveSlot));
+  }
+  function chkQCloze() {
+    if (answered) return; answered = true; let ok = true;
+    document.querySelectorAll("#qStage .slot").forEach((s, i) => {
+      const m = qFilled[i] === qBlanks[i]; if (!m) ok = false;
+      s.classList.remove("cur"); s.classList.add(m ? "ok" : "no");
+      if (!m) s.textContent = `${qFilled[i] || "?"} → ${qBlanks[i]}`;
+    });
+    $("qExp").classList.add("show"); recordResult(curDeck.qs[curIdx], ok);
+  }
+  function chkBug(btn) {
+    if (answered) return; answered = true;
+    const ans = (curDeck.qs[curIdx].a || "").trim(), ok = btn.dataset.v === ans;
+    btn.classList.add(ok ? "ok" : "no"); if (!ok) [...btn.parentNode.children].find(b => b.dataset.v === ans)?.classList.add("ok");
+    $("qExp").classList.add("show"); recordResult(curDeck.qs[curIdx], ok);
+  }
+  function chkOpt(btn) {
+    if (answered) return; answered = true;
+    const ans = (curDeck.qs[curIdx].a || "").trim().toLowerCase(), ok = btn.dataset.v.toLowerCase() === ans;
+    btn.classList.add(ok ? "ok" : "no"); if (!ok) [...btn.parentNode.children].find(b => b.dataset.v.toLowerCase() === ans)?.classList.add("ok");
+    $("qExp").classList.add("show"); recordResult(curDeck.qs[curIdx], ok);
+  }
+  function chkMulti() {
+    if (answered) return;
+    const btns = [...document.querySelectorAll("#qStage .q-opt")], picked = btns.filter(b => b.classList.contains("sel")).map(b => b.dataset.v);
+    if (!picked.length) return; answered = true;
+    const ans = (curDeck.qs[curIdx].a || "").split(",").map(s => s.trim());
+    const ok = picked.length === ans.length && ans.every(a => picked.includes(a));
+    btns.forEach(b => {
+      b.classList.remove("sel");
+      if (ans.includes(b.dataset.v)) b.classList.add("ok");
+      else if (picked.includes(b.dataset.v)) b.classList.add("no");
+    });
+    $("qExp").classList.add("show"); recordResult(curDeck.qs[curIdx], ok);
+  }
+  function chkIn() {
+    if (answered) return; const inp = $("qAnsIn"), v = inp.value.trim().toLowerCase(); if (!v) return; answered = true;
+    const ans = (curDeck.qs[curIdx].a || ""), ok = ans.split(",").map(s => s.trim().toLowerCase()).includes(v);
+    inp.style.borderColor = ok ? "#30d158" : "#ff453a";
+    $("qExp").classList.add("show"); recordResult(curDeck.qs[curIdx], ok);
+  }
+  function nextQ() { curIdx++; savePlayState(); renderQ(); }
+
+  // Interactive Stack & Heap Debugger
+  const defaultTrace = `@line: 5\n@stack: p -> #1\n@heap: #1(int)=10\n@note: new int(10)으로 힙에 10을 할당하고 스택의 포인터 p가 주소를 가리킵니다.\n===\n@line: 6\n@stack: p -> #1\n@heap: #1(int)=15\n@note: *p += 5 역참조로 힙의 값을 15로 수정합니다.\n===\n@line: 7\n@stack: p -> #1\n@heap: #1(int)=15\n@out: 15\n@note: *p의 값 15를 출력합니다.\n===\n@line: 8\n@stack: p -> dangling\n@heap: #1(freed)\n@note: delete p로 힙 메모리를 반환합니다. 이후 p 접근은 UB입니다.`;
+  let traceSteps = [], traceIdx = 0;
+
+  function startTraceGPT() {
+    closePops(); LS.setItem("active_view", "trace"); LS.setItem("trace_pending", "1"); openTrace();
+    openGPT(`아래 C++ 코드의 메모리·실행 과정을 스텝별로 추적할 수 있게 반드시 하나의 \`\`\` 코드 블록 안에 아래 Trace DSL만 출력해 줘. 다른 설명 금지.
+형식:
+- 스텝 구분은 ===
+- @line: 실행 중인 1부터 시작하는 줄 번호
+- @stack: 스택 변수·포인터 (예: main::x=5, p -> #1)
+- @heap: 힙 동적 메모리 (없으면 생략, 예: #1(int)=10, #1(freed))
+- @out: (있을 때만) 누적 stdout
+- @note: 해당 줄의 동작 1줄 설명
+
+\`\`\`cpp
+${editor.getValue()}
+\`\`\``);
+  }
+  function openTrace() { tracePage.classList.add("open"); LS.setItem("active_view", "trace"); renderTrace(LS.getItem("trace_dsl") || defaultTrace, +LS.getItem("trace_step") || 0); }
+  function closeTrace() { toggleTracePaste(false); tracePage.classList.remove("open"); LS.setItem("active_view", "editor"); }
+  function toggleTracePaste(show) { traceModal.classList.toggle("open", show); LS.setItem("trace_paste_open", show ? "1" : "0"); if (show) { $("traceIn").value = LS.getItem("trace_draft") || ""; setTimeout(() => $("traceIn").focus(), 250); } }
+  function applyTrace() {
+    const raw = $("traceIn").value.trim(); if (!raw) return;
+    LS.setItem("trace_dsl", raw); LS.setItem("trace_step", "0"); $("traceIn").value = ""; LS.setItem("trace_draft", "");
+    toggleTracePaste(false); renderTrace(raw, 0);
+  }
+  function renderTrace(raw, idx) {
+    raw = String(raw || "").replace(/^```[\w]*\n?/, "").replace(/\n?```\s*$/, "");
+    traceSteps = raw.split(/^\s*===\s*$/m).map(b => {
+      const o = {};
+      b.trim().split("\n").forEach(l => { const m = l.match(/^@(line|stack|heap|vars|out|note)\s*:?\s*(.*)$/i); if (m) o[m[1].toLowerCase()] = m[2]; });
+      return o.line ? o : null;
+    }).filter(Boolean);
+    $("tSlider").max = Math.max(0, traceSteps.length - 1);
+    setTrace(Math.min(idx, traceSteps.length - 1));
+  }
+  function setTrace(i) {
+    if (!traceSteps.length) return;
+    traceIdx = Math.max(0, Math.min(i, traceSteps.length - 1)); LS.setItem("trace_step", traceIdx);
+    $("tSlider").value = traceIdx; $("tStep").textContent = `${traceIdx + 1}/${traceSteps.length}`;
+    const st = traceSteps[traceIdx], prev = traceSteps[traceIdx - 1] || {};
+    const box = $("tCode");
+    box.innerHTML = editor.getValue().split("\n").map((l, n) => `<div class="t-line ${n+1===+st.line?'active':''}"><span style="color:#636366;min-width:20px">${n+1}</span><span>${esc(l)||" "}</span></div>`).join("");
+    box.querySelector(".active")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const renderMem = (key, el) => {
+      const cur = (st[key] || (key === "stack" ? st.vars : "") || "").split(",").map(s=>s.trim()).filter(Boolean);
+      const old = (prev[key] || (key === "stack" ? prev.vars : "") || "").split(",").map(s=>s.trim());
+      el.innerHTML = cur.length ? cur.map(v => `<div class="t-var ${traceIdx>0 && !old.includes(v)?'chg':''}">${esc(v)}</div>`).join("") : `<span style="font-size:11px;color:#636366">empty</span>`;
+    };
+    renderMem("stack", $("tStack")); renderMem("heap", $("tHeap"));
+    $("tOut").textContent = st.out ? `stdout > ${st.out}` : "";
+    $("tNote").textContent = st.note || "";
+  }
+  const stepTrace = (d) => setTrace(traceIdx + d);
+
+  const openGPT = (q) => window.open("https://chatgpt.com/?temporary-chat=true&q=" + encodeURIComponent(q), "_blank");
+
+  const prompts = {
+    exec: () => `Act strictly as g++ (-std=c++20 -Wall -Wextra) and a Linux terminal.\n1. Compile & trace execution line-by-line (exact types, overflows, UB, memory).\n2. On error/warning, output ONLY raw g++ diagnostics (${curFile().name}:line:col: error: ...). No explanations or fixes.\n3. If stdin (cin/scanf/getline) is required, output partial stdout up to that point and stop with "stdin >" to wait for input.\n4. Otherwise, output ONLY one terminal code block containing exact stdout/stderr and [exit code: N]. Zero extra text.`,
+    explain_exec: () => `${genomeSummary()}\nAct as g++ (-std=c++20 -Wall) + friendly Korean C++ tutor.\n1. First, output the exact terminal compilation/execution result in a single code block.\n2. Then in easy Korean: if compile error/warning occurs, explain why on that line and show the fix; if it runs, explain step-by-step why this output was produced.`,
+    trace: () => `아래 C++ 코드의 실행 흐름과 변수 상태 변화를 **Mermaid 다이어그램(\`\`\`mermaid flowchart TD)**으로 시각화해서 출력해 줘.\n조건: 1. 분기, 루프, 변수 변화 포함 2. C++ 기호 깨짐 방지를 위해 모든 노드 텍스트는 반드시 큰따옴표 \`A["내용"]\`로 감쌀 것 3. 하단에 최종 출력 1줄 요약.`,
+    perf: () => `${genomeSummary()}\n당신은 C++ 성능·메모리 엔지니어입니다. 시간·공간 복잡도(Big-O), 불필요한 값 복사(const & 권장), 스택/힙 할당, 메모리 누수 위험을 진단하고 최적화된 코드를 제안해 주세요.`,
+    socrates: () => `${genomeSummary()}\n당신은 소크라테스식 C++ 멘토입니다. 내 코드를 보고 내가 원리를 스스로 깨달을 수 있도록 핵심 질문 2개만 먼저 던져주세요. 정답은 내가 답할 때까지 알려주지 마세요.`,
+    note: () => `아래 C++ 코드에서 배울 핵심 문법·개념·주의사항을 독스에 바로 붙여넣기 좋은 깔끔한 **Markdown + LaTeX 단일 문서**로 정리해 줘.`
+  };
+
+  function run(mode = "exec") {
+    closePops();
+    openGPT(`${prompts[mode]()}\n\n\`\`\`cpp\n${editor.getValue()}\n\`\`\``);
+  }
+
+  function checkPending() {
+    if (document.hidden) return;
+    if (LS.getItem("quiz_pending") === "1") { LS.removeItem("quiz_pending"); openQuiz(); toggleDsl(true); }
+    if (LS.getItem("lab_pending") === "1") { LS.removeItem("lab_pending"); openLab(); toggleLabDsl(true); }
+    if (LS.getItem("trace_pending") === "1") { LS.removeItem("trace_pending"); openTrace(); toggleTracePaste(true); }
+  }
+  document.addEventListener("visibilitychange", checkPending);
+  window.addEventListener("focus", checkPending);
+  window.addEventListener("load", () => { try { renderFiles(); renderDoc(); } catch {} });
+
+  try {
+    if (LS.getItem("drawer_open") === "1") toggleDrawer(true);
+    const av = LS.getItem("active_view");
+    if (av === "doc") {
+      openDoc(LS.getItem("doc_editing") === "1");
+      if (LS.getItem("ai_open") === "1") openAi(false, LS.getItem("ai_quote") || "");
+    } else if (av === "lab") {
+      openLab();
+      const lp = safeJSON("lab_play", null);
+      if (lp) startLab(lp.id, lp.idx);
+      if (LS.getItem("lab_dsl_open") === "1") toggleLabDsl(true);
+      checkPending();
+    } else if (av === "quiz") {
+      openQuiz();
+      const qp = safeJSON("quiz_play", null);
+      if (qp) startDeck(qp.id, qp.idx, qp.score);
+      if (LS.getItem("dsl_open") === "1") toggleDsl(true);
+      checkPending();
+    } else if (av === "trace") {
+      openTrace();
+      if (LS.getItem("trace_paste_open") === "1") toggleTracePaste(true);
+      checkPending();
+    }
+    if (LS.getItem("primm_open") === "1") openPrimm();
+    if (LS.getItem("feyn_open") === "1") openFeynman(LS.getItem("feyn_mode") !== "doc");
+  } catch {}
+</script>
+</body>
+</html>
