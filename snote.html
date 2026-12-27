@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ko" class="antialiased">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Snote</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+            logo: ['"Space Grotesk"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@0.475.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <style>
+    .tiptap {
+      outline: none;
+      min-height: 55vh;
+      position: relative;
+      font-size: 15.5px;
+      line-height: 1.6;
+      letter-spacing: -0.018em;
+      color: #262626;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .dark .tiptap { color: #e5e5e5; }
+
+    .tiptap.is-empty::before {
+      content: "내용을 입력하거나 마크다운(#, -, >, ```mermaid)을 붙여넣어 보세요...";
+      position: absolute;
+      top: 0;
+      left: 0;
+      color: #a3a3a3;
+      pointer-events: none;
+    }
+
+    .tiptap > :first-child { margin-top: 0; }
+    .tiptap p { margin: 0.35em 0; }
+
+    .tiptap h1, .tiptap h2, .tiptap h3 {
+      line-height: 1.3;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+      color: #171717;
+    }
+    .dark .tiptap h1, .dark .tiptap h2, .dark .tiptap h3 { color: #fafafa; }
+    .tiptap h1 { font-size: 1.65em; margin: 1.1em 0 0.35em; }
+    .tiptap h2 { font-size: 1.35em; margin: 0.95em 0 0.3em; font-weight: 600; }
+    .tiptap h3 { font-size: 1.15em; margin: 0.8em 0 0.25em; font-weight: 600; }
+
+    .tiptap ul, .tiptap ol { padding-left: 1.35rem; margin: 0.4em 0; }
+    .tiptap ul { list-style-type: disc; }
+    .tiptap ol { list-style-type: decimal; }
+    .tiptap li { margin: 0.15em 0; }
+    .tiptap li p { margin: 0; }
+
+    .tiptap blockquote {
+      border-left: 3px solid #d4d4d8;
+      padding-left: 0.9rem;
+      margin: 0.65em 0;
+      color: #52525b;
+    }
+    .dark .tiptap blockquote { border-color: #3f3f46; color: #a1a1aa; }
+
+    .tiptap code {
+      background-color: rgba(135, 131, 120, 0.14);
+      color: #e11d48;
+      border-radius: 0.25rem;
+      padding: 0.12em 0.35em;
+      font-size: 0.88em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .dark .tiptap code { background-color: rgba(255, 255, 255, 0.1); color: #fb7185; }
+
+    .tiptap pre {
+      background: #1e1e1e;
+      color: #e5e7eb;
+      border-radius: 0.5rem;
+      padding: 0.85rem 1rem;
+      margin: 0.7em 0;
+      font-size: 0.85em;
+      line-height: 1.5;
+      letter-spacing: 0;
+      overflow-x: auto;
+    }
+    .tiptap pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+    .tiptap mark { background-color: #fef08a; color: #1f2937; padding: 0.05rem 0.2rem; border-radius: 0.2rem; }
+    .dark .tiptap mark { background-color: #854d0e; color: #fef9c3; }
+
+    .tiptap hr { border: none; border-top: 1px solid #e5e5e5; margin: 1.25em 0; }
+    .dark .tiptap hr { border-top-color: #2e2e2e; }
+
+    .tiptap a { color: #2563eb; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+    .dark .tiptap a { color: #60a5fa; }
+
+    .visimer-host { min-height: 240px; position: relative; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-white dark:bg-[#191919] text-neutral-800 dark:text-neutral-200 h-[100dvh] flex overflow-hidden selection:bg-neutral-200 dark:selection:bg-neutral-700">
+
+  <div id="backdrop" class="fixed inset-0 bg-black/40 z-30 hidden md:hidden transition-opacity"></div>
+
+  <aside id="sidebar" class="fixed md:static inset-y-0 left-0 z-40 w-72 bg-[#f6f6f4] dark:bg-[#202020] flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-out">
+    <div class="px-4 py-3.5 flex items-center justify-between">
+      <span class="font-logo text-lg font-bold tracking-tight text-neutral-900 dark:text-white select-none">Snote</span>
+      <div class="flex items-center gap-1">
+        <button id="themeBtn" title="테마 전환" class="p-1.5 rounded-md hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 text-neutral-500 dark:text-neutral-400">
+          <i data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+        <button id="newNoteBtn" title="새 메모" class="p-1.5 rounded-md hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 text-neutral-700 dark:text-neutral-200">
+          <i data-lucide="square-pen" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="px-3 pb-2.5">
+      <div class="relative">
+        <i data-lucide="search" class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-400"></i>
+        <input id="searchInput" type="text" placeholder="메모 검색..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-neutral-200/60 dark:bg-neutral-800/80 rounded-md focus:outline-none focus:bg-white dark:focus:bg-neutral-800 transition-colors" />
+      </div>
+    </div>
+
+    <div id="noteList" class="flex-1 overflow-y-auto px-2 pb-4 space-y-0.5"></div>
+
+    <div class="px-3.5 py-2.5 flex items-center justify-between text-[11px] text-neutral-400">
+      <span id="noteCountText">0개의 메모</span>
+      <button id="exportJsonBtn" class="hover:text-neutral-700 dark:hover:text-neutral-200 flex items-center gap-1">
+        <i data-lucide="download" class="w-3 h-3"></i> 백업
+      </button>
+    </div>
+  </aside>
+
+  <main class="flex-1 flex flex-col min-w-0 h-full">
+    <header class="h-12 px-3 md:px-5 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <button id="menuBtn" class="md:hidden p-1.5 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <span id="headerTitle" class="text-sm font-medium truncate tracking-tight text-neutral-600 dark:text-neutral-300">제목 없음</span>
+        <span id="saveStatus" class="text-[11px] text-neutral-400 shrink-0 hidden sm:inline">저장됨</span>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="pinBtn" title="상단 고정" class="p-1.5 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-400">
+          <i data-lucide="star" class="w-4 h-4"></i>
+        </button>
+        <button id="exportHtmlBtn" title="HTML 내보내기" class="p-1.5 rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-500">
+          <i data-lucide="file-down" class="w-4 h-4"></i>
+        </button>
+        <button id="deleteNoteBtn" title="메모 삭제" class="p-1.5 rounded-md hover:bg-red-50 dark:hover:bg-red-950/50 text-neutral-400 hover:text-red-600">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <div id="toolbar" class="px-2 md:px-5 py-1.5 bg-neutral-50/80 dark:bg-[#1e1e1e] flex items-center gap-0.5 overflow-x-auto no-scrollbar shrink-0">
+      <button data-cmd="undo" title="실행 취소" class="tb-btn"><i data-lucide="undo-2" class="w-4 h-4"></i></button>
+      <button data-cmd="redo" title="다시 실행" class="tb-btn mr-1.5"><i data-lucide="redo-2" class="w-4 h-4"></i></button>
+      <button data-cmd="h1" title="제목 1" class="tb-btn"><i data-lucide="heading-1" class="w-4 h-4"></i></button>
+      <button data-cmd="h2" title="제목 2" class="tb-btn"><i data-lucide="heading-2" class="w-4 h-4"></i></button>
+      <button data-cmd="h3" title="제목 3" class="tb-btn mr-1.5"><i data-lucide="heading-3" class="w-4 h-4"></i></button>
+      <button data-cmd="bold" title="굵게" class="tb-btn"><i data-lucide="bold" class="w-4 h-4"></i></button>
+      <button data-cmd="italic" title="기울임" class="tb-btn"><i data-lucide="italic" class="w-4 h-4"></i></button>
+      <button data-cmd="underline" title="밑줄" class="tb-btn"><i data-lucide="underline" class="w-4 h-4"></i></button>
+      <button data-cmd="strike" title="취소선" class="tb-btn"><i data-lucide="strikethrough" class="w-4 h-4"></i></button>
+      <button data-cmd="highlight" title="형광펜" class="tb-btn"><i data-lucide="highlighter" class="w-4 h-4"></i></button>
+      <button data-cmd="code" title="인라인 코드" class="tb-btn"><i data-lucide="code" class="w-4 h-4"></i></button>
+      <button data-cmd="link" title="링크" class="tb-btn mr-1.5"><i data-lucide="link" class="w-4 h-4"></i></button>
+      <button data-cmd="bulletList" title="글머리 목록" class="tb-btn"><i data-lucide="list" class="w-4 h-4"></i></button>
+      <button data-cmd="orderedList" title="번호 목록" class="tb-btn"><i data-lucide="list-ordered" class="w-4 h-4"></i></button>
+      <button data-cmd="blockquote" title="인용구" class="tb-btn"><i data-lucide="quote" class="w-4 h-4"></i></button>
+      <button data-cmd="codeBlock" title="코드 블록" class="tb-btn"><i data-lucide="square-code" class="w-4 h-4"></i></button>
+      <button data-cmd="mermaid" title="Mermaid 다이어그램" class="tb-btn"><i data-lucide="workflow" class="w-4 h-4"></i></button>
+      <button data-cmd="hr" title="구분선" class="tb-btn"><i data-lucide="minus" class="w-4 h-4"></i></button>
+    </div>
+
+    <div id="editorScroll" class="flex-1 overflow-y-auto px-5 md:px-12 py-7 md:py-10">
+      <div class="max-w-3xl mx-auto">
+        <input id="titleInput" type="text" placeholder="제목 없음" class="w-full text-2xl md:text-3xl font-bold leading-snug tracking-[-0.03em] bg-transparent outline-none mb-4 placeholder:text-neutral-300 dark:placeholder:text-neutral-700" />
+        <div id="editor">
+          <p class="text-sm text-neutral-400">에디터 불러오는 중...</p>
+        </div>
+      </div>
+    </div>
+
+    <footer class="h-8 px-4 md:px-6 flex items-center justify-between text-[11px] text-neutral-400 shrink-0">
+      <span id="charCount">0자 · 0단어</span>
+      <span class="hidden sm:inline">다이어그램 위에서 더블클릭 · 드래그로 직접 편집 가능</span>
+    </footer>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'snote_data_v1';
+    const THEME_KEY = 'snote_theme';
+    const uid = () => (window.crypto?.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+    const renderIcons = () => window.lucide?.createIcons();
+    const $ = (s) => document.querySelector(s);
+
+    const defaultNotes = () => [{
+      id: uid(),
+      title: 'Snote에 오신 것을 환영합니다',
+      pinned: true,
+      updatedAt: Date.now(),
+      content: `
+        <p>깔끔한 노션 스타일의 단일 HTML 메모장입니다. 모든 내용은 로컬스토리지에 자동 저장됩니다.</p>
+        <h2>주요 기능 &amp; 마크다운</h2>
+        <ul>
+          <li><code># </code>, <code>## </code> : 제목 1, 2</li>
+          <li><code>- </code> 또는 <code>1. </code> : 목록</li>
+          <li><code>\`\`\`mermaid</code> 또는 상단 다이어그램 아이콘 : 캔버스 직접 편집</li>
+          <li><strong>마크다운 붙여넣기</strong> : 마크다운 텍스트를 붙여넣으면 자동 변환</li>
+        </ul>
+        <div data-mermaid data-code="flowchart LR\n  A[메모 작성] --> B{직접 편집}\n  B -->|더블클릭| C[라벨 수정]\n  B -->|드래그| D[노드 연결]"></div>
+      `
+    }];
+
+    const loadNotes = () => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (Array.isArray(parsed) && parsed.length) return parsed;
+      } catch {}
+      const init = defaultNotes();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(init)); } catch {}
+      return init;
+    };
+
+    let notes = loadNotes();
+    let activeId = notes[0]?.id;
+    let searchQuery = '';
+    let saveTimer = null;
+    let editor = null;
+
+    const sidebar = $('#sidebar'), backdrop = $('#backdrop');
+    const titleInput = $('#titleInput'), headerTitle = $('#headerTitle');
+    const noteList = $('#noteList'), searchInput = $('#searchInput');
+    const saveStatus = $('#saveStatus'), charCount = $('#charCount');
+    const pinBtn = $('#pinBtn');
+
+    document.querySelectorAll('.tb-btn').forEach(btn => {
+      btn.className += ' min-w-[32px] h-8 px-2 rounded-md flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200/70 dark:hover:bg-neutral-700/60 transition-colors shrink-0';
+    });
+
+    const escapeHtml = (s) => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+    const persist = () => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+        const verified = localStorage.getItem(STORAGE_KEY) !== null;
+        saveStatus.textContent = verified ? '저장됨' : '저장 실패';
+      } catch {
+        saveStatus.textContent = '저장 공간 부족';
+      }
+    };
+
+    const syncCurrentNote = () => {
+      const note = notes.find(n => n.id === activeId);
+      if (!note) return;
+      if (editor) note.content = editor.getHTML();
+      note.title = titleInput.value;
+      note.updatedAt = Date.now();
+    };
+
+    const scheduleSave = () => {
+      saveStatus.textContent = '저장 중...';
+      syncCurrentNote();
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        saveTimer = null;
+        persist();
+        renderNoteList();
+      }, 250);
+    };
+
+    window.addEventListener('beforeunload', () => {
+      if (saveTimer) {
+        clearTimeout(saveTimer);
+        syncCurrentNote();
+        persist();
+      }
+    });
+
+    const updatePinUI = (pinned) => {
+      const icon = pinBtn.querySelector('svg, i');
+      pinBtn.classList.toggle('text-amber-500', !!pinned);
+      if (icon) icon.classList.toggle('fill-amber-500', !!pinned);
+    };
+
+    const updateMeta = () => {
+      if (!editor) return;
+      const text = editor.getText();
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      charCount.textContent = `${text.length.toLocaleString()}자 · ${words.toLocaleString()}단어`;
+      editor.view.dom.classList.toggle('is-empty', editor.isEmpty);
+    };
+
+    const updateToolbarState = () => {
+      if (!editor) return;
+      const activeMap = {
+        h1: editor.isActive('heading', { level: 1 }),
+        h2: editor.isActive('heading', { level: 2 }),
+        h3: editor.isActive('heading', { level: 3 }),
+        bold: editor.isActive('bold'),
+        italic: editor.isActive('italic'),
+        underline: editor.isActive('underline'),
+        strike: editor.isActive('strike'),
+        highlight: editor.isActive('highlight'),
+        code: editor.isActive('code'),
+        link: editor.isActive('link'),
+        bulletList: editor.isActive('bulletList'),
+        orderedList: editor.isActive('orderedList'),
+        blockquote: editor.isActive('blockquote'),
+        codeBlock: editor.isActive('codeBlock'),
+        mermaid: editor.isActive('mermaidBlock')
+      };
+      document.querySelectorAll('.tb-btn').forEach(btn => {
+        const isActive = !!activeMap[btn.dataset.cmd];
+        btn.classList.toggle('bg-neutral-200', isActive);
+        btn.classList.toggle('dark:bg-neutral-700', isActive);
+        btn.classList.toggle('text-neutral-900', isActive);
+        btn.classList.toggle('dark:text-white', isActive);
+      });
+    };
+
+    const renderNoteList = () => {
+      const q = searchQuery.trim().toLowerCase();
+      const sorted = [...notes].sort((a, b) => (b.pinned - a.pinned) || (b.updatedAt - a.updatedAt));
+      const filtered = q ? sorted.filter(n => (n.title + ' ' + n.content.replace(/<[^>]+>/g, '')).toLowerCase().includes(q)) : sorted;
+      noteList.innerHTML = filtered.map(n => {
+        const isActive = n.id === activeId;
+        const preview = n.content.replace(/<[^>]+>/g, ' ').trim().slice(0, 40) || (n.content.includes('data-mermaid') ? 'Mermaid 다이어그램' : '내용 없음');
+        return `
+          <button data-id="${n.id}" class="w-full text-left px-2.5 py-2 rounded-lg transition-colors flex flex-col gap-0.5 ${isActive ? 'bg-neutral-200/80 dark:bg-neutral-700/70' : 'hover:bg-neutral-200/40 dark:hover:bg-neutral-800/60'}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-medium tracking-tight truncate ${isActive ? 'text-neutral-900 dark:text-white' : 'text-neutral-700 dark:text-neutral-300'}">${escapeHtml(n.title || '제목 없음')}</span>
+              ${n.pinned ? '<i data-lucide="star" class="w-3 h-3 text-amber-500 fill-amber-500 shrink-0"></i>' : ''}
+            </div>
+            <span class="text-[11px] text-neutral-400 truncate tracking-tight">${escapeHtml(preview)}</span>
+          </button>
+        `;
+      }).join('');
+      $('#noteCountText').textContent = `${notes.length}개의 메모`;
+      renderIcons();
+    };
+
+    const openSidebar = () => { sidebar.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); };
+    const closeSidebar = () => { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); };
+
+    const selectNote = (id, skipEditorUpdate = false) => {
+      activeId = id;
+      const note = notes.find(n => n.id === id);
+      if (!note) return;
+      titleInput.value = note.title;
+      headerTitle.textContent = note.title || '제목 없음';
+      if (editor && !skipEditorUpdate) {
+        editor.commands.setContent(note.content || '', { emitUpdate: false });
+      }
+      updatePinUI(note.pinned);
+      updateMeta();
+      renderNoteList();
+      closeSidebar();
+    };
+
+    titleInput.addEventListener('input', () => { headerTitle.textContent = titleInput.value || '제목 없음'; scheduleSave(); });
+    titleInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); editor?.commands.focus('start'); } });
+    noteList.addEventListener('click', (e) => { const btn = e.target.closest('button[data-id]'); if (btn) selectNote(btn.dataset.id); });
+    searchInput.addEventListener('input', (e) => { searchQuery = e.target.value; renderNoteList(); });
+    $('#newNoteBtn').addEventListener('click', () => {
+      const n = { id: uid(), title: '', pinned: false, updatedAt: Date.now(), content: '' };
+      notes.unshift(n); persist(); selectNote(n.id); titleInput.focus();
+    });
+    $('#deleteNoteBtn').addEventListener('click', () => {
+      if (notes.length <= 1) { notes[0].title = ''; notes[0].content = ''; notes[0].updatedAt = Date.now(); persist(); selectNote(notes[0].id); return; }
+      notes = notes.filter(n => n.id !== activeId); persist(); selectNote(notes[0].id);
+    });
+    pinBtn.addEventListener('click', () => {
+      const note = notes.find(n => n.id === activeId); if (!note) return;
+      note.pinned = !note.pinned; updatePinUI(note.pinned); persist(); renderNoteList();
+    });
+    const downloadFile = (name, content, type) => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name; a.click();
+    };
+    $('#exportHtmlBtn').addEventListener('click', () => {
+      const t = titleInput.value || '제목 없음';
+      downloadFile(`${t}.html`, `<!DOCTYPE html><meta charset="utf-8"><title>${escapeHtml(t)}</title><h1>${escapeHtml(t)}</h1>${editor?.getHTML() || ''}`, 'text/html');
+    });
+    $('#exportJsonBtn').addEventListener('click', () => downloadFile(`snote-backup-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(notes, null, 2), 'application/json'));
+    $('#menuBtn').addEventListener('click', openSidebar);
+    backdrop.addEventListener('click', closeSidebar);
+
+    const initMermaidTheme = (dark) => {
+      window.mermaid?.initialize({
+        startOnLoad: false,
+        suppressErrorRendering: true,
+        theme: dark ? 'dark' : 'neutral',
+        securityLevel: 'loose'
+      });
+    };
+    const applyTheme = (dark) => {
+      document.documentElement.classList.toggle('dark', dark);
+      try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch {}
+      initMermaidTheme(dark);
+      if (editor) editor.commands.setContent(editor.getHTML(), { emitUpdate: false });
+    };
+    try { applyTheme(localStorage.getItem(THEME_KEY) === 'dark'); } catch { initMermaidTheme(false); }
+    $('#themeBtn').addEventListener('click', () => applyTheme(!document.documentElement.classList.contains('dark')));
+
+    const cmds = {
+      undo: () => editor?.chain().focus().undo().run(),
+      redo: () => editor?.chain().focus().redo().run(),
+      h1: () => editor?.chain().focus().toggleHeading({ level: 1 }).run(),
+      h2: () => editor?.chain().focus().toggleHeading({ level: 2 }).run(),
+      h3: () => editor?.chain().focus().toggleHeading({ level: 3 }).run(),
+      bold: () => editor?.chain().focus().toggleBold().run(),
+      italic: () => editor?.chain().focus().toggleItalic().run(),
+      underline: () => editor?.chain().focus().toggleUnderline().run(),
+      strike: () => editor?.chain().focus().toggleStrike().run(),
+      highlight: () => editor?.chain().focus().toggleHighlight().run(),
+      code: () => editor?.chain().focus().toggleCode().run(),
+      bulletList: () => editor?.chain().focus().toggleBulletList().run(),
+      orderedList: () => editor?.chain().focus().toggleOrderedList().run(),
+      blockquote: () => editor?.chain().focus().toggleBlockquote().run(),
+      codeBlock: () => editor?.chain().focus().toggleCodeBlock().run(),
+      mermaid: () => editor?.chain().focus().insertContent({ type: 'mermaidBlock', attrs: { code: 'flowchart TD\n  A[시작] --> B[진행]\n  B --> C[완료]' } }).run(),
+      hr: () => editor?.chain().focus().setHorizontalRule().run(),
+      link: () => {
+        if (!editor) return;
+        const prev = editor.getAttributes('link').href || '';
+        const url = prompt('링크 URL을 입력하세요 (비우면 링크 해제):', prev);
+        if (url === null) return;
+        if (url.trim() === '') editor.chain().focus().extendMarkRange('link').unsetLink().run();
+        else editor.chain().focus().extendMarkRange('link').setLink({ href: url.trim() }).run();
+      }
+    };
+    $('#toolbar').addEventListener('click', (e) => { const btn = e.target.closest('.tb-btn'); if (btn && cmds[btn.dataset.cmd]) cmds[btn.dataset.cmd](); });
+
+    const looksLikeMarkdown = (text) => (
+      /^#{1,6}\s/m.test(text) ||
+      /^\s*[-*+]\s/m.test(text) ||
+      /^\s*\d+\.\s/m.test(text) ||
+      /^\s*>\s/m.test(text) ||
+      /```[\s\S]*```/.test(text) ||
+      /\*\*[^*\n]+\*\*/.test(text) ||
+      /`[^`\n]+`/.test(text) ||
+      /\[[^\]]+\]\([^)]+\)/.test(text) ||
+      /^\s*([-*_])\1{2,}\s*$/m.test(text)
+    );
+
+    const convertMermaidCodeBlocks = (node) => {
+      if (!node || typeof node !== 'object') return node;
+      if (node.type === 'codeBlock' && node.attrs?.language === 'mermaid') {
+        const code = (node.content || []).map(c => c.text || '').join('');
+        return { type: 'mermaidBlock', attrs: { code } };
+      }
+      if (Array.isArray(node.content)) {
+        node.content = node.content.map(convertMermaidCodeBlocks);
+      }
+      return node;
+    };
+
+    selectNote(activeId, true);
+
+    (async () => {
+      try {
+        const deps = 'deps=@tiptap/core@3.35.3,@tiptap/pm@3.35.3';
+        const [coreMod, kitMod, hlMod, mdMod, visCore, visDom] = await Promise.all([
+          import('https://esm.sh/@tiptap/core@3.35.3?deps=@tiptap/pm@3.35.3'),
+          import(`https://esm.sh/@tiptap/starter-kit@3.35.3?${deps}`),
+          import(`https://esm.sh/@tiptap/extension-highlight@3.35.3?${deps}`),
+          import(`https://esm.sh/@tiptap/markdown@3.35.3?${deps}`),
+          import('https://esm.sh/@visimer/core@1.2.2'),
+          import('https://esm.sh/@visimer/dom@1.2.2?deps=@visimer/core@1.2.2')
+        ]);
+        const { Editor, Node, InputRule } = coreMod;
+        const StarterKit = kitMod.default || kitMod.StarterKit;
+        const Highlight = hlMod.default || hlMod.Highlight;
+        const Markdown = mdMod.Markdown || mdMod.default;
+        const { MermaidWysiwygEditor } = visCore;
+        const { MermaidCanvasView } = visDom;
+
+        const MermaidBlock = Node.create({
+          name: 'mermaidBlock',
+          group: 'block',
+          atom: true,
+          addAttributes() {
+            return { code: { default: 'flowchart TD\n  A[시작] --> B[완료]' } };
+          },
+          parseHTML() {
+            return [{ tag: 'div[data-mermaid]', getAttrs: el => ({ code: el.getAttribute('data-code') || '' }) }];
+          },
+          renderHTML({ node }) {
+            return ['div', { 'data-mermaid': '', 'data-code': node.attrs.code }];
+          },
+          addInputRules() {
+            return [
+              new InputRule({
+                find: /^```mermaid\s$/,
+                handler: ({ state, range }) => {
+                  state.tr.replaceWith(range.from, range.to, this.type.create({ code: 'flowchart TD\n  A[시작] --> B[완료]' }));
+                }
+              })
+            ];
+          },
+          addNodeView() {
+            return ({ node, getPos, editor: ed }) => {
+              let currentCode = node.attrs.code || 'flowchart TD\n  A[시작] --> B[완료]';
+
+              const dom = document.createElement('div');
+              dom.contentEditable = 'false';
+              dom.className = 'my-3 rounded-lg bg-neutral-50 dark:bg-[#232323] p-3 select-none';
+
+              const bar = document.createElement('div');
+              bar.className = 'flex items-center justify-between text-[11px] text-neutral-400 mb-2';
+              bar.innerHTML = `<span class="font-medium tracking-tight">Mermaid · 더블클릭/드래그로 직접 편집</span>`;
+
+              const delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.className = 'px-2 py-0.5 rounded hover:bg-red-100 dark:hover:bg-red-950/60 text-neutral-400 hover:text-red-600 transition-colors';
+              delBtn.textContent = '삭제';
+              bar.append(delBtn);
+
+              const canvasHost = document.createElement('div');
+              canvasHost.className = 'visimer-host rounded-md overflow-hidden';
+
+              dom.append(bar, canvasHost);
+
+              const isDark = document.documentElement.classList.contains('dark');
+              const visEditor = new MermaidWysiwygEditor({ code: currentCode });
+              const canvasView = new MermaidCanvasView({
+                editor: visEditor,
+                container: canvasHost,
+                mermaid: window.mermaid,
+                mermaidConfig: {
+                  theme: isDark ? 'dark' : 'neutral',
+                  suppressErrorRendering: true,
+                  securityLevel: 'loose'
+                },
+                panZoom: true
+              });
+
+              visEditor.on('change', ({ code, origin }) => {
+                if (origin === 'external' || code === currentCode) return;
+                currentCode = code;
+                if (typeof getPos === 'function') {
+                  const pos = getPos();
+                  ed.view.dispatch(ed.view.state.tr.setNodeMarkup(pos, undefined, { code }));
+                }
+              });
+
+              delBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (typeof getPos === 'function') {
+                  const pos = getPos();
+                  ed.chain().focus().deleteRange({ from: pos, to: pos + node.nodeSize }).run();
+                }
+              });
+
+              return {
+                dom,
+                update: (updatedNode) => {
+                  if (updatedNode.type.name !== 'mermaidBlock') return false;
+                  const next = updatedNode.attrs.code || '';
+                  if (next !== currentCode) {
+                    currentCode = next;
+                    visEditor.setCode?.(next, 'external');
+                  }
+                  return true;
+                },
+                destroy: () => {
+                  canvasView.destroy?.();
+                },
+                stopEvent: (event) => dom.contains(event.target) && event.target !== dom,
+                ignoreMutation: () => true
+              };
+            };
+          }
+        });
+
+        const el = $('#editor');
+        el.innerHTML = '';
+        editor = new Editor({
+          element: el,
+          extensions: [
+            StarterKit.configure({
+              heading: { levels: [1, 2, 3] },
+              link: { openOnClick: false, HTMLAttributes: { rel: 'noopener noreferrer', target: '_blank' } }
+            }),
+            Highlight,
+            Markdown,
+            MermaidBlock
+          ],
+          editorProps: {
+            handlePaste: (_view, event) => {
+              if (!editor?.markdown || editor.isActive('codeBlock')) return false;
+              const html = event.clipboardData?.getData('text/html') || '';
+              const text = event.clipboardData?.getData('text/plain') || '';
+              const hasRichHtml = /<(h[1-6]|ul|ol|blockquote|strong|em|b|i|a|table|code|pre)\b/i.test(html);
+              if (text && !hasRichHtml && looksLikeMarkdown(text)) {
+                event.preventDefault();
+                const json = convertMermaidCodeBlocks(editor.markdown.parse(text));
+                editor.commands.insertContent(json);
+                return true;
+              }
+              return false;
+            }
+          },
+          content: notes.find(n => n.id === activeId)?.content || '',
+          onUpdate: () => { scheduleSave(); updateMeta(); },
+          onSelectionUpdate: () => updateToolbarState(),
+          onTransaction: () => updateToolbarState()
+        });
+        updateMeta();
+        updateToolbarState();
+      } catch (err) {
+        $('#editor').innerHTML = `<div class="p-4 rounded-lg bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 text-sm"><strong>로드 실패:</strong> ${escapeHtml(err.message)}</div>`;
+        console.error(err);
+      }
+    })();
+  </script>
+</body>
+</html>
