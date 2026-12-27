@@ -38,7 +38,7 @@
   .pop button:active { background: rgba(255,255,255,0.12); opacity: 1; }
   .pop ion-icon { font-size: 17px; color: rgba(255,255,255,0.7); flex-shrink: 0; }
   .pop-sub { font-size: 11px; color: #8e8e93; font-weight: 400; display: block; margin-top: 1px; }
-  .page { position: fixed; inset: 0; background: #000; z-index: 10; display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .page { position: fixed; inset: 0; background: #000; z-index: 10; display: flex; flex-direction: column; overflow: hidden; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .page:not(.open), .f-modal:not(.open) { pointer-events: none; }
   .page.open { transform: translateX(0); }
 
@@ -47,12 +47,6 @@
   #drawer { position: fixed; inset: 0 auto 0 0; width: 82%; max-width: 320px; background: #111113; border-right: 0.5px solid rgba(255,255,255,0.14); z-index: 29; display: flex; flex-direction: column; transform: translateX(-100%); transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
   #drawer.open { transform: translateX(0); }
   .dr-head { display: flex; align-items: center; justify-content: space-between; padding: 15px 16px; border-bottom: 0.5px solid rgba(255,255,255,0.08); font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
-  .dna-box { padding: 11px 14px; border-bottom: 0.5px solid rgba(255,255,255,0.08); background: #161618; }
-  .dna-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; color: #8e8e93; letter-spacing: 0.4px; margin-bottom: 7px; }
-  .dna-acts { display: flex; gap: 10px; align-items: center; }
-  .dna-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-  .dna-tag { font-size: 11px; padding: 4px 8px; border-radius: 7px; background: rgba(255,69,58,0.15); color: #ff6961; border: 0.5px solid rgba(255,69,58,0.25); }
-  .dna-tag.ok { background: rgba(48,209,88,0.12); color: #30d158; border-color: rgba(48,209,88,0.2); }
   .dr-add { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 0.5px solid rgba(255,255,255,0.08); }
   .dr-add input { flex: 1; min-width: 0; background: rgba(118,118,128,0.22); border: none; border-radius: 11px; padding: 9px 12px; color: #fff; font-size: 14px; outline: none; }
   .dr-add input::placeholder { color: #8e8e93; }
@@ -152,8 +146,6 @@
   .s-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 0.5px solid rgba(255,255,255,0.08); font-size: 15px; font-weight: 600; }
   .toc-list { overflow-y: auto; padding: 6px 14px 16px; }
   .toc-item { padding: 10px 6px; font-size: 14px; color: #e5e5ea; border-bottom: 0.5px solid rgba(255,255,255,0.06); }
-  #dnaModal { background: #1c1c1e; border: 0.5px solid rgba(255,255,255,0.16); z-index: 35; }
-  .dna-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 4px; border-bottom: 0.5px solid rgba(255,255,255,0.06); gap: 8px; }
   #aiModal { background: #171717; border: 0.5px solid rgba(255,255,255,0.12); box-shadow: 0 18px 48px rgba(0,0,0,0.85); height: 74dvh; }
   #chatLog { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
   .gpt-home { margin: auto 0; display: flex; flex-direction: column; gap: 14px; }
@@ -226,6 +218,17 @@
   .sec-pick { display: flex; gap: 6px; padding: 10px 12px 0; overflow-x: auto; }
   .sec-pick button { background: #2c2c2e; color: #aeaeb2; font-size: 12px; padding: 6px 11px; border-radius: 99px; flex-shrink: 0; }
   .sec-pick button.on { background: #fff; color: #000; font-weight: 600; }
+  /* iOS Confirmation Modal */
+  #confirmBg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 70; align-items: center; justify-content: center; padding: 24px; }
+  #confirmBg.open { display: flex; }
+  .c-card { width: 100%; max-width: 290px; border-radius: 20px; overflow: hidden; text-align: center; }
+  .c-body { padding: 20px 18px 16px; }
+  .c-title { font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 6px; }
+  .c-msg { font-size: 13px; color: #aeaeb2; line-height: 1.45; }
+  .c-btns { display: flex; border-top: 0.5px solid rgba(255,255,255,0.14); }
+  .c-btns button { flex: 1; padding: 13px; font-size: 15px; }
+  .c-btns button:first-child { color: #e5e5ea; border-right: 0.5px solid rgba(255,255,255,0.14); }
+  .c-btns button:last-child { color: #ff453a; font-weight: 600; }
   #errToast { display: none; position: fixed; top: 56px; left: 12px; right: 12px; background: #ff453a; color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 12px; z-index: 99; }
 </style>
 </head>
@@ -275,22 +278,12 @@
 
 <div id="editor"></div>
 
-<!-- Left Portfolio + Genome Sidebar -->
+<!-- Left Portfolio Sidebar (No Vulnerability Box) -->
 <div id="drawerBg" onclick="toggleDrawer(false)"></div>
 <div id="drawer">
   <div class="dr-head">
     <span>포트폴리오</span>
     <button onclick="toggleDrawer(false)" style="color:#8e8e93"><ion-icon name="close"></ion-icon></button>
-  </div>
-  <div class="dna-box">
-    <div class="dna-top">
-      <span>나의 취약점 DNA</span>
-      <div class="dna-acts">
-        <button onclick="openDnaModal()" style="font-size:11px;color:#aeaeb2;padding:0;font-weight:500">관리</button>
-        <button onclick="quizFromGenome()" style="font-size:11px;color:#0a84ff;padding:0;font-weight:600">약점 퀴즈</button>
-      </div>
-    </div>
-    <div id="dnaTags" class="dna-tags" onclick="openDnaModal()"></div>
   </div>
   <div class="dr-add">
     <input id="newNameIn" placeholder="이름 입력..." onkeydown="if(event.key==='Enter')addItem('file')">
@@ -301,20 +294,6 @@
   <div id="rowMenu" class="glass">
     <button onclick="startRename()"><ion-icon name="pencil-outline"></ion-icon>이름 변경</button>
     <button onclick="deleteNode()" style="color:#ff453a"><ion-icon name="trash-outline" style="color:#ff453a"></ion-icon>삭제</button>
-  </div>
-</div>
-
-<!-- Vulnerability Manager Modal -->
-<div id="dnaModal" class="f-modal">
-  <div class="s-head"><span>취약점 관리</span><button onclick="dnaModal.classList.remove('open')" style="color:#8e8e93"><ion-icon name="close"></ion-icon></button></div>
-  <div class="dr-add" style="border-bottom:0.5px solid rgba(255,255,255,0.08)">
-    <input id="dnaIn" placeholder="직접 약점 추가 (예: 템플릿, 동시성)" onkeydown="if(event.key==='Enter')addCustomDna()">
-    <button class="ios-pill blue" onclick="addCustomDna()">추가</button>
-  </div>
-  <div id="dnaList" class="toc-list" style="max-height:46dvh"></div>
-  <div style="padding:10px 16px 14px;display:flex;justify-content:space-between;align-items:center;border-top:0.5px solid rgba(255,255,255,0.08)">
-    <span style="font-size:11px;color:#8e8e93">연속 정답 시 자동 가속 감쇠</span>
-    <button onclick="clearGenome()" style="font-size:12px;color:#ff453a;font-weight:500">전체 초기화</button>
   </div>
 </div>
 
@@ -351,7 +330,6 @@
     <div id="tocList" class="toc-list"></div>
   </div>
 
-  <!-- Translator Footnote Modal -->
   <div id="fnModal" class="f-modal">
     <div class="s-head"><span id="fnTitle">역자 주</span><button onclick="fnModal.classList.remove('open')" style="color:#8e8e93"><ion-icon name="close"></ion-icon></button></div>
     <div id="fnBody"></div>
@@ -377,7 +355,7 @@
   </div>
 </div>
 
-<!-- Panzoom Media Lightbox -->
+<!-- Panzoom Lightbox -->
 <div id="zoomModal">
   <div class="z-bar">
     <button onclick="closeZoom()" style="color:#fff"><ion-icon name="close"></ion-icon></button>
@@ -507,6 +485,20 @@
   <div style="padding:0 12px"><button class="act-btn" onclick="submitFeynman()" style="width:100%">AI에게 이해도 검증받기</button></div>
 </div>
 
+<!-- Confirmation Alert Modal -->
+<div id="confirmBg" onclick="if(event.target===this)closeConfirm()">
+  <div class="c-card glass">
+    <div class="c-body">
+      <div id="cTitle" class="c-title">삭제 확인</div>
+      <div id="cMsg" class="c-msg"></div>
+    </div>
+    <div class="c-btns">
+      <button onclick="closeConfirm()">취소</button>
+      <button id="cYes">삭제</button>
+    </div>
+  </div>
+</div>
+
 <script>
   window.onerror = (msg, _, line) => {
     const t = document.getElementById("errToast");
@@ -516,6 +508,14 @@
   const LS = localStorage, $ = id => document.getElementById(id), esc = s => String(s ?? "").replace(/</g,"&lt;");
   const safeJSON = (k, fb) => { try { const v = LS.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } };
 
+  let confirmCb = null;
+  function askConfirm(title, msg, onYes) {
+    $("cTitle").textContent = title; $("cMsg").textContent = msg; confirmCb = onYes;
+    $("confirmBg").classList.add("open");
+  }
+  function closeConfirm() { $("confirmBg").classList.remove("open"); confirmCb = null; }
+  $("cYes").onclick = () => { const cb = confirmCb; closeConfirm(); if (cb) cb(); };
+
   const editor = typeof ace !== "undefined" ? ace.edit("editor") : { getValue:()=>"", setValue:()=>{}, undo:()=>{}, redo:()=>{}, setTheme:()=>{}, setOptions:()=>{}, session:{ setMode:()=>{}, setScrollTop:()=>{}, on:()=>{} } };
   try {
     editor.setTheme("ace/theme/one_dark");
@@ -523,71 +523,7 @@
     editor.setOptions({ fontSize: "15px", showPrintMargin: false, tabSize: 2, useSoftTabs: true });
   } catch {}
 
-  // 1. Cognitive Bug Genome (Accelerated Streak Decay + Manual Manager)
-  let rawGenome = safeJSON("cpp_genome", {});
-  let genome = {};
-  Object.entries(rawGenome).forEach(([k, v]) => {
-    genome[k] = typeof v === "number" ? { score: v, streak: 0 } : v;
-  });
-  const tagLabels = { memory_lifetime:"메모리 수명주기", pointer_ref:"포인터·참조", type_overflow:"타입·오버플로우", stl_container:"STL 컨테이너", loop_bounds:"반복문 경계", modern_cpp:"모던 C++" };
-  const saveGenome = () => LS.setItem("cpp_genome", JSON.stringify(genome));
-
-  function inferTags(txt) {
-    const t = [];
-    if (/new\b|delete\b|nullptr|dangling|unique_ptr|shared_ptr|heap|할당|해제/.test(txt)) t.push("memory_lifetime");
-    if (/\*[a-zA-Z_]|&[a-zA-Z_]|->|포인터|참조/.test(txt)) t.push("pointer_ref");
-    if (/size_t|unsigned|overflow|int\b|long\b|오버플로우/.test(txt)) t.push("type_overflow");
-    if (/vector|map|set|push_back|iterator|이터레이터/.test(txt)) t.push("stl_container");
-    if (/for\s*\(|while\s*\(|<=|경계|루프/.test(txt)) t.push("loop_bounds");
-    if (/const\s+&|auto\b|move\b|lambda/.test(txt)) t.push("modern_cpp");
-    return t.length ? t : ["pointer_ref"];
-  }
-  function updateGenome(q, ok) {
-    const tags = q.tag ? q.tag.split(",").map(s=>s.trim()).filter(Boolean) : inferTags((q.code||"") + " " + (q.q||""));
-    tags.forEach(t => {
-      const g = genome[t] || { score: 0, streak: 0 };
-      if (ok) {
-        g.streak = (g.streak || 0) + 1;
-        g.score = Math.max(0, g.score - (1 + Math.min(3, g.streak - 1)));
-      } else {
-        g.streak = 0;
-        g.score = Math.min(20, g.score + 3);
-      }
-      if (g.score <= 0) delete genome[t]; else genome[t] = g;
-    });
-    saveGenome(); renderGenome();
-  }
-  function genomeSummary() {
-    const entries = Object.entries(genome).sort((a,b)=>b[1].score-a[1].score).slice(0,4);
-    return entries.length ? `[학습자 취약점 DNA: ${entries.map(([k,v])=>`${tagLabels[k]||k}(지수:${v.score})`).join(", ")}]` : "";
-  }
-  function renderGenome() {
-    const box = $("dnaTags"), entries = Object.entries(genome).sort((a,b)=>b[1].score-a[1].score);
-    box.innerHTML = entries.length
-      ? entries.slice(0,5).map(([k,v])=>`<span class="dna-tag">${esc(tagLabels[k]||k)} · ${v.score}</span>`).join("")
-      : `<span class="dna-tag ok">기록된 취약점 없음</span>`;
-    if ($("dnaModal").classList.contains("open")) renderDnaList();
-  }
-  function openDnaModal() { $("dnaModal").classList.add("open"); renderDnaList(); }
-  function renderDnaList() {
-    const list = $("dnaList"), entries = Object.entries(genome).sort((a,b)=>b[1].score-a[1].score);
-    list.innerHTML = entries.length ? "" : `<div style="text-align:center;color:#8e8e93;padding:24px;font-size:13px">현재 취약점이 없습니다</div>`;
-    entries.forEach(([k, v]) => {
-      const row = document.createElement("div"); row.className = "dna-row";
-      row.innerHTML = `<div style="flex:1"><div style="font-size:14px;font-weight:500">${esc(tagLabels[k]||k)}</div><div style="font-size:11px;color:#8e8e93">취약 지수 ${v.score} · 연속 정답 ${v.streak||0}회</div></div><button onclick="graduateTag('${k.replace(/'/g,"\\'")}')" style="color:#30d158;font-size:13px;gap:4px;background:rgba(48,209,88,0.12);padding:6px 10px;border-radius:8px"><ion-icon name="checkmark-circle" style="font-size:16px"></ion-icon>졸업</button>`;
-      list.append(row);
-    });
-  }
-  function graduateTag(k) { delete genome[k]; saveGenome(); renderGenome(); }
-  function addCustomDna() {
-    const inp = $("dnaIn"), v = inp.value.trim(); if (!v) return;
-    inp.value = "";
-    genome[v] = { score: 5, streak: 0 }; saveGenome(); renderGenome();
-  }
-  function clearGenome() { genome = {}; saveGenome(); renderGenome(); }
-  function quizFromGenome() { toggleDrawer(false); askQuizCount(`내 취약점 집중 공략: ${Object.keys(genome).map(k=>tagLabels[k]||k).join(", ") || "C++ 핵심 개념"}`); }
-
-  // 2. Folder + File Portfolio
+  // Folder + File Portfolio
   let fs = safeJSON("cpp_fs", null);
   if (!Array.isArray(fs) || !fs.length) {
     fs = [{ id: "f1", type: "file", name: "main.cpp", code: "", scroll: 0 }];
@@ -620,9 +556,9 @@
 
   function toggleDrawer(show) {
     $("drawer").classList.toggle("open", show); $("drawerBg").classList.toggle("open", show);
-    $("rowMenu").classList.remove("show"); if (!show) $("dnaModal").classList.remove("open");
+    $("rowMenu").classList.remove("show");
     LS.setItem("drawer_open", show ? "1" : "0");
-    if (show) { renderGenome(); renderFiles(); }
+    if (show) renderFiles();
   }
 
   function addItem(type, customName, customCode) {
@@ -674,10 +610,13 @@
     const n = findNode(menuNodeId); if (!n) return;
     const remaining = allFiles().length - (n.type === "folder" ? (n.items || []).length : 1);
     if (remaining < 1) return;
-    fs = fs.filter(x => x.id !== menuNodeId);
-    fs.forEach(x => { if (x.type === "folder") x.items = (x.items || []).filter(c => c.id !== menuNodeId); });
-    saveFs();
-    if (!findNode(curFileId)) loadFile(allFiles()[0].id); else renderFiles();
+    const msg = n.type === "folder" ? `'${n.name}' 폴더와 내부 파일을 모두 삭제할까요?` : `'${n.name}' 파일을 삭제할까요?`;
+    askConfirm("삭제 확인", msg, () => {
+      fs = fs.filter(x => x.id !== menuNodeId);
+      fs.forEach(x => { if (x.type === "folder") x.items = (x.items || []).filter(c => c.id !== menuNodeId); });
+      saveFs();
+      if (!findNode(curFileId)) loadFile(allFiles()[0].id); else renderFiles();
+    });
   }
 
   function syncFsFromDom() {
@@ -734,7 +673,62 @@
     } catch {}
   }
 
-  // 3. Full GFM Markdown + KaTeX + SVG + Mermaid + Footnotes ("역자 주")
+  // Standard C++ Formatter (4-space brace indent + 2-space inline comment alignment)
+  function formatCpp(code) {
+    const lines = String(code || "").replace(/\r\n?/g, "\n").split("\n");
+    let depth = 0, inBlock = false;
+    const out = [];
+    for (let raw of lines) {
+      let line = raw.trim();
+      if (!line) { out.push(""); continue; }
+      if (inBlock) {
+        out.push(" ".repeat(depth * 4) + line);
+        if (line.includes("*/")) inBlock = false;
+        continue;
+      }
+      if (line.startsWith("#")) { out.push(line); continue; }
+
+      // Split trailing // comment safely outside quotes & /*...*/
+      let codePart = line, cmtPart = "", inStr = false, qCh = "", blk = false;
+      for (let i = 0; i < line.length; i++) {
+        const c = line[i], nx = line[i + 1];
+        if (blk) { if (c === "*" && nx === "/") { blk = false; i++; } continue; }
+        if (inStr) { if (c === "\\") { i++; continue; } if (c === qCh) inStr = false; continue; }
+        if (c === '"' || c === "'") { inStr = true; qCh = c; continue; }
+        if (c === "/" && nx === "*") { blk = true; i++; continue; }
+        if (c === "/" && nx === "/") {
+          codePart = line.slice(0, i).replace(/\s+$/, "");
+          cmtPart = line.slice(i).replace(/^\/\/(?![\/!-])(\S)/, "// $1");
+          break;
+        }
+      }
+      if (blk) inBlock = true;
+
+      const leadClose = codePart.match(/^\}+/)?.[0].length || 0;
+      let curDepth = Math.max(0, depth - leadClose);
+      const isLabel = /^(public|private|protected|case\b.*|default)\s*:/.test(codePart);
+      if (isLabel && curDepth > 0) curDepth = Math.max(0, curDepth - 1);
+
+      let indent = " ".repeat(curDepth * 4);
+      let formatted = codePart && cmtPart ? `${indent}${codePart}  ${cmtPart}` : `${indent}${codePart || cmtPart}`;
+      out.push(formatted);
+
+      // Update brace depth from codePart outside strings/comments
+      inStr = false; blk = false;
+      for (let i = 0; i < codePart.length; i++) {
+        const c = codePart[i], nx = codePart[i + 1];
+        if (blk) { if (c === "*" && nx === "/") { blk = false; i++; } continue; }
+        if (inStr) { if (c === "\\") { i++; continue; } if (c === qCh) inStr = false; continue; }
+        if (c === '"' || c === "'") { inStr = true; qCh = c; continue; }
+        if (c === "/" && nx === "*") { blk = true; i++; continue; }
+        if (c === "{") depth++;
+        else if (c === "}") depth = Math.max(0, depth - 1);
+      }
+    }
+    return out.join("\n").replace(/\n{3,}/g, "\n\n");
+  }
+
+  // Full GFM Markdown + KaTeX + SVG + Mermaid + Footnotes ("역자 주") + CJK-Safe Bold
   function extractMath(str) {
     const mathPH = [];
     let s = String(str || "");
@@ -774,15 +768,10 @@
       let curFn = null;
       for (let i = 0; i < lines.length; i++) {
         const m = lines[i].match(/^\[\^([^\]]+)\]:\s*(.*)$/);
-        if (m) {
-          curFn = m[1].trim();
-          docFootnotes[curFn] = m[2];
-        } else if (curFn !== null && (/^(?: {2,}|\t)/.test(lines[i]) || (lines[i].trim() === "" && i + 1 < lines.length && /^(?: {2,}|\t)/.test(lines[i + 1])))) {
+        if (m) { curFn = m[1].trim(); docFootnotes[curFn] = m[2]; }
+        else if (curFn !== null && (/^(?: {2,}|\t)/.test(lines[i]) || (lines[i].trim() === "" && i + 1 < lines.length && /^(?: {2,}|\t)/.test(lines[i + 1])))) {
           docFootnotes[curFn] += "\n" + lines[i].replace(/^(?: {2,4}|\t)/, "");
-        } else {
-          curFn = null;
-          out.push(lines[i]);
-        }
+        } else { curFn = null; out.push(lines[i]); }
       }
       s = out.join("\n");
     }
@@ -792,19 +781,18 @@
     if (!skipFn) {
       let inlCnt = 0;
       s = s.replace(/\^\[([^\]]+)\]/g, (_, txt) => {
-        const id = "주" + (++inlCnt);
-        docFootnotes[id] = txt;
-        fnRefs.push(id);
+        const id = "주" + (++inlCnt); docFootnotes[id] = txt; fnRefs.push(id);
         return `FNPH${fnRefs.length-1}END`;
       });
-      s = s.replace(/\[\^([^\]]+)\]/g, (_, id) => {
-        fnRefs.push(id.trim());
-        return `FNPH${fnRefs.length-1}END`;
-      });
+      s = s.replace(/\[\^([^\]]+)\]/g, (_, id) => { fnRefs.push(id.trim()); return `FNPH${fnRefs.length-1}END`; });
     }
 
+    // Fix **bold(paren)**particle breaking in CommonMark/marked
+    s = s.replace(/\*\*\*([^\s*](?:[^\n]*?[^\s*])?)\*\*\*/g, "<strong><em>$1</em></strong>");
+    s = s.replace(/\*\*([^\s*](?:[^\n]*?[^\s*])?)\*\*/g, "<strong>$1</strong>");
     s = s.replace(/==([^=\n]+)==/g, "<mark class=\"md-hl\">$1</mark>");
     s = s.replace(/CODEPH(\d+)END/g, (_, i) => codePH[i]);
+
     let html = esc(s).replace(/\n/g, "<br>");
     if (typeof marked !== "undefined") try { html = marked.parse(s, { gfm: true, breaks: true }); } catch {}
     html = applyKatex(html, ext.mathPH);
@@ -828,6 +816,7 @@
   let docCodeSnippets = [];
   async function renderMermaids() {
     if (typeof mermaid === "undefined") return;
+    const savedY = view.scrollTop;
     try { mermaid.initialize({ startOnLoad: false, theme: "dark", securityLevel: "loose" }); } catch {}
     const nodes = [...view.querySelectorAll(".mermaid-src")];
     for (let i = 0; i < nodes.length; i++) {
@@ -838,10 +827,12 @@
         el.classList.remove("mermaid-src");
       } catch {}
     }
+    view.scrollTop = savedY;
   }
 
-  function renderDoc() {
+  function renderDoc(preserveScroll = false) {
     try {
+      const prevY = view.scrollTop;
       const md = LS.getItem("doc_md") || "";
       edit.value = md;
       docCodeSnippets = [];
@@ -866,14 +857,21 @@
       });
       view.querySelectorAll("pre").forEach((pre, idx) => {
         const codeEl = pre.querySelector("code");
+        let rawCode = (codeEl || pre).innerText;
+        const isCpp = codeEl && (/language-(cpp|c\+\+|cxx|cc|c|hpp|h)\b/i.test(codeEl.className) || (!/language-/.test(codeEl.className) && /(?:^|\n)\s*(?:#include|import\s+\w+|int\s+main\s*\(|using\s+namespace)/.test(rawCode)));
+        if (isCpp) {
+          rawCode = formatCpp(rawCode);
+          (codeEl || pre).textContent = rawCode;
+          if (codeEl && !/language-/.test(codeEl.className)) codeEl.classList.add("language-cpp");
+        }
         if (codeEl && typeof hljs !== "undefined") try { hljs.highlightElement(codeEl); } catch {}
-        docCodeSnippets[idx] = (codeEl || pre).innerText;
+        docCodeSnippets[idx] = rawCode;
         const wrap = document.createElement("div"); wrap.className = "doc-code-wrap";
         pre.parentNode.insertBefore(wrap, pre); wrap.append(pre);
         wrap.insertAdjacentHTML("beforeend", `<button class="code-more" onclick="toggleCodePop(event,${idx})"><ion-icon name="ellipsis-horizontal"></ion-icon></button><div id="cp${idx}" class="code-pop glass"><button onclick="askCodeBlock(${idx})"><ion-icon name="sparkles"></ion-icon>이 코드 질문</button><button onclick="labFromCode(${idx})"><ion-icon name="layers"></ion-icon>빈칸 훈련 만들기</button><button onclick="importCode(${idx})"><ion-icon name="folder-open"></ion-icon>새 파일로 열기</button><button onclick="copyCode(${idx})"><ion-icon name="copy-outline"></ion-icon>복사</button></div>`);
       });
+      view.scrollTop = preserveScroll ? prevY : (+LS.getItem("doc_scroll") || 0);
       renderMermaids();
-      view.scrollTop = +LS.getItem("doc_scroll") || 0;
     } catch {}
   }
   renderDoc();
@@ -929,7 +927,7 @@
       tocSheet.classList.remove("open"); fnModal.classList.remove("open"); closeAi(); return;
     }
     docBar.classList.toggle("show");
-    if (!docBar.classList.contains("show")) toggleSearch(false);
+    if (!docBar.classList.contains("show") && docSearch.classList.contains("show")) toggleSearch(false);
   });
   document.addEventListener("selectionchange", () => {
     if (!doc.classList.contains("open") || doc.classList.contains("editing")) return;
@@ -961,7 +959,8 @@
   }
   function closeDoc() {
     selActs.classList.remove("show"); docBar.classList.remove("show");
-    toggleSearch(false); tocSheet.classList.remove("open"); fnModal.classList.remove("open"); closeAi(); closeZoom();
+    if (docSearch.classList.contains("show")) toggleSearch(false);
+    tocSheet.classList.remove("open"); fnModal.classList.remove("open"); closeAi(); closeZoom();
     if (doc.classList.contains("editing")) { LS.setItem("doc_md", edit.value); renderDoc(); }
     doc.classList.remove("open"); LS.setItem("doc_editing", "0"); LS.setItem("active_view", "editor");
   }
@@ -969,11 +968,17 @@
   let marks = [], mIdx = 0;
   function toggleSearch(force) {
     const show = force !== undefined ? force : !docSearch.classList.contains("show");
+    const wasOpen = docSearch.classList.contains("show");
     docSearch.classList.toggle("show", show);
-    if (show) $("searchIn").focus(); else { $("searchIn").value = ""; $("searchCnt").textContent = ""; renderDoc(); }
+    if (show) $("searchIn").focus();
+    else {
+      const hadQuery = !!$("searchIn").value.trim();
+      $("searchIn").value = ""; $("searchCnt").textContent = "";
+      if (wasOpen && hadQuery) renderDoc(true);
+    }
   }
   function doSearch(q) {
-    renderDoc(); marks = []; mIdx = 0;
+    renderDoc(true); marks = []; mIdx = 0;
     const cnt = $("searchCnt"); if (!q.trim()) { cnt.textContent = ""; return; }
     const w = document.createTreeWalker(view, NodeFilter.SHOW_TEXT), nodes = [];
     while (w.nextNode()) if (!w.currentNode.parentNode?.closest(".code-pop,.code-more,.katex,.doc-media,.fn-ref")) nodes.push(w.currentNode);
@@ -1044,7 +1049,6 @@
     const p = $("primmIn").value.trim() || "(예측 없음)";
     LS.setItem("primm_draft", ""); closePrimm();
     openGPT(`나는 PRIMM 학습법으로 아래 C++ 코드(${curFile().name})를 실행하기 전에 결과를 먼저 예측해 봤어.
-${genomeSummary()}
 [내 예측]: "${p}"
 
 1. 먼저 g++ (-std=c++20 -Wall) 실제 컴파일/실행 결과를 코드 블록 1개로 보여줘.
@@ -1090,7 +1094,6 @@ ${editor.getValue()}
     LS.setItem("feyn_draft", ""); closeFeynman();
     const target = feynFromCode ? `\`\`\`cpp\n${editor.getValue()}\n\`\`\`` : `[선택 소제목: ${docSections[feynSecIdx]?.title}]\n${(docSections[feynSecIdx]?.body || "").slice(0, 1800)}`;
     openGPT(`나는 지금 파인만 학습법으로 아래 C++ 내용을 이해했는지 검증하려 해.
-${genomeSummary()}
 [학습 대상]
 ${target}
 
@@ -1102,7 +1105,7 @@ ${target}
 3. 놓친 핵심을 스스로 깨닫도록 날카로운 꼬리 질문 1개만 던져줘.`);
   }
 
-  // Code Lab (Zero Dummy Data)
+  // Code Lab
   let labs = safeJSON("lab_decks", []);
   const saveLabs = () => LS.setItem("lab_decks", JSON.stringify(labs));
 
@@ -1128,7 +1131,7 @@ ${target}
   function newLab(topic) {
     LS.setItem("active_view", "lab"); LS.setItem("lab_pending", "1"); openLab();
     const src = topic ? `[참고 코드]\n\`\`\`cpp\n${topic}\n\`\`\`` : `[참고 코드]\n\`\`\`cpp\n${editor.getValue()}\n\`\`\``;
-    openGPT(`${genomeSummary()}\n아래 C++ 코드와 학습자 취약점을 반영해 Faded Worked Example(점진적 빈칸 코딩) 3단계를 반드시 하나의 \`\`\` 코드 블록 안에 아래 DSL로만 작성해 줘. 다른 설명 금지.
+    openGPT(`아래 C++ 코드로 Faded Worked Example(점진적 빈칸 코딩) 3단계를 반드시 하나의 \`\`\` 코드 블록 안에 아래 DSL로만 작성해 줘. 다른 설명 금지.
 규칙:
 - @title: 훈련 제목
 - 단계 구분은 ===
@@ -1155,7 +1158,12 @@ ${src}`);
       list.append(row);
     });
   }
-  function delLab(id) { labs = labs.filter(x => x.id !== id); saveLabs(); renderLabList(); }
+  function delLab(id) {
+    const d = labs.find(x => x.id === id);
+    askConfirm("훈련 삭제", `'${d?.title || "이 훈련"}'을 삭제할까요?`, () => {
+      labs = labs.filter(x => x.id !== id); saveLabs(); renderLabList();
+    });
+  }
 
   let curLab = null, labIdx = 0, labBlanks = [], labFilled = [], activeSlot = 0, labDone = false;
   const saveLabPlay = () => LS.setItem("lab_play", curLab ? JSON.stringify({ id: curLab.id, idx: labIdx }) : "");
@@ -1210,14 +1218,12 @@ ${src}`);
     document.querySelectorAll(".slot").forEach(s => s.classList.toggle("cur", +s.dataset.i === activeSlot));
   }
   function chkLab() {
-    if (labDone) return; labDone = true; let allOk = true;
+    if (labDone) return; labDone = true;
     document.querySelectorAll(".slot").forEach((s, i) => {
-      const ok = labFilled[i] === labBlanks[i]; if (!ok) allOk = false;
+      const ok = labFilled[i] === labBlanks[i];
       s.classList.remove("cur"); s.classList.add(ok ? "ok" : "no");
       if (!ok) s.textContent = `${labFilled[i] || "?"} → ${labBlanks[i]}`;
     });
-    const st = curLab.steps[labIdx];
-    updateGenome({ code: st.code, q: st.note }, allOk);
     $("labExp").classList.add("show"); $("labNext").classList.add("show");
   }
   function nextLab() { labIdx++; saveLabPlay(); renderLabStep(); }
@@ -1267,8 +1273,7 @@ ${src}`);
   function launchQuizGPT(n) {
     qCntModal.classList.remove("open"); LS.setItem("active_view", "quiz"); LS.setItem("quiz_pending", "1");
     const src = quizTopic ? `[학습 주제]\n"${quizTopic}"` : `[참고 코드]\n\`\`\`cpp\n${editor.getValue()}\n\`\`\``;
-    const spec = `${genomeSummary()}
-위 학습자 취약점과 아래 내용을 바탕으로 다양한 유형을 자유롭게 섞어 초경량 Quiz DSL로만 정확히 ${n}문제를 작성해 줘. 반드시 하나의 \`\`\` 코드 블록 안에 DSL만 출력하고 다른 설명은 절대 쓰지 마.
+    const spec = `아래 내용을 바탕으로 다양한 유형을 자유롭게 섞어 초경량 Quiz DSL로만 정확히 ${n}문제를 작성해 줘. 반드시 하나의 \`\`\` 코드 블록 안에 DSL만 출력하고 다른 설명은 절대 쓰지 마.
 형식 규칙 (다양한 유형 적극 혼합, 수식은 LaTeX $...$ 사용 가능):
 - 맨 첫 줄에 @title: 퀴즈 제목, 문제 구분은 ===
 - @type:
@@ -1276,7 +1281,6 @@ ${src}`);
   parsons(@code 줄 순서 조립) | order(@c 개념/절차 순서 조립) |
   bug/sabotage(버그 줄 번호 터치) | lie(거짓 주장 1개 고르기) |
   match(@c에 "A -> B" 쌍 나열) | cloze(@code 내 {{정답}} 빈칸, 오답보기는 @c에 쉼표로)
-- @tag: memory_lifetime | pointer_ref | type_overflow | stl_container | loop_bounds | modern_cpp
 - @q: 문제 내용
 - @code: (필요 시) C++ 코드 (parsons/order는 반드시 정답 순서대로 작성)
 - @c: (mc/multi/lie/order/match/cloze용)
@@ -1290,7 +1294,7 @@ ${src}`);
     closePops(); LS.setItem("active_view", "quiz"); LS.setItem("quiz_pending", "1"); openQuiz();
     openGPT(`내 아래 C++ 코드를 기반으로 **'내 코드 사보타주' 문제 2개**를 반드시 하나의 \`\`\` 코드 블록 안에 Quiz DSL로만 출력해 줘.
 규칙: 내 코드 구조를 유지하되 실무에서 치명적인 C++ 버그(= vs ==, size_t 언더플로우, 댕글링 참조/포인터, 경계 초과)를 각 1줄씩 몰래 심어라.
-형식: @title: ${curFile().name} 사보타주 디펜스 / === 구분 / @type: sabotage / @tag / @q / @code / @a(버그 줄 번호 1부터) / @hint / @exp
+형식: @title: ${curFile().name} 사보타주 디펜스 / === 구분 / @type: sabotage / @q / @code / @a(버그 줄 번호 1부터) / @hint / @exp
 
 \`\`\`cpp
 ${editor.getValue()}
@@ -1301,7 +1305,7 @@ ${editor.getValue()}
     closePops(); LS.setItem("active_view", "quiz"); LS.setItem("quiz_pending", "1"); openQuiz();
     openGPT(`내 아래 C++ 코드에 대해 **'거짓말하는 주니어 AI 감별' 문제 2개**를 반드시 하나의 \`\`\` 코드 블록 안에 Quiz DSL로만 출력해 줘.
 규칙: 주니어 AI의 그럴듯한 주장 4줄 중 딱 1줄만 C++ 표준/메모리/성능 관점에서 교묘한 거짓말이다.
-형식: @title: ${curFile().name} AI 거짓말 감별 / === 구분 / @type: lie / @tag / @q / @code / @c(4줄) / @a(거짓 번호) / @exp
+형식: @title: ${curFile().name} AI 거짓말 감별 / === 구분 / @type: lie / @q / @code / @c(4줄) / @a(거짓 번호) / @exp
 
 \`\`\`cpp
 ${editor.getValue()}
@@ -1320,7 +1324,7 @@ ${editor.getValue()}
     const due = wrongQs.filter(w => w.due <= Date.now());
     if (wrongQs.length) {
       const row = document.createElement("div"); row.className = "deck-row";
-      row.innerHTML = `<div class="deck-info" onclick="startDeck('__wrong')"><div class="deck-title" style="color:#ffd60a"><ion-icon name="refresh-circle"></ion-icon>SM-2 오답 복습</div><div class="deck-meta">복습 대기 ${due.length}문제 · 전체 ${wrongQs.length}문제</div></div><button onclick="startDeck('__wrong')" style="color:#ffd60a;font-size:18px"><ion-icon name="chevron-forward"></ion-icon></button>`;
+      row.innerHTML = `<div class="deck-info" onclick="startDeck('__wrong')"><div class="deck-title" style="color:#ffd60a"><ion-icon name="refresh-circle"></ion-icon>SM-2 오답 복습</div><div class="deck-meta">복습 대기 ${due.length}문제 · 전체 ${wrongQs.length}문제</div></div><button onclick="delWrong()" style="color:#636366;font-size:18px"><ion-icon name="trash-outline"></ion-icon></button><button onclick="startDeck('__wrong')" style="color:#ffd60a;font-size:18px"><ion-icon name="chevron-forward"></ion-icon></button>`;
       list.append(row);
     }
     if (!decks.length && !wrongQs.length) {
@@ -1334,7 +1338,17 @@ ${editor.getValue()}
       list.append(row);
     });
   }
-  function delDeck(id) { decks = decks.filter(d => d.id !== id); saveDecks(); renderDeckList(); }
+  function delDeck(id) {
+    const d = decks.find(x => x.id === id);
+    askConfirm("퀴즈 삭제", `'${d?.title || "이 퀴즈"}'를 삭제할까요?`, () => {
+      decks = decks.filter(x => x.id !== id); saveDecks(); renderDeckList();
+    });
+  }
+  function delWrong() {
+    askConfirm("오답 복습 비우기", "저장된 오답 복습 목록을 모두 비울까요?", () => {
+      wrongQs = []; saveWrong(); renderDeckList();
+    });
+  }
 
   let curDeck = null, curIdx = 0, score = 0, answered = false;
   let orderAns = [], matchMap = {}, matchSelL = null, matchDone = 0, matchErr = false;
@@ -1354,7 +1368,6 @@ ${editor.getValue()}
   function exitDeck() { curDeck = null; savePlayState(); quizPlay.classList.remove("open"); renderDeckList(); }
 
   function recordResult(q, ok) {
-    updateGenome(q, ok);
     if (ok) score++;
     else if (!wrongQs.some(w => w.raw === q.raw)) { wrongQs.push({ raw: q.raw, rep: 0, iv: 0, ease: 2.5, due: 0 }); saveWrong(); }
     savePlayState();
@@ -1580,10 +1593,10 @@ ${editor.getValue()}
 
   const prompts = {
     exec: () => `Act strictly as g++ (-std=c++20 -Wall -Wextra) and a Linux terminal.\n1. Compile & trace execution line-by-line (exact types, overflows, UB, memory).\n2. On error/warning, output ONLY raw g++ diagnostics (${curFile().name}:line:col: error: ...). No explanations or fixes.\n3. If stdin (cin/scanf/getline) is required, output partial stdout up to that point and stop with "stdin >" to wait for input.\n4. Otherwise, output ONLY one terminal code block containing exact stdout/stderr and [exit code: N]. Zero extra text.`,
-    explain_exec: () => `${genomeSummary()}\nAct as g++ (-std=c++20 -Wall) + friendly Korean C++ tutor.\n1. First, output the exact terminal compilation/execution result in a single code block.\n2. Then in easy Korean: if compile error/warning occurs, explain why on that line and show the fix; if it runs, explain step-by-step why this output was produced.`,
+    explain_exec: () => `Act as g++ (-std=c++20 -Wall) + friendly Korean C++ tutor.\n1. First, output the exact terminal compilation/execution result in a single code block.\n2. Then in easy Korean: if compile error/warning occurs, explain why on that line and show the fix; if it runs, explain step-by-step why this output was produced.`,
     trace: () => `아래 C++ 코드의 실행 흐름과 변수 상태 변화를 **Mermaid 다이어그램(\`\`\`mermaid flowchart TD)**으로 시각화해서 출력해 줘.\n조건: 1. 분기, 루프, 변수 변화 포함 2. C++ 기호 깨짐 방지를 위해 모든 노드 텍스트는 반드시 큰따옴표 \`A["내용"]\`로 감쌀 것 3. 하단에 최종 출력 1줄 요약.`,
-    perf: () => `${genomeSummary()}\n당신은 C++ 성능·메모리 엔지니어입니다. 시간·공간 복잡도(Big-O), 불필요한 값 복사(const & 권장), 스택/힙 할당, 메모리 누수 위험을 진단하고 최적화된 코드를 제안해 주세요.`,
-    socrates: () => `${genomeSummary()}\n당신은 소크라테스식 C++ 멘토입니다. 내 코드를 보고 내가 원리를 스스로 깨달을 수 있도록 핵심 질문 2개만 먼저 던져주세요. 정답은 내가 답할 때까지 알려주지 마세요.`,
+    perf: () => `당신은 C++ 성능·메모리 엔지니어입니다. 시간·공간 복잡도(Big-O), 불필요한 값 복사(const & 권장), 스택/힙 할당, 메모리 누수 위험을 진단하고 최적화된 코드를 제안해 주세요.`,
+    socrates: () => `당신은 소크라테스식 C++ 멘토입니다. 내 코드를 보고 내가 원리를 스스로 깨달을 수 있도록 핵심 질문 2개만 먼저 던져주세요. 정답은 내가 답할 때까지 알려주지 마세요.`,
     note: () => `아래 C++ 코드에서 배울 핵심 문법·개념·주의사항을 독스에 바로 붙여넣기 좋은 깔끔한 **Markdown + LaTeX + Mermaid/SVG 다이어그램 단일 문서**로 정리해 줘.`
   };
 
@@ -1600,7 +1613,7 @@ ${editor.getValue()}
   }
   document.addEventListener("visibilitychange", checkPending);
   window.addEventListener("focus", checkPending);
-  window.addEventListener("load", () => { try { renderFiles(); renderDoc(); } catch {} });
+  window.addEventListener("load", () => { try { renderFiles(); renderDoc(true); } catch {} });
 
   try {
     if (LS.getItem("drawer_open") === "1") toggleDrawer(true);
