@@ -1,3 +1,12 @@
+네, 마크다운에서 각주(역자 주)는 본문 안의 **`[^1]`(참조)**과 문서 하단 등의 **`[^1]: 내용`(정의)** **두 부분**으로 나뉘어 있습니다. (간혹 인라인 각주 `^[내용]` 형태도 쓰입니다.)
+
+이를 깔끔하게 지원하도록 구현했습니다.
+
+### 추가된 '역자 주' 작동 방식
+- **자동 분리 및 변환**: 코드 블록 밖의 `[^1]: ...`(여러 줄 들여쓰기 포함) 정의를 자동으로 추출해 본문 하단의 지저분한 텍스트를 정리하고, 본문 속 `[^1]`(및 `^[내용]` 인라인 각주)을 **터치하기 편한 iOS 파란색 배지(`[1]`)**로 바꿉니다.
+- **클릭 시 플로팅 모달 출력**: 배지를 누르면 현재 스크롤 위치를 잃지 않고 하단에 **iOS 플로팅 역자 주 모달창**이 뜹니다. 역자 주 내용 안의 **마크다운, 인라인 코드, LaTeX 수식**도 그대로 렌더링됩니다.
+
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -11,10 +20,12 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.3/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@panzoom/panzoom@4.6.2/dist/panzoom.min.js"></script>
 <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  body { display: flex; flex-direction: column; height: 100dvh; background: #000; color: #fff; font-family: -apple-system, BlinkMacSystemFont, sans-serif; overflow: hidden; }
+  body { display: flex; flex-direction: column; height: 100dvh; background: #000; color: #fff; font-family: -apple-system, BlinkMacSystemFont, sans-serif; overflow: hidden; -webkit-font-smoothing: antialiased; }
   .nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: linear-gradient(180deg, #000 0%, rgba(0,0,0,0.75) 100%); position: relative; z-index: 5; min-height: 52px; }
   .nav-l { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .left { font-size: 16px; font-weight: 600; letter-spacing: -0.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; }
@@ -47,6 +58,7 @@
   .dr-head { display: flex; align-items: center; justify-content: space-between; padding: 15px 16px; border-bottom: 0.5px solid rgba(255,255,255,0.08); font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
   .dna-box { padding: 11px 14px; border-bottom: 0.5px solid rgba(255,255,255,0.08); background: #161618; }
   .dna-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 700; color: #8e8e93; letter-spacing: 0.4px; margin-bottom: 7px; }
+  .dna-acts { display: flex; gap: 10px; align-items: center; }
   .dna-tags { display: flex; flex-wrap: wrap; gap: 6px; }
   .dna-tag { font-size: 11px; padding: 4px 8px; border-radius: 7px; background: rgba(255,69,58,0.15); color: #ff6961; border: 0.5px solid rgba(255,69,58,0.25); }
   .dna-tag.ok { background: rgba(48,209,88,0.12); color: #30d158; border-color: rgba(48,209,88,0.2); }
@@ -72,41 +84,61 @@
   #rowMenu button { color: #fff; font-size: 14px; justify-content: flex-start; gap: 9px; padding: 9px 12px; border-radius: 8px; width: 100%; }
   #rowMenu button:active { background: rgba(255,255,255,0.12); opacity: 1; }
 
+  /* Docs Readability + Footnotes + SVG/Mermaid */
   .sel-acts { display: flex; gap: 6px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
   .sel-acts.show { opacity: 1; pointer-events: auto; }
   .pill-btn { background: rgba(255,255,255,0.14); color: #fff; border-radius: 99px; padding: 5px 11px; font-size: 12px; font-weight: 500; gap: 4px; }
-  #docView, #docEdit { flex: 1; width: 100%; overflow-y: auto; padding: 12px 18px 90px; font-size: 15px; line-height: 1.7; color: #e5e5ea; word-break: break-word; }
-  #docEdit { display: none; background: #000; border: none; outline: none; resize: none; font-family: ui-monospace, Menlo, monospace; font-size: 14px; color: #fff; }
+  #docView, #docEdit { flex: 1; width: 100%; max-width: 65ch; margin: 0 auto; overflow-y: auto; padding: 14px 20px 100px; font-size: 16px; line-height: 1.75; letter-spacing: -0.012em; color: #d6d6dc; word-break: keep-all; overflow-wrap: break-word; text-rendering: optimizeLegibility; }
+  #docEdit { display: none; background: #000; border: none; outline: none; resize: none; font-family: ui-monospace, Menlo, monospace; font-size: 14px; line-height: 1.6; color: #f5f5f7; max-width: none; }
   #doc.editing #docView { display: none; }
   #doc.editing #docEdit { display: block; }
-  #docView h1, #docView h2, #docView h3, #docView h4 { color: #fff; margin: 20px 0 10px; line-height: 1.35; }
-  #docView h1 { font-size: 22px; padding-bottom: 6px; border-bottom: 0.5px solid rgba(255,255,255,0.14); }
-  #docView h2 { font-size: 18px; padding-bottom: 4px; border-bottom: 0.5px solid rgba(255,255,255,0.08); }
-  #docView h3 { font-size: 16px; }
-  #docView p { margin-bottom: 12px; }
-  #docView ul, #docView ol { margin-bottom: 12px; padding-left: 20px; }
-  #docView li { margin: 4px 0; }
-  #docView li input[type="checkbox"] { accent-color: #0a84ff; margin-right: 6px; transform: scale(1.1); }
-  #docView blockquote { border-left: 3px solid #636366; background: rgba(255,255,255,0.04); padding: 10px 14px; border-radius: 0 10px 10px 0; margin: 12px 0; color: #aeaeb2; }
-  #docView blockquote.callout-note { border-left-color: #0a84ff; background: rgba(10,132,255,0.1); }
-  #docView blockquote.callout-tip { border-left-color: #30d158; background: rgba(48,209,88,0.1); }
-  #docView blockquote.callout-warn { border-left-color: #ffd60a; background: rgba(255,214,10,0.1); }
-  #docView blockquote.callout-danger { border-left-color: #ff453a; background: rgba(255,69,58,0.1); }
-  #docView hr { border: none; border-top: 0.5px solid rgba(255,255,255,0.18); margin: 20px 0; }
-  #docView a { color: #0a84ff; text-decoration: none; }
-  #docView img { max-width: 100%; border-radius: 12px; margin: 10px 0; }
+  #docView h1, #docView h2, #docView h3, #docView h4, #fnBody h1, #fnBody h2, #fnBody h3 { color: #f5f5f7; font-weight: 700; letter-spacing: -0.02em; line-height: 1.35; margin: 1.8em 0 0.6em; }
+  #docView h1:first-child, #docView h2:first-child, #fnBody :first-child { margin-top: 0.2em; }
+  #docView h1 { font-size: 1.45em; padding-bottom: 0.35em; border-bottom: 0.5px solid rgba(255,255,255,0.14); }
+  #docView h2 { font-size: 1.2em; padding-bottom: 0.25em; border-bottom: 0.5px solid rgba(255,255,255,0.08); }
+  #docView h3 { font-size: 1.05em; }
+  #docView p, #fnBody p { margin-bottom: 1.15em; }
+  #fnBody p:last-child { margin-bottom: 0; }
+  #docView strong, #fnBody strong { color: #f5f5f7; font-weight: 600; }
+  #docView ul, #docView ol, #fnBody ul, #fnBody ol { margin-bottom: 1.15em; padding-left: 1.35em; }
+  #docView li { margin: 0.35em 0; }
+  #docView li input[type="checkbox"] { accent-color: #0a84ff; margin-right: 7px; transform: scale(1.1); }
+  #docView blockquote { border-left: 3px solid #636366; background: rgba(255,255,255,0.04); padding: 12px 15px; border-radius: 0 12px 12px 0; margin: 1.2em 0; color: #aeaeb2; font-size: 0.95em; }
+  #docView blockquote p:last-child { margin-bottom: 0; }
+  #docView blockquote.callout-note { border-left-color: #0a84ff; background: rgba(10,132,255,0.09); }
+  #docView blockquote.callout-tip { border-left-color: #30d158; background: rgba(48,209,88,0.09); }
+  #docView blockquote.callout-warn { border-left-color: #ffd60a; background: rgba(255,214,10,0.09); }
+  #docView blockquote.callout-danger { border-left-color: #ff453a; background: rgba(255,69,58,0.09); }
+  #docView hr { border: none; border-top: 0.5px solid rgba(255,255,255,0.16); margin: 1.8em 0; }
+  #docView a, #fnBody a { color: #0a84ff; text-decoration: none; }
+  #docView img { max-width: 100%; border-radius: 12px; display: block; margin: 0 auto; }
   #docView del { color: #8e8e93; }
-  #docView details { background: #141416; border: 0.5px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 14px; margin: 12px 0; }
-  #docView summary { font-weight: 600; color: #fff; cursor: pointer; }
-  #docView table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; margin: 14px 0; font-size: 13px; }
-  #docView th, #docView td { border: 0.5px solid rgba(255,255,255,0.16); padding: 8px 11px; text-align: left; }
-  #docView th { background: #1c1c1e; color: #fff; font-weight: 600; }
-  #docView :not(pre) > code { font-family: ui-monospace, Menlo, monospace; font-size: 13px; background: rgba(118,118,128,0.24); color: #ff9f0a; padding: 2px 6px; border-radius: 6px; }
-  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 6px 0; margin: 10px 0; }
-  .doc-code-wrap { position: relative; margin: 12px 0; }
-  .doc-code-wrap pre, .q-stage pre { border-radius: 12px; overflow-x: auto; background: #141416; padding: 14px; }
+  #docView details { background: #141416; border: 0.5px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 14px; margin: 1.1em 0; }
+  #docView summary { font-weight: 600; color: #f5f5f7; cursor: pointer; }
+  #docView table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; margin: 1.25em 0; font-size: 0.88em; line-height: 1.5; }
+  #docView th, #docView td { border: 0.5px solid rgba(255,255,255,0.16); padding: 9px 12px; text-align: left; }
+  #docView th { background: #1c1c1e; color: #f5f5f7; font-weight: 600; }
+  #docView :not(pre) > code, #fnBody :not(pre) > code { font-family: ui-monospace, Menlo, monospace; font-size: 0.86em; background: rgba(118,118,128,0.24); color: #ff9f0a; padding: 2px 6px; border-radius: 6px; }
+  .fn-ref { display: inline-flex; align-items: center; vertical-align: super; font-size: 11px; font-weight: 600; color: #0a84ff; background: rgba(10,132,255,0.16); border-radius: 6px; padding: 1px 6px; margin: 0 2px; line-height: 1.25; }
+  #fnModal { background: #1c1c1e; border: 0.5px solid rgba(255,255,255,0.16); z-index: 35; }
+  #fnBody { padding: 16px 18px 26px; font-size: 15px; line-height: 1.7; color: #d6d6dc; overflow-y: auto; word-break: keep-all; overflow-wrap: break-word; }
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 8px 0; margin: 1em 0; }
+  .doc-media { position: relative; background: #141416; border: 0.5px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 14px; margin: 1.25em 0; overflow: hidden; cursor: zoom-in; }
+  .doc-media .media-inner { display: flex; justify-content: center; align-items: center; width: 100%; overflow: hidden; }
+  .doc-media svg { max-width: 100%; height: auto; display: block; }
+  .zoom-hint { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,0.6); color: rgba(255,255,255,0.7); border-radius: 8px; padding: 4px; font-size: 14px; display: flex; pointer-events: none; }
+  #zoomModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.96); z-index: 60; flex-direction: column; }
+  #zoomModal.open { display: flex; }
+  .z-bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; z-index: 2; }
+  .z-ctrls { display: flex; gap: 10px; }
+  .z-ctrls button { color: #fff; background: rgba(255,255,255,0.12); border-radius: 99px; width: 34px; height: 34px; font-size: 18px; }
+  #zoomStage { flex: 1; overflow: hidden; display: flex; align-items: center; justify-content: center; touch-action: none; }
+  #zoomStage svg, #zoomStage img { max-width: 92vw; max-height: 78dvh; width: auto; height: auto; display: block; }
+
+  .doc-code-wrap { position: relative; margin: 1.25em 0; }
+  .doc-code-wrap pre, .q-stage pre, #fnBody pre { border-radius: 12px; overflow-x: auto; background: #141416; padding: 14px; line-height: 1.55; }
   .doc-code-wrap pre { padding-top: 34px; }
-  .doc-code-wrap pre code, .q-stage code { font-family: ui-monospace, Menlo, monospace; font-size: 13px; background: none; color: inherit; padding: 0; }
+  .doc-code-wrap pre code, .q-stage code, #fnBody pre code { font-family: ui-monospace, Menlo, monospace; font-size: 13px; background: none; color: inherit; padding: 0; }
   .code-more { position: absolute; top: 6px; right: 8px; font-size: 18px; color: rgba(255,255,255,0.55); background: rgba(255,255,255,0.08); border-radius: 8px; padding: 3px 6px; z-index: 2; }
   .code-pop { display: none; position: absolute; top: 34px; right: 8px; border-radius: 12px; padding: 5px; z-index: 18; flex-direction: column; min-width: 155px; }
   .code-pop.show { display: flex; }
@@ -115,6 +147,7 @@
   mark.hl { background: rgba(255,214,10,0.3); color: #fff; border-radius: 3px; }
   mark.hl.cur { background: #ffd60a; color: #000; }
   mark.md-hl { background: rgba(255,214,10,0.28); color: #fff; padding: 0 3px; border-radius: 4px; }
+  .empty-state { text-align: center; color: #636366; margin-top: 28dvh; font-size: 14px; line-height: 1.65; }
 
   #docBar { position: absolute; bottom: 20px; left: 50%; transform: translate(-50%, 150%); transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); display: flex; gap: 20px; padding: 10px 22px; border-radius: 99px; z-index: 15; }
   #docBar.show { transform: translate(-50%, 0); }
@@ -128,6 +161,8 @@
   .s-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 0.5px solid rgba(255,255,255,0.08); font-size: 15px; font-weight: 600; }
   .toc-list { overflow-y: auto; padding: 6px 14px 16px; }
   .toc-item { padding: 10px 6px; font-size: 14px; color: #e5e5ea; border-bottom: 0.5px solid rgba(255,255,255,0.06); }
+  #dnaModal { background: #1c1c1e; border: 0.5px solid rgba(255,255,255,0.16); z-index: 35; }
+  .dna-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 4px; border-bottom: 0.5px solid rgba(255,255,255,0.06); gap: 8px; }
   #aiModal { background: #171717; border: 0.5px solid rgba(255,255,255,0.12); box-shadow: 0 18px 48px rgba(0,0,0,0.85); height: 74dvh; }
   #chatLog { flex: 1; overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
   .gpt-home { margin: auto 0; display: flex; flex-direction: column; gap: 14px; }
@@ -154,7 +189,7 @@
   .prog > div { height: 100%; background: #fff; transition: width 0.25s; }
   .q-stage { flex: 1; overflow-y: auto; padding: 22px 20px 100px; display: flex; flex-direction: column; }
   .q-num { font-size: 13px; font-weight: 600; color: #8e8e93; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-  .q-txt { font-size: 18px; font-weight: 600; line-height: 1.5; margin-bottom: 14px; white-space: pre-wrap; color: #fff; }
+  .q-txt { font-size: 18px; font-weight: 600; line-height: 1.5; margin-bottom: 14px; white-space: pre-wrap; color: #fff; word-break: keep-all; }
   .q-hint { display: none; font-size: 13px; color: #ffd60a; margin-bottom: 14px; line-height: 1.5; align-items: center; gap: 6px; }
   .q-hint.show { display: flex; }
   .q-opts { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
@@ -169,7 +204,7 @@
   .q-in { display: flex; gap: 8px; margin-top: 8px; }
   .q-in input { flex: 1; background: #161618; border: 0.5px solid rgba(255,255,255,0.16); border-radius: 14px; padding: 13px 15px; color: #fff; font-size: 15px; outline: none; }
   .q-in button, .act-btn { background: #fff; color: #000; border-radius: 14px; padding: 13px 18px; font-size: 14px; font-weight: 600; }
-  .q-exp { display: none; margin-top: 20px; font-size: 14px; line-height: 1.6; color: #b4b4b8; white-space: pre-wrap; }
+  .q-exp { display: none; margin-top: 20px; font-size: 14px; line-height: 1.65; color: #b4b4b8; white-space: pre-wrap; word-break: keep-all; }
   .q-exp.show { display: block; }
   .q-next { position: absolute; bottom: 22px; left: 20px; right: 20px; background: #fff; color: #000; border-radius: 99px; padding: 14px; font-size: 15px; font-weight: 600; display: none; }
   .q-next.show { display: flex; }
@@ -259,9 +294,12 @@
   <div class="dna-box">
     <div class="dna-top">
       <span>나의 취약점 DNA</span>
-      <button onclick="quizFromGenome()" style="font-size:11px;color:#0a84ff;padding:0;font-weight:600">약점 저격 퀴즈</button>
+      <div class="dna-acts">
+        <button onclick="openDnaModal()" style="font-size:11px;color:#aeaeb2;padding:0;font-weight:500">관리</button>
+        <button onclick="quizFromGenome()" style="font-size:11px;color:#0a84ff;padding:0;font-weight:600">약점 퀴즈</button>
+      </div>
     </div>
-    <div id="dnaTags" class="dna-tags"></div>
+    <div id="dnaTags" class="dna-tags" onclick="openDnaModal()"></div>
   </div>
   <div class="dr-add">
     <input id="newNameIn" placeholder="이름 입력..." onkeydown="if(event.key==='Enter')addItem('file')">
@@ -272,6 +310,20 @@
   <div id="rowMenu" class="glass">
     <button onclick="startRename()"><ion-icon name="pencil-outline"></ion-icon>이름 변경</button>
     <button onclick="deleteNode()" style="color:#ff453a"><ion-icon name="trash-outline" style="color:#ff453a"></ion-icon>삭제</button>
+  </div>
+</div>
+
+<!-- Vulnerability Manager Modal -->
+<div id="dnaModal" class="f-modal">
+  <div class="s-head"><span>취약점 관리</span><button onclick="dnaModal.classList.remove('open')" style="color:#8e8e93"><ion-icon name="close"></ion-icon></button></div>
+  <div class="dr-add" style="border-bottom:0.5px solid rgba(255,255,255,0.08)">
+    <input id="dnaIn" placeholder="직접 약점 추가 (예: 템플릿, 동시성)" onkeydown="if(event.key==='Enter')addCustomDna()">
+    <button class="ios-pill blue" onclick="addCustomDna()">추가</button>
+  </div>
+  <div id="dnaList" class="toc-list" style="max-height:46dvh"></div>
+  <div style="padding:10px 16px 14px;display:flex;justify-content:space-between;align-items:center;border-top:0.5px solid rgba(255,255,255,0.08)">
+    <span style="font-size:11px;color:#8e8e93">연속 정답 시 자동 가속 감쇠</span>
+    <button onclick="clearGenome()" style="font-size:12px;color:#ff453a;font-weight:500">전체 초기화</button>
   </div>
 </div>
 
@@ -286,7 +338,7 @@
     </div>
   </div>
   <div id="docView"></div>
-  <textarea id="docEdit" placeholder="마크다운 및 LaTeX($...$, $$...$$)을 붙여넣으세요..."></textarea>
+  <textarea id="docEdit" placeholder="마크다운, LaTeX($...$, $$...$$), SVG, Mermaid, 역자 주([^1])를 붙여넣으세요..."></textarea>
 
   <div id="docSearch" class="glass">
     <ion-icon name="search" style="font-size:16px;color:#8e8e93"></ion-icon>
@@ -308,6 +360,12 @@
     <div id="tocList" class="toc-list"></div>
   </div>
 
+  <!-- Translator Footnote Modal -->
+  <div id="fnModal" class="f-modal">
+    <div class="s-head"><span id="fnTitle">역자 주</span><button onclick="fnModal.classList.remove('open')" style="color:#8e8e93"><ion-icon name="close"></ion-icon></button></div>
+    <div id="fnBody"></div>
+  </div>
+
   <div id="aiModal" class="f-modal">
     <div class="s-head" style="border:none">
       <span style="color:#b4b4b4;font-size:14px">ChatGPT</span>
@@ -326,6 +384,19 @@
       </div>
     </div>
   </div>
+</div>
+
+<!-- Panzoom Media Lightbox -->
+<div id="zoomModal">
+  <div class="z-bar">
+    <button onclick="closeZoom()" style="color:#fff"><ion-icon name="close"></ion-icon></button>
+    <div class="z-ctrls">
+      <button onclick="pzInst?.zoomOut()"><ion-icon name="remove-outline"></ion-icon></button>
+      <button onclick="pzInst?.reset()"><ion-icon name="scan-outline"></ion-icon></button>
+      <button onclick="pzInst?.zoomIn()"><ion-icon name="add-outline"></ion-icon></button>
+    </div>
+  </div>
+  <div id="zoomStage"></div>
 </div>
 
 <!-- Code Lab Page -->
@@ -358,7 +429,7 @@
   </div>
 </div>
 
-<!-- High-Freedom Quiz Page -->
+<!-- Quiz Page -->
 <div id="quiz" class="page">
   <div class="nav">
     <button onclick="closeQuiz()" style="color:#fff"><ion-icon name="chevron-back"></ion-icon></button>
@@ -461,9 +532,15 @@
     editor.setOptions({ fontSize: "15px", showPrintMargin: false, tabSize: 2, useSoftTabs: true });
   } catch {}
 
-  // 1. Cognitive Bug Genome (Sidebar)
-  let genome = safeJSON("cpp_genome", { memory_lifetime: 2, pointer_ref: 1 });
+  // 1. Cognitive Bug Genome (Accelerated Streak Decay + Manual Manager)
+  let rawGenome = safeJSON("cpp_genome", {});
+  let genome = {};
+  Object.entries(rawGenome).forEach(([k, v]) => {
+    genome[k] = typeof v === "number" ? { score: v, streak: 0 } : v;
+  });
   const tagLabels = { memory_lifetime:"메모리 수명주기", pointer_ref:"포인터·참조", type_overflow:"타입·오버플로우", stl_container:"STL 컨테이너", loop_bounds:"반복문 경계", modern_cpp:"모던 C++" };
+  const saveGenome = () => LS.setItem("cpp_genome", JSON.stringify(genome));
+
   function inferTags(txt) {
     const t = [];
     if (/new\b|delete\b|nullptr|dangling|unique_ptr|shared_ptr|heap|할당|해제/.test(txt)) t.push("memory_lifetime");
@@ -476,30 +553,58 @@
   }
   function updateGenome(q, ok) {
     const tags = q.tag ? q.tag.split(",").map(s=>s.trim()).filter(Boolean) : inferTags((q.code||"") + " " + (q.q||""));
-    tags.forEach(t => { genome[t] = Math.max(0, (genome[t] || 0) + (ok ? -1 : 2)); if (genome[t] === 0) delete genome[t]; });
-    LS.setItem("cpp_genome", JSON.stringify(genome)); renderGenome();
+    tags.forEach(t => {
+      const g = genome[t] || { score: 0, streak: 0 };
+      if (ok) {
+        g.streak = (g.streak || 0) + 1;
+        g.score = Math.max(0, g.score - (1 + Math.min(3, g.streak - 1)));
+      } else {
+        g.streak = 0;
+        g.score = Math.min(20, g.score + 3);
+      }
+      if (g.score <= 0) delete genome[t]; else genome[t] = g;
+    });
+    saveGenome(); renderGenome();
   }
   function genomeSummary() {
-    const entries = Object.entries(genome).sort((a,b)=>b[1]-a[1]).slice(0,4);
-    return entries.length ? `[학습자 취약점 DNA: ${entries.map(([k,v])=>`${tagLabels[k]||k}(오류지수:${v})`).join(", ")}]` : "";
+    const entries = Object.entries(genome).sort((a,b)=>b[1].score-a[1].score).slice(0,4);
+    return entries.length ? `[학습자 취약점 DNA: ${entries.map(([k,v])=>`${tagLabels[k]||k}(지수:${v.score})`).join(", ")}]` : "";
   }
   function renderGenome() {
-    const box = $("dnaTags"), entries = Object.entries(genome).sort((a,b)=>b[1]-a[1]);
-    box.innerHTML = entries.length ? entries.slice(0,5).map(([k,v])=>`<span class="dna-tag">${tagLabels[k]||k} · ${v}</span>`).join("") : `<span class="dna-tag ok">취약점 없음 · 안정</span>`;
+    const box = $("dnaTags"), entries = Object.entries(genome).sort((a,b)=>b[1].score-a[1].score);
+    box.innerHTML = entries.length
+      ? entries.slice(0,5).map(([k,v])=>`<span class="dna-tag">${esc(tagLabels[k]||k)} · ${v.score}</span>`).join("")
+      : `<span class="dna-tag ok">기록된 취약점 없음</span>`;
+    if ($("dnaModal").classList.contains("open")) renderDnaList();
   }
+  function openDnaModal() { $("dnaModal").classList.add("open"); renderDnaList(); }
+  function renderDnaList() {
+    const list = $("dnaList"), entries = Object.entries(genome).sort((a,b)=>b[1].score-a[1].score);
+    list.innerHTML = entries.length ? "" : `<div style="text-align:center;color:#8e8e93;padding:24px;font-size:13px">현재 취약점이 없습니다</div>`;
+    entries.forEach(([k, v]) => {
+      const row = document.createElement("div"); row.className = "dna-row";
+      row.innerHTML = `<div style="flex:1"><div style="font-size:14px;font-weight:500">${esc(tagLabels[k]||k)}</div><div style="font-size:11px;color:#8e8e93">취약 지수 ${v.score} · 연속 정답 ${v.streak||0}회</div></div><button onclick="graduateTag('${k.replace(/'/g,"\\'")}')" style="color:#30d158;font-size:13px;gap:4px;background:rgba(48,209,88,0.12);padding:6px 10px;border-radius:8px"><ion-icon name="checkmark-circle" style="font-size:16px"></ion-icon>졸업</button>`;
+      list.append(row);
+    });
+  }
+  function graduateTag(k) { delete genome[k]; saveGenome(); renderGenome(); }
+  function addCustomDna() {
+    const inp = $("dnaIn"), v = inp.value.trim(); if (!v) return;
+    inp.value = "";
+    genome[v] = { score: 5, streak: 0 }; saveGenome(); renderGenome();
+  }
+  function clearGenome() { genome = {}; saveGenome(); renderGenome(); }
   function quizFromGenome() { toggleDrawer(false); askQuizCount(`내 취약점 집중 공략: ${Object.keys(genome).map(k=>tagLabels[k]||k).join(", ") || "C++ 핵심 개념"}`); }
 
-  // 2. Folder + File Portfolio with SortableJS & ⋮ Rename/Delete
-  const defaultCode = `#include <iostream>\nusing namespace std;\n\nint main() {\n    int* p = new int(10);\n    *p += 5;\n    cout << *p << endl;\n    delete p;\n    return 0;\n}`;
+  // 2. Folder + File Portfolio
   let fs = safeJSON("cpp_fs", null);
   if (!Array.isArray(fs) || !fs.length) {
-    const oldFiles = safeJSON("cpp_files", null);
-    fs = Array.isArray(oldFiles) && oldFiles.length ? oldFiles.map(f => ({ ...f, type: "file" })) : [{ id: "f1", type: "file", name: "main.cpp", code: LS.getItem("cpp_code") ?? defaultCode, scroll: +LS.getItem("cpp_scroll") || 0 }];
+    fs = [{ id: "f1", type: "file", name: "main.cpp", code: "", scroll: 0 }];
     LS.setItem("cpp_fs", JSON.stringify(fs));
   }
   const saveFs = () => LS.setItem("cpp_fs", JSON.stringify(fs));
   const allFiles = () => fs.flatMap(n => n.type === "folder" ? (n.items || []) : [n]);
-  if (!allFiles().length) { fs.push({ id: "f1", type: "file", name: "main.cpp", code: defaultCode, scroll: 0 }); saveFs(); }
+  if (!allFiles().length) { fs.push({ id: "f1", type: "file", name: "main.cpp", code: "", scroll: 0 }); saveFs(); }
   const findNode = (id) => { for (const n of fs) { if (n.id === id) return n; if (n.type === "folder") { const c = (n.items || []).find(x => x.id === id); if (c) return c; } } return null; };
 
   let curFileId = LS.getItem("active_file_id") || allFiles()[0].id;
@@ -524,7 +629,7 @@
 
   function toggleDrawer(show) {
     $("drawer").classList.toggle("open", show); $("drawerBg").classList.toggle("open", show);
-    $("rowMenu").classList.remove("show");
+    $("rowMenu").classList.remove("show"); if (!show) $("dnaModal").classList.remove("open");
     LS.setItem("drawer_open", show ? "1" : "0");
     if (show) { renderGenome(); renderFiles(); }
   }
@@ -537,7 +642,7 @@
     if (!customName) inp.value = "";
     const node = type === "folder"
       ? { id: "d" + Date.now(), type: "folder", name, open: true, items: [] }
-      : { id: "f" + Date.now(), type: "file", name, code: customCode ?? `#include <iostream>\nusing namespace std;\n\nint main() {\n    return 0;\n}`, scroll: 0 };
+      : { id: "f" + Date.now(), type: "file", name, code: customCode ?? "", scroll: 0 };
     fs.unshift(node); saveFs();
     if (type === "file") loadFile(node.id); else renderFiles();
   }
@@ -638,19 +743,13 @@
     } catch {}
   }
 
-  // 3. Full GFM Markdown + KaTeX Renderer
+  // 3. Full GFM Markdown + KaTeX + SVG + Mermaid + Footnotes ("역자 주")
   function extractMath(str) {
     const mathPH = [];
     let s = String(str || "");
-    s = s.replace(/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]/g, (_, a, b) => {
-      mathPH.push({ tex: a || b || "", disp: true }); return `MTHPH${mathPH.length-1}END`;
-    });
-    s = s.replace(/(^|[^\\])\$([^$\n]+?)\$/g, (_, pre, a) => {
-      mathPH.push({ tex: a || "", disp: false }); return `${pre}MTHPH${mathPH.length-1}END`;
-    });
-    s = s.replace(/\\\((.+?)\\\)/g, (_, b) => {
-      mathPH.push({ tex: b || "", disp: false }); return `MTHPH${mathPH.length-1}END`;
-    });
+    s = s.replace(/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]/g, (_, a, b) => { mathPH.push({ tex: a || b || "", disp: true }); return `MTHPH${mathPH.length-1}END`; });
+    s = s.replace(/(^|[^\\])\$([^$\n]+?)\$/g, (_, pre, a) => { mathPH.push({ tex: a || "", disp: false }); return `${pre}MTHPH${mathPH.length-1}END`; });
+    s = s.replace(/\\\((.+?)\\\)/g, (_, b) => { mathPH.push({ tex: b || "", disp: false }); return `MTHPH${mathPH.length-1}END`; });
     return { s, mathPH };
   }
   function applyKatex(html, mathPH) {
@@ -661,59 +760,104 @@
       catch { return esc(m.tex); }
     });
   }
-  function renderMdMath(md) {
-    const codePH = [];
-    let s = String(md || "").replace(/(```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]+`)/g, m => { codePH.push(m); return `CODEPH${codePH.length-1}END`; });
+
+  let docFootnotes = {};
+  function renderMdMath(md, skipFn = false) {
+    const svgPH = [], mmdPH = [], codePH = [], fnRefs = [];
+    let s = String(md || "");
+    s = s.replace(/```svg\s*\n([\s\S]*?)```/gi, (_, body) => {
+      const inner = body.trim();
+      svgPH.push(/^\s*<svg/i.test(inner) ? inner : `<svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`);
+      return `\n\nSVGPH${svgPH.length-1}END\n\n`;
+    });
+    s = s.replace(/```mermaid\s*\n([\s\S]*?)```/gi, (_, body) => {
+      mmdPH.push(body.trim());
+      return `\n\nMMDPH${mmdPH.length-1}END\n\n`;
+    });
+    s = s.replace(/(```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]+`)/g, m => { codePH.push(m); return `CODEPH${codePH.length-1}END`; });
+    s = s.replace(/<svg[\s\S]*?<\/svg>/gi, m => { svgPH.push(m); return `SVGPH${svgPH.length-1}END`; });
+
+    if (!skipFn) {
+      docFootnotes = {};
+      const lines = s.split("\n"), out = [];
+      let curFn = null;
+      for (let i = 0; i < lines.length; i++) {
+        const m = lines[i].match(/^\[\^([^\]]+)\]:\s*(.*)$/);
+        if (m) {
+          curFn = m[1].trim();
+          docFootnotes[curFn] = m[2];
+        } else if (curFn !== null && (/^(?: {2,}|\t)/.test(lines[i]) || (lines[i].trim() === "" && i + 1 < lines.length && /^(?: {2,}|\t)/.test(lines[i + 1])))) {
+          docFootnotes[curFn] += "\n" + lines[i].replace(/^(?: {2,4}|\t)/, "");
+        } else {
+          curFn = null;
+          out.push(lines[i]);
+        }
+      }
+      s = out.join("\n");
+    }
+
     const ext = extractMath(s);
-    s = ext.s.replace(/==([^=\n]+)==/g, "<mark class=\"md-hl\">$1</mark>");
+    s = ext.s;
+    if (!skipFn) {
+      let inlCnt = 0;
+      s = s.replace(/\^\[([^\]]+)\]/g, (_, txt) => {
+        const id = "주" + (++inlCnt);
+        docFootnotes[id] = txt;
+        fnRefs.push(id);
+        return `FNPH${fnRefs.length-1}END`;
+      });
+      s = s.replace(/\[\^([^\]]+)\]/g, (_, id) => {
+        fnRefs.push(id.trim());
+        return `FNPH${fnRefs.length-1}END`;
+      });
+    }
+
+    s = s.replace(/==([^=\n]+)==/g, "<mark class=\"md-hl\">$1</mark>");
     s = s.replace(/CODEPH(\d+)END/g, (_, i) => codePH[i]);
     let html = esc(s).replace(/\n/g, "<br>");
-    if (typeof marked !== "undefined") {
-      try { html = marked.parse(s, { gfm: true, breaks: true }); } catch {}
-    }
-    return applyKatex(html, ext.mathPH);
+    if (typeof marked !== "undefined") try { html = marked.parse(s, { gfm: true, breaks: true }); } catch {}
+    html = applyKatex(html, ext.mathPH);
+    html = html.replace(/FNPH(\d+)END/g, (_, i) => {
+      const id = fnRefs[i];
+      return `<button type="button" class="fn-ref" onclick="openFootnote(event,'${id.replace(/'/g,"\\'")}')">[${esc(id)}]</button>`;
+    });
+    html = html.replace(/SVGPH(\d+)END/g, (_, i) => `<div class="doc-media" onclick="openZoom(this)"><div class="media-inner">${svgPH[i]}</div><span class="zoom-hint"><ion-icon name="expand-outline"></ion-icon></span></div>`);
+    html = html.replace(/MMDPH(\d+)END/g, (_, i) => `<div class="doc-media mmd-box" onclick="openZoom(this)"><div class="media-inner mermaid-src">${esc(mmdPH[i])}</div><span class="zoom-hint"><ion-icon name="expand-outline"></ion-icon></span></div>`);
+    return html;
   }
-  function renderMathInline(text) {
-    const ext = extractMath(text);
-    return applyKatex(esc(ext.s), ext.mathPH);
-  }
+  function renderMathInline(text) { const ext = extractMath(text); return applyKatex(esc(ext.s), ext.mathPH); }
 
   const doc = $("doc"), view = $("docView"), edit = $("docEdit"), selActs = $("selActs"),
-        docBar = $("docBar"), docSearch = $("docSearch"), tocSheet = $("tocSheet"),
+        docBar = $("docBar"), docSearch = $("docSearch"), tocSheet = $("tocSheet"), fnModal = $("fnModal"),
         aiModal = $("aiModal"), lab = $("lab"), labPlay = $("labPlay"), labDslModal = $("labDslModal"),
         quiz = $("quiz"), quizPlay = $("quizPlay"), dslModal = $("dslModal"), qCntModal = $("qCntModal"),
         tracePage = $("tracePage"), traceModal = $("traceModal"),
         primmModal = $("primmModal"), feynModal = $("feynModal");
 
   let docCodeSnippets = [];
-  const defaultDocMd = `# C++ 알고리즘 & 포인터 노트
-
-> [!NOTE]
-> 이제 **표, 체크리스트, 취소선, ==하이라이트==, LaTeX 수식**까지 완벽히 지원됩니다.
-
-## 1. 시간복잡도와 수식
-이분 탐색의 시간복잡도는 $O(\\log N)$ 이며, 정렬 후 탐색은 다음과 같습니다:
-
-$$T(N) = O(N \\log N) + O(Q \\log N)$$
-
-| 연산 | 평균 | 최악 |
-| :--- | :---: | :---: |
-| \`vector::push_back\` | $O(1)$ | $O(N)$ |
-| \`std::sort\` | $O(N \\log N)$ | $O(N \\log N)$ |
-
-- [x] LaTeX 수식 \`$...$\` / \`$$...$$\` 지원
-- [x] 코드 블록별 \`⋮\` 메뉴 지원
-
-\`\`\`cpp
-int* p = new int(10);
-*p += 5;
-delete p;
-\`\`\``;
+  async function renderMermaids() {
+    if (typeof mermaid === "undefined") return;
+    try { mermaid.initialize({ startOnLoad: false, theme: "dark", securityLevel: "loose" }); } catch {}
+    const nodes = [...view.querySelectorAll(".mermaid-src")];
+    for (let i = 0; i < nodes.length; i++) {
+      const el = nodes[i], code = el.textContent;
+      try {
+        const res = await mermaid.render("mmd_" + Date.now() + "_" + i, code);
+        el.innerHTML = res.svg || res;
+        el.classList.remove("mermaid-src");
+      } catch {}
+    }
+  }
 
   function renderDoc() {
     try {
-      const md = LS.getItem("doc_md") || defaultDocMd;
-      edit.value = LS.getItem("doc_md") || "";
+      const md = LS.getItem("doc_md") || "";
+      edit.value = md;
+      docCodeSnippets = [];
+      if (!md.trim()) {
+        view.innerHTML = `<div class="empty-state">저장된 문서가 없습니다<br>독스 아이콘을 꾹 눌러 마크다운을 붙여넣으세요</div>`;
+        return;
+      }
       view.innerHTML = renderMdMath(md);
       view.querySelectorAll("blockquote").forEach(bq => {
         const t = bq.innerHTML;
@@ -722,7 +866,13 @@ delete p;
         else if (/\[!(WARNING|IMPORTANT)\]/i.test(t)) { bq.className = "callout-warn"; bq.innerHTML = t.replace(/\[!(WARNING|IMPORTANT)\]/i, "<strong>$1</strong><br>"); }
         else if (/\[!CAUTION\]/i.test(t)) { bq.className = "callout-danger"; bq.innerHTML = t.replace(/\[!CAUTION\]/i, "<strong>CAUTION</strong><br>"); }
       });
-      docCodeSnippets = [];
+      view.querySelectorAll("img").forEach(img => {
+        if (img.closest(".doc-media")) return;
+        const box = document.createElement("div"); box.className = "doc-media"; box.onclick = () => openZoom(box);
+        const inn = document.createElement("div"); inn.className = "media-inner";
+        img.parentNode.insertBefore(box, img); inn.append(img); box.append(inn);
+        box.insertAdjacentHTML("beforeend", `<span class="zoom-hint"><ion-icon name="expand-outline"></ion-icon></span>`);
+      });
       view.querySelectorAll("pre").forEach((pre, idx) => {
         const codeEl = pre.querySelector("code");
         if (codeEl && typeof hljs !== "undefined") try { hljs.highlightElement(codeEl); } catch {}
@@ -731,12 +881,45 @@ delete p;
         pre.parentNode.insertBefore(wrap, pre); wrap.append(pre);
         wrap.insertAdjacentHTML("beforeend", `<button class="code-more" onclick="toggleCodePop(event,${idx})"><ion-icon name="ellipsis-horizontal"></ion-icon></button><div id="cp${idx}" class="code-pop glass"><button onclick="askCodeBlock(${idx})"><ion-icon name="sparkles"></ion-icon>이 코드 질문</button><button onclick="labFromCode(${idx})"><ion-icon name="layers"></ion-icon>빈칸 훈련 만들기</button><button onclick="importCode(${idx})"><ion-icon name="folder-open"></ion-icon>새 파일로 열기</button><button onclick="copyCode(${idx})"><ion-icon name="copy-outline"></ion-icon>복사</button></div>`);
       });
+      renderMermaids();
       view.scrollTop = +LS.getItem("doc_scroll") || 0;
     } catch {}
   }
   renderDoc();
   view.addEventListener("scroll", () => LS.setItem("doc_scroll", view.scrollTop));
   edit.addEventListener("input", () => LS.setItem("doc_md", edit.value));
+
+  function openFootnote(e, id) {
+    e.stopPropagation();
+    tocSheet.classList.remove("open"); closeAi();
+    $("fnTitle").textContent = `역자 주 · [${id}]`;
+    const body = $("fnBody");
+    body.innerHTML = renderMdMath(docFootnotes[id] || "정의된 역자 주 내용이 없습니다.", true);
+    if (typeof hljs !== "undefined") try { body.querySelectorAll("pre code").forEach(el => hljs.highlightElement(el)); } catch {}
+    fnModal.classList.add("open");
+  }
+
+  // Panzoom Lightbox
+  let pzInst = null;
+  function openZoom(box) {
+    const inner = box.querySelector(".media-inner"), target = inner?.firstElementChild;
+    if (!target) return;
+    if (pzInst) { try { pzInst.destroy(); } catch {} pzInst = null; }
+    const stage = $("zoomStage"); stage.innerHTML = "";
+    const clone = target.cloneNode(true);
+    if (clone.tagName.toLowerCase() === "svg") { clone.removeAttribute("width"); clone.removeAttribute("height"); clone.style.width = "92vw"; clone.style.height = "auto"; }
+    stage.append(clone);
+    $("zoomModal").classList.add("open");
+    if (typeof Panzoom !== "undefined") {
+      pzInst = Panzoom(clone, { maxScale: 10, minScale: 0.4 });
+      stage.onwheel = pzInst.zoomWithWheel;
+    }
+  }
+  function closeZoom() {
+    $("zoomModal").classList.remove("open");
+    if (pzInst) { try { pzInst.destroy(); } catch {} pzInst = null; }
+    $("zoomStage").innerHTML = "";
+  }
 
   function toggleCodePop(e, i) { e.stopPropagation(); const t = $("cp" + i), w = t.classList.contains("show"); document.querySelectorAll(".code-pop").forEach(p => p.classList.remove("show")); if (!w) t.classList.add("show"); }
   function askCodeBlock(i) { document.querySelectorAll(".code-pop").forEach(p => p.classList.remove("show")); docSel = docCodeSnippets[i]; openAi(true); }
@@ -748,10 +931,12 @@ delete p;
   view.addEventListener("touchstart", () => { hadSel = !!window.getSelection().toString().trim(); }, { passive: true });
   view.addEventListener("mousedown", () => { hadSel = !!window.getSelection().toString().trim(); });
   view.addEventListener("click", (e) => {
-    if (e.target.closest?.(".code-more,.code-pop,a,summary,input")) return;
+    if (e.target.closest?.(".code-more,.code-pop,.doc-media,.fn-ref,a,summary,input")) return;
     document.querySelectorAll(".code-pop").forEach(p => p.classList.remove("show"));
     if (hadSel || window.getSelection().toString().trim()) return;
-    if (tocSheet.classList.contains("open") || aiModal.classList.contains("open")) { tocSheet.classList.remove("open"); closeAi(); return; }
+    if (tocSheet.classList.contains("open") || aiModal.classList.contains("open") || fnModal.classList.contains("open")) {
+      tocSheet.classList.remove("open"); fnModal.classList.remove("open"); closeAi(); return;
+    }
     docBar.classList.toggle("show");
     if (!docBar.classList.contains("show")) toggleSearch(false);
   });
@@ -785,7 +970,7 @@ delete p;
   }
   function closeDoc() {
     selActs.classList.remove("show"); docBar.classList.remove("show");
-    toggleSearch(false); tocSheet.classList.remove("open"); closeAi();
+    toggleSearch(false); tocSheet.classList.remove("open"); fnModal.classList.remove("open"); closeAi(); closeZoom();
     if (doc.classList.contains("editing")) { LS.setItem("doc_md", edit.value); renderDoc(); }
     doc.classList.remove("open"); LS.setItem("doc_editing", "0"); LS.setItem("active_view", "editor");
   }
@@ -800,7 +985,7 @@ delete p;
     renderDoc(); marks = []; mIdx = 0;
     const cnt = $("searchCnt"); if (!q.trim()) { cnt.textContent = ""; return; }
     const w = document.createTreeWalker(view, NodeFilter.SHOW_TEXT), nodes = [];
-    while (w.nextNode()) if (!w.currentNode.parentNode?.closest(".code-pop,.code-more,.katex")) nodes.push(w.currentNode);
+    while (w.nextNode()) if (!w.currentNode.parentNode?.closest(".code-pop,.code-more,.katex,.doc-media,.fn-ref")) nodes.push(w.currentNode);
     const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
     nodes.forEach(n => {
       if (!re.test(n.nodeValue)) return;
@@ -819,7 +1004,7 @@ delete p;
   const nextMatch = () => { if (marks.length) focusMatch(mIdx + 1); };
 
   function openToc() {
-    tocSheet.classList.add("open"); closeAi();
+    tocSheet.classList.add("open"); fnModal.classList.remove("open"); closeAi();
     const list = $("tocList"), hs = [...view.querySelectorAll("h1,h2,h3")];
     list.innerHTML = hs.length ? "" : '<div class="toc-item" style="color:#8e8e93">목차가 없습니다</div>';
     hs.forEach(h => {
@@ -832,7 +1017,7 @@ delete p;
 
   function autoGrow(el) { el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 120) + "px"; }
   function openAi(fromSel, restoreQuote) {
-    tocSheet.classList.remove("open");
+    tocSheet.classList.remove("open"); fnModal.classList.remove("open");
     activeQuote = restoreQuote !== undefined ? restoreQuote : (fromSel ? docSel : "");
     LS.setItem("ai_open", "1"); LS.setItem("ai_quote", activeQuote);
     const qi = $("quoteIn"), log = $("chatLog"), aiIn = $("aiIn");
@@ -881,7 +1066,7 @@ ${editor.getValue()}
 
   let feynFromCode = true, docSections = [], feynSecIdx = 0;
   function parseDocSections() {
-    const md = LS.getItem("doc_md") || view.innerText;
+    const md = LS.getItem("doc_md") || "";
     const lines = md.split("\n"), secs = [];
     let cur = { title: "전체 요약", body: "" };
     for (const l of lines) {
@@ -926,31 +1111,8 @@ ${target}
 3. 놓친 핵심을 스스로 깨닫도록 날카로운 꼬리 질문 1개만 던져줘.`);
   }
 
-  // Code Lab
-  const defaultLabDSL = `@title: 동적 할당 & 포인터 3단계 빈칸 훈련
-@level: Level 1 · 기초 문법
-@note: new로 힙 메모리를 할당하고 사용 후 delete로 해제합니다.
-@code:
-int* p = {{new}} int(10);
-{{*p}} += 5;
-{{delete}} p;
-@extra: malloc, &p, free
-===
-@level: Level 2 · 댕글링 포인터 방지
-@note: 해제 후 nullptr로 초기화하면 이중 해제나 오용을 막을 수 있습니다.
-@code:
-int* p = new int(20);
-delete {{p}};
-p = {{nullptr}};
-@extra: *p, NULL, 0
-===
-@level: Level 3 · 스마트 포인터 전환
-@note: unique_ptr은 스코프를 벗어나면 자동으로 메모리를 해제(RAII)합니다.
-@code:
-auto p = {{make_unique}}<int>(30);
-cout << {{*p}} << endl;
-@extra: make_shared, new, p`;
-  let labs = safeJSON("lab_decks", null) || [{ id: "l1", title: "동적 할당 & 포인터 3단계 빈칸 훈련", dsl: defaultLabDSL }];
+  // Code Lab (Zero Dummy Data)
+  let labs = safeJSON("lab_decks", []);
   const saveLabs = () => LS.setItem("lab_decks", JSON.stringify(labs));
 
   function parseLabDSL(raw) {
@@ -994,6 +1156,7 @@ ${src}`);
   }
   function renderLabList() {
     const list = $("labList"); list.innerHTML = "";
+    if (!labs.length) { list.innerHTML = `<div class="empty-state">등록된 훈련이 없습니다<br>+ 버튼을 눌러 빈칸 훈련을 만들어 보세요</div>`; return; }
     labs.forEach(d => {
       const { steps } = parseLabDSL(d.dsl);
       const row = document.createElement("div"); row.className = "deck-row";
@@ -1069,64 +1232,7 @@ ${src}`);
   function nextLab() { labIdx++; saveLabPlay(); renderLabStep(); }
 
   // High-Freedom Multi-Format Quiz Engine
-  const defaultDSL = `@title: C++ 종합 마스터 (10종 혼합 챌린지)
-@type: lie
-@tag: pointer_ref
-@q: 주니어 AI의 코드 리뷰 중 교묘하게 틀린 1가지를 찾아 반박하세요!
-@code:
-void printVec(vector<int>& v) {
-    for (int x : v) cout << x << " ";
-}
-@c:
-v를 참조(&)로 받아 불필요한 벡터 전체 복사를 피할 수 있다.
-읽기 전용이라면 const vector<int>& 로 받는 것이 안전하다.
-성능을 높이려면 int x 대신 vector<int> v로 값 전달해야 캐시 지역성이 좋아진다.
-임시 객체(rvalue)를 넘기려면 const 참조가 필요하다.
-@a: 3
-@exp: 3번이 거짓말! 큰 vector를 값 전달하면 매 호출마다 $O(N)$ 힙 복사가 일어납니다.
-===
-@type: match
-@tag: memory_lifetime
-@q: C++ 키워드·연산자와 역할을 정확히 짝지어 보세요.
-@c:
-new -> 힙 메모리 동적 할당
-delete -> 힙 메모리 해제
-nullptr -> 빈 포인터 리터럴
-&x -> 변수 x의 메모리 주소
-@exp: 각 연산자의 정확한 역할이 메모리 안전성의 기초입니다.
-===
-@type: multi
-@tag: modern_cpp
-@q: C++에서 Dangling Pointer(해제 후 참조)를 예방하는 올바른 방법을 모두 고르세요.
-@c:
-delete 후 포인터에 nullptr 대입하기
-생 포인터 대신 std::unique_ptr 사용하기
-지역 변수의 주소를 return 하기
-delete를 두 번 연속 호출하기
-@a: 1, 2
-@exp: 1, 2번이 올바른 예방법입니다. 지역 변수 주소 반환과 이중 delete는 대표적인 UB입니다.
-===
-@type: order
-@tag: stl_container
-@q: 시간복잡도가 빠른 순서(낮은 차수 → 높은 차수)대로 배열하세요.
-@c:
-$O(1)$
-$O(\\log N)$
-$O(N)$
-$O(N \\log N)$
-@exp: $O(1) < O(\\log N) < O(N) < O(N \\log N)$ 순서입니다.
-===
-@type: cloze
-@tag: stl_container
-@q: 범위 기반 for문에서 복사 없이 읽기 전용으로 vector를 순회하도록 빈칸을 채우세요.
-@code:
-for ({{const}} auto{{&}} item : vec) {
-    cout << item << '\\n';
-}
-@c: *, mutable, &&
-@exp: 큰 원소 복사 방지에는 const auto& 조합이 표준입니다.`;
-
-  let decks = safeJSON("quiz_decks", null) || [{ id: "d1", title: "C++ 종합 마스터 (10종 혼합 챌린지)", dsl: defaultDSL }];
+  let decks = safeJSON("quiz_decks", []);
   let wrongQs = (safeJSON("wrong_qs", []) || []).map(x => typeof x === "string" ? { raw: x, rep: 0, iv: 0, ease: 2.5, due: 0 } : x);
   const saveDecks = () => LS.setItem("quiz_decks", JSON.stringify(decks));
   const saveWrong = () => LS.setItem("wrong_qs", JSON.stringify(wrongQs));
@@ -1225,6 +1331,10 @@ ${editor.getValue()}
       const row = document.createElement("div"); row.className = "deck-row";
       row.innerHTML = `<div class="deck-info" onclick="startDeck('__wrong')"><div class="deck-title" style="color:#ffd60a"><ion-icon name="refresh-circle"></ion-icon>SM-2 오답 복습</div><div class="deck-meta">복습 대기 ${due.length}문제 · 전체 ${wrongQs.length}문제</div></div><button onclick="startDeck('__wrong')" style="color:#ffd60a;font-size:18px"><ion-icon name="chevron-forward"></ion-icon></button>`;
       list.append(row);
+    }
+    if (!decks.length && !wrongQs.length) {
+      list.innerHTML = `<div class="empty-state">등록된 퀴즈가 없습니다<br>+ 버튼을 눌러 퀴즈를 생성해 보세요</div>`;
+      return;
     }
     decks.forEach(d => {
       const { qs } = parseDSL(d.dsl);
@@ -1414,9 +1524,7 @@ ${editor.getValue()}
   function nextQ() { curIdx++; savePlayState(); renderQ(); }
 
   // Interactive Stack & Heap Debugger
-  const defaultTrace = `@line: 5\n@stack: p -> #1\n@heap: #1(int)=10\n@note: new int(10)으로 힙에 10을 할당하고 스택의 포인터 p가 주소를 가리킵니다.\n===\n@line: 6\n@stack: p -> #1\n@heap: #1(int)=15\n@note: *p += 5 역참조로 힙의 값을 15로 수정합니다.\n===\n@line: 7\n@stack: p -> #1\n@heap: #1(int)=15\n@out: 15\n@note: *p의 값 15를 출력합니다.\n===\n@line: 8\n@stack: p -> dangling\n@heap: #1(freed)\n@note: delete p로 힙 메모리를 반환합니다. 이후 p 접근은 UB입니다.`;
   let traceSteps = [], traceIdx = 0;
-
   function startTraceGPT() {
     closePops(); LS.setItem("active_view", "trace"); LS.setItem("trace_pending", "1"); openTrace();
     openGPT(`아래 C++ 코드의 메모리·실행 과정을 스텝별로 추적할 수 있게 반드시 하나의 \`\`\` 코드 블록 안에 아래 Trace DSL만 출력해 줘. 다른 설명 금지.
@@ -1432,7 +1540,7 @@ ${editor.getValue()}
 ${editor.getValue()}
 \`\`\``);
   }
-  function openTrace() { tracePage.classList.add("open"); LS.setItem("active_view", "trace"); renderTrace(LS.getItem("trace_dsl") || defaultTrace, +LS.getItem("trace_step") || 0); }
+  function openTrace() { tracePage.classList.add("open"); LS.setItem("active_view", "trace"); renderTrace(LS.getItem("trace_dsl") || "", +LS.getItem("trace_step") || 0); }
   function closeTrace() { toggleTracePaste(false); tracePage.classList.remove("open"); LS.setItem("active_view", "editor"); }
   function toggleTracePaste(show) { traceModal.classList.toggle("open", show); LS.setItem("trace_paste_open", show ? "1" : "0"); if (show) { $("traceIn").value = LS.getItem("trace_draft") || ""; setTimeout(() => $("traceIn").focus(), 250); } }
   function applyTrace() {
@@ -1448,6 +1556,14 @@ ${editor.getValue()}
       return o.line ? o : null;
     }).filter(Boolean);
     $("tSlider").max = Math.max(0, traceSteps.length - 1);
+    if (!traceSteps.length) {
+      $("tCode").innerHTML = editor.getValue().split("\n").map((l, n) => `<div class="t-line"><span style="color:#636366;min-width:20px">${n+1}</span><span>${esc(l)||" "}</span></div>`).join("");
+      $("tStack").innerHTML = `<span style="font-size:11px;color:#636366">empty</span>`;
+      $("tHeap").innerHTML = `<span style="font-size:11px;color:#636366">empty</span>`;
+      $("tOut").textContent = ""; $("tStep").textContent = "0/0";
+      $("tNote").textContent = "Play 꾹 누르기 → 메모리 흐름 보기 또는 우측 상단 붙여넣기";
+      return;
+    }
     setTrace(Math.min(idx, traceSteps.length - 1));
   }
   function setTrace(i) {
@@ -1477,7 +1593,7 @@ ${editor.getValue()}
     trace: () => `아래 C++ 코드의 실행 흐름과 변수 상태 변화를 **Mermaid 다이어그램(\`\`\`mermaid flowchart TD)**으로 시각화해서 출력해 줘.\n조건: 1. 분기, 루프, 변수 변화 포함 2. C++ 기호 깨짐 방지를 위해 모든 노드 텍스트는 반드시 큰따옴표 \`A["내용"]\`로 감쌀 것 3. 하단에 최종 출력 1줄 요약.`,
     perf: () => `${genomeSummary()}\n당신은 C++ 성능·메모리 엔지니어입니다. 시간·공간 복잡도(Big-O), 불필요한 값 복사(const & 권장), 스택/힙 할당, 메모리 누수 위험을 진단하고 최적화된 코드를 제안해 주세요.`,
     socrates: () => `${genomeSummary()}\n당신은 소크라테스식 C++ 멘토입니다. 내 코드를 보고 내가 원리를 스스로 깨달을 수 있도록 핵심 질문 2개만 먼저 던져주세요. 정답은 내가 답할 때까지 알려주지 마세요.`,
-    note: () => `아래 C++ 코드에서 배울 핵심 문법·개념·주의사항을 독스에 바로 붙여넣기 좋은 깔끔한 **Markdown + LaTeX 단일 문서**로 정리해 줘.`
+    note: () => `아래 C++ 코드에서 배울 핵심 문법·개념·주의사항을 독스에 바로 붙여넣기 좋은 깔끔한 **Markdown + LaTeX + Mermaid/SVG 다이어그램 단일 문서**로 정리해 줘.`
   };
 
   function run(mode = "exec") {
@@ -1524,3 +1640,4 @@ ${editor.getValue()}
 </script>
 </body>
 </html>
+```
