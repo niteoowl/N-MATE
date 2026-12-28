@@ -73,16 +73,20 @@
   .sel-acts { display: flex; gap: 6px; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
   .sel-acts.show { opacity: 1; pointer-events: auto; }
   .pill-btn { background: rgba(255,255,255,0.14); color: #fff; border-radius: 99px; padding: 5px 11px; font-size: 12px; font-weight: 500; gap: 4px; }
-  #docView, #docEdit { flex: 1; width: 100%; max-width: 65ch; margin: 0 auto; overflow-y: auto; padding: 14px 20px 100px; font-size: 16px; line-height: 1.75; letter-spacing: -0.012em; color: #d6d6dc; word-break: keep-all; overflow-wrap: break-word; text-rendering: optimizeLegibility; -webkit-overflow-scrolling: touch; }
-  #docEdit { display: none; background: #000; border: none; outline: none; resize: none; font-family: ui-monospace, Menlo, monospace; font-size: 14px; line-height: 1.6; color: #f5f5f7; max-width: none; }
+  #docView { flex: 1; width: 100%; max-width: 65ch; margin: 0 auto; overflow-y: auto; padding: 14px 20px 100px; font-size: 16px; line-height: 1.75; letter-spacing: -0.012em; color: #d6d6dc; word-break: keep-all; overflow-wrap: break-word; text-rendering: optimizeLegibility; -webkit-overflow-scrolling: touch; }
+  #docEdit { display: none; flex: 1; width: 100%; background: #000; }
   #doc.editing #docView { display: none; }
   #doc.editing #docEdit { display: block; }
   .doc-chunk { content-visibility: auto; contain-intrinsic-size: auto 320px; min-height: 40px; }
-  #docView h1, #docView h2, #docView h3, #docView h4, #fnBody h1, #fnBody h2, #fnBody h3 { color: #f5f5f7; font-weight: 700; letter-spacing: -0.02em; line-height: 1.35; margin: 1.8em 0 0.6em; }
-  #docView .doc-chunk:first-child h1:first-child, #docView .doc-chunk:first-child h2:first-child, #fnBody :first-child { margin-top: 0.2em; }
+  #docView h1, #docView h2, #docView h3, #docView h4, #docView h5, #docView h6,
+  #fnBody h1, #fnBody h2, #fnBody h3, #fnBody h4, #fnBody h5, #fnBody h6 { color: #f5f5f7; font-weight: 700; letter-spacing: -0.02em; line-height: 1.35; margin: 1.7em 0 0.55em; }
+  #docView .doc-chunk:first-child :is(h1,h2,h3,h4,h5,h6):first-child, #fnBody :first-child { margin-top: 0.2em; }
   #docView h1 { font-size: 1.45em; padding-bottom: 0.35em; border-bottom: 0.5px solid rgba(255,255,255,0.14); }
-  #docView h2 { font-size: 1.2em; padding-bottom: 0.25em; border-bottom: 0.5px solid rgba(255,255,255,0.08); }
-  #docView h3 { font-size: 1.05em; }
+  #docView h2 { font-size: 1.22em; padding-bottom: 0.25em; border-bottom: 0.5px solid rgba(255,255,255,0.08); }
+  #docView h3 { font-size: 1.08em; }
+  #docView h4 { font-size: 1.0em; color: #e5e5ea; }
+  #docView h5 { font-size: 0.94em; color: #c7c7cc; }
+  #docView h6 { font-size: 0.88em; color: #aeaeb2; letter-spacing: 0.01em; }
   #docView p, #fnBody p { margin-bottom: 1.15em; }
   #fnBody p:last-child { margin-bottom: 0; }
   #docView strong, #fnBody strong { color: #f5f5f7; font-weight: 600; }
@@ -310,7 +314,7 @@
     </div>
   </div>
   <div id="docView"></div>
-  <textarea id="docEdit" placeholder="마크다운, LaTeX($...$, $$...$$), SVG, Mermaid, 역자 주([^1])를 붙여넣으세요..."></textarea>
+  <div id="docEdit"></div>
 
   <div id="docSearch" class="glass">
     <ion-icon name="search" style="font-size:16px;color:#8e8e93"></ion-icon>
@@ -525,6 +529,40 @@
     editor.session.setMode("ace/mode/c_cpp");
     editor.setOptions({ fontSize: "15px", showPrintMargin: false, tabSize: 2, useSoftTabs: true });
   } catch {}
+
+  // Virtualized Ace Editor for Docs Markdown Editing (zero lag on huge docs)
+  let docEditor = null, docEditorDirty = false, loadingDocEdit = false;
+  function ensureDocEditor() {
+    if (docEditor) return docEditor;
+    if (typeof ace === "undefined") return null;
+    docEditor = ace.edit("docEdit");
+    docEditor.setTheme("ace/theme/one_dark");
+    docEditor.session.setMode("ace/mode/markdown");
+    docEditor.session.setUseWrapMode(true);
+    docEditor.session.setUseWorker(false);
+    docEditor.setOptions({
+      fontSize: "14px",
+      showPrintMargin: false,
+      showGutter: false,
+      highlightActiveLine: false,
+      tabSize: 2,
+      useSoftTabs: true,
+      wrap: true,
+      enableBasicAutocompletion: false,
+      enableLiveAutocompletion: false,
+      enableSnippets: false
+    });
+    docEditor.session.on("change", () => {
+      if (loadingDocEdit) return;
+      docEditorDirty = true;
+      clearTimeout(docEditSaveTimer);
+      docEditSaveTimer = setTimeout(() => {
+        safeSet("doc_md", docEditor.getValue());
+        docEditorDirty = false;
+      }, 500);
+    });
+    return docEditor;
+  }
 
   // Folder + File Portfolio
   let fs = safeJSON("cpp_fs", null);
@@ -807,7 +845,7 @@
   }
   function renderMathInline(text) { const ext = extractMath(text); return applyKatex(esc(ext.s), ext.mathPH); }
 
-  const doc = $("doc"), view = $("docView"), edit = $("docEdit"), selActs = $("selActs"),
+  const doc = $("doc"), view = $("docView"), selActs = $("selActs"),
         docBar = $("docBar"), docSearch = $("docSearch"), tocSheet = $("tocSheet"), fnModal = $("fnModal"),
         aiModal = $("aiModal"), lab = $("lab"), labPlay = $("labPlay"), labDslModal = $("labDslModal"),
         quiz = $("quiz"), quizPlay = $("quizPlay"), dslModal = $("dslModal"), qCntModal = $("qCntModal"),
@@ -828,7 +866,7 @@
   let mmdInited = false;
   let mmdUid = 0;
   let searchQuery = "";
-  let searchHits = [];       // [{ chunkIdx, count }]
+  let searchHits = [];
   let searchHitIdx = 0;
   let searchActiveChunk = -1;
   let docScrollSaveTimer = null;
@@ -857,7 +895,7 @@
         else if (line.trim().startsWith(fenceMarker.repeat(3))) { inFence = false; fenceMarker = ""; }
       }
       if (!inFence) {
-        const isHeading = /^#{1,3}\s+/.test(line);
+        const isHeading = /^#{1,6}\s+/.test(line);
         if (isHeading && bufLen >= 600) flush();
         else if (line.trim() === "" && bufLen >= CHUNK_TARGET_CHARS) { buf.push(line); flush(); continue; }
       }
@@ -881,7 +919,7 @@
           continue;
         }
         if (inFence) continue;
-        const m = line.match(/^(#{1,3})\s+(.+)/);
+        const m = line.match(/^(#{1,6})\s+(.+)/);
         if (m) {
           entries.push({ level: m[1].length, text: m[2].replace(/[*_`~]/g, "").trim(), chunkIdx, localIdx: localIdx++ });
         }
@@ -975,7 +1013,8 @@
 
     ch.el.querySelectorAll("pre").forEach((pre, localIdx) => {
       const codeEl = pre.querySelector("code");
-      let rawCode = (codeEl || pre).innerText;
+      // Use textContent (NOT innerText) so content-visibility:auto never returns ""
+      let rawCode = (codeEl || pre).textContent || "";
       const isCpp = codeEl && (/language-(cpp|c\+\+|cxx|cc|c|hpp|h)\b/i.test(codeEl.className) || (!/language-/.test(codeEl.className) && /(?:^|\n)\s*(?:#include|import\s+\w+|int\s+main\s*\(|using\s+namespace)/.test(rawCode)));
       if (isCpp) {
         rawCode = formatCpp(rawCode);
@@ -1046,7 +1085,6 @@
     try {
       const prevY = view.scrollTop;
       const md = LS.getItem("doc_md") || "";
-      edit.value = md;
       docCodeSnippets.clear();
       if (chunkObserver) { try { chunkObserver.disconnect(); } catch {} chunkObserver = null; }
 
@@ -1074,7 +1112,6 @@
       view.append(frag);
 
       const targetY = preserveScroll ? prevY : (+LS.getItem("doc_scroll") || 0);
-      // Estimate initial chunk around targetY to mount immediately without flashing
       let acc = 0, startIdx = 0;
       for (let i = 0; i < docChunks.length; i++) {
         if (acc + docChunks[i].height >= targetY) { startIdx = i; break; }
@@ -1101,15 +1138,15 @@
     }
   }, { passive: true });
 
-  edit.addEventListener("input", () => {
-    clearTimeout(docEditSaveTimer);
-    docEditSaveTimer = setTimeout(() => safeSet("doc_md", edit.value), 300);
-  });
-
   function flushDocEdit() {
-    if (docEditSaveTimer) { clearTimeout(docEditSaveTimer); docEditSaveTimer = null; safeSet("doc_md", edit.value); }
+    if (docEditSaveTimer) { clearTimeout(docEditSaveTimer); docEditSaveTimer = null; }
+    if (docEditor && docEditorDirty) {
+      safeSet("doc_md", docEditor.getValue());
+      docEditorDirty = false;
+    }
   }
   window.addEventListener("pagehide", flushDocEdit);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) flushDocEdit(); });
 
   function openFootnote(e, id) {
     e.stopPropagation();
@@ -1191,15 +1228,29 @@
   function openDoc(isEdit) {
     closePops(); selActs.classList.remove("show"); docBar.classList.remove("show");
     doc.classList.toggle("editing", isEdit); safeSet("doc_editing", isEdit ? "1" : "0");
-    if (!isEdit) { flushDocEdit(); renderDoc(); }
     doc.classList.add("open"); safeSet("active_view", "doc");
-    if (isEdit) setTimeout(() => edit.focus(), 300);
+    if (isEdit) {
+      const de = ensureDocEditor();
+      if (de) {
+        loadingDocEdit = true;
+        de.setValue(LS.getItem("doc_md") || "", -1);
+        loadingDocEdit = false;
+        docEditorDirty = false;
+        setTimeout(() => { de.resize(); de.focus(); }, 250);
+      }
+    } else {
+      flushDocEdit();
+      renderDoc();
+    }
   }
   function closeDoc() {
     selActs.classList.remove("show"); docBar.classList.remove("show");
     if (docSearch.classList.contains("show")) toggleSearch(false);
     tocSheet.classList.remove("open"); fnModal.classList.remove("open"); closeAi(); closeZoom();
-    if (doc.classList.contains("editing")) { flushDocEdit(); safeSet("doc_md", edit.value); renderDoc(); }
+    if (doc.classList.contains("editing")) {
+      flushDocEdit();
+      renderDoc();
+    }
     doc.classList.remove("open"); safeSet("doc_editing", "0"); safeSet("active_view", "editor");
   }
 
@@ -1258,21 +1309,22 @@
   }
   const nextMatch = () => { if (searchHits.length) focusSearchHit(searchHitIdx + 1); };
 
-  // ---------- Virtual-Aware Table of Contents ----------
+  // ---------- Virtual-Aware Table of Contents (H1 ~ H6) ----------
   function openToc() {
     tocSheet.classList.add("open"); fnModal.classList.remove("open"); closeAi();
     const list = $("tocList");
     list.innerHTML = docTocEntries.length ? "" : '<div class="toc-item" style="color:#8e8e93">목차가 없습니다</div>';
     docTocEntries.forEach(entry => {
       const d = document.createElement("div"); d.className = "toc-item";
-      d.style.paddingLeft = ((entry.level - 1) * 14 + 8) + "px";
+      d.style.paddingLeft = (Math.min(entry.level - 1, 5) * 12 + 8) + "px";
+      if (entry.level >= 4) { d.style.fontSize = "13px"; d.style.color = "#aeaeb2"; }
       d.textContent = entry.text;
       d.onclick = () => {
         tocSheet.classList.remove("open");
         const ch = docChunks[entry.chunkIdx];
         if (!ch) return;
         mountChunk(entry.chunkIdx);
-        const hs = ch.el.querySelectorAll("h1,h2,h3");
+        const hs = ch.el.querySelectorAll("h1,h2,h3,h4,h5,h6");
         const target = hs[entry.localIdx] || ch.el;
         target.scrollIntoView({ behavior: "smooth", block: "start" });
       };
@@ -1311,7 +1363,7 @@
     openGPT(q);
   }
 
-  // PRIMM & Section-based Feynman
+  // PRIMM & Section-based Feynman (H1 ~ H6)
   function openPrimm() { closePops(); primmModal.classList.add("open"); safeSet("primm_open", "1"); $("primmIn").value = LS.getItem("primm_draft") || ""; setTimeout(() => $("primmIn").focus(), 250); }
   function closePrimm() { primmModal.classList.remove("open"); safeSet("primm_open", "0"); }
   function submitPrimm() {
@@ -1334,7 +1386,7 @@ ${editor.getValue()}
     const lines = md.split("\n"), secs = [];
     let cur = { title: "전체 요약", body: "" };
     for (const l of lines) {
-      const m = l.match(/^(#{1,3})\s+(.+)/);
+      const m = l.match(/^(#{1,6})\s+(.+)/);
       if (m) { if (cur.body.trim()) secs.push(cur); cur = { title: m[2].trim(), body: l + "\n" }; }
       else cur.body += l + "\n";
     }
