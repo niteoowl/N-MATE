@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>K-WAIQ-40 정밀 지능검사 문제지</title>
+<title>K-WAIQ-40 정밀 지능검사 문제지 (Power·Speed 하이브리드)</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-kopub@1.0">
 <style>
 @import "https://cdn.jsdelivr.net/npm/font-kopub@1.0";
@@ -36,13 +36,12 @@ body { padding: 18px 12px 48px; }
   max-width: 840px; margin: 0 auto; background: var(--paper);
   border: 1px solid #94a3b8;
   box-shadow: 0 2px 6px rgba(15,23,42,.08), 0 18px 40px rgba(15,23,42,.10);
-  position: relative;
 }
 .paper-inner { margin: 8px; border: 1.5px solid var(--rule); min-height: 78vh; padding: 24px 28px 32px; }
 
 /* Exam masthead */
 .exam-header { border-bottom: 2.5px double var(--rule); padding-bottom: 12px; margin-bottom: 20px; }
-.header-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: var(--ink-soft); letter-spacing: .04em; margin-bottom: 6px; border-bottom: 1px solid var(--ink); padding-bottom: 4px; }
+.header-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: var(--ink-soft); letter-spacing: .04em; margin-bottom: 6px; border-bottom: 1px solid var(--ink); padding-bottom: 4px; gap: 8px; flex-wrap: wrap; }
 .header-title-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
 .exam-title { font-family: var(--font-serif); font-size: 26px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
 .exam-subtitle { font-family: var(--font-serif); font-size: 13.5px; color: var(--ink-soft); margin-top: 2px; }
@@ -58,19 +57,19 @@ body { padding: 18px 12px 48px; }
 .progress-track { flex: 1; height: 7px; border: 1px solid var(--ink); background: #fff; overflow: hidden; }
 .progress-fill { height: 100%; background: var(--ink); width: 0%; transition: width .25s ease; }
 
-/* Timer */
+/* Timer vs Power badge */
 .timer-box { display: flex; align-items: center; gap: 8px; min-width: 155px; justify-content: flex-end; }
 .timer-track { width: 100px; height: 8px; border: 1px solid var(--ink); background: #fff; overflow: hidden; }
 .timer-fill { height: 100%; background: var(--ink); width: 100%; transform-origin: left center; }
 .timer-fill.warn { background: var(--amber); }
 .timer-fill.danger { background: var(--red); }
 .timer-text { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 13px; min-width: 44px; text-align: right; }
+.power-badge { border: 1px solid var(--teal); color: var(--teal); background: #f0fdfa; font-size: 11.5px; font-weight: 700; padding: 2px 9px; letter-spacing: .02em; white-space: nowrap; }
 
 /* Typography & intro */
-.serif { font-family: var(--font-serif); }
 .intro-lead { font-family: var(--font-serif); font-size: 15.5px; line-height: 1.75; margin-bottom: 18px; color: var(--ink); border-left: 3px solid var(--ink); padding-left: 14px; }
-.spec-table { width: 100%; border-collapse: collapse; margin: 16px 0 20px; font-size: 13px; }
-.spec-table th, .spec-table td { border: 1px solid var(--rule); padding: 7px 10px; text-align: center; }
+.spec-table { width: 100%; border-collapse: collapse; margin: 16px 0 20px; font-size: 12.8px; }
+.spec-table th, .spec-table td { border: 1px solid var(--rule); padding: 7px 8px; text-align: center; }
 .spec-table th { background: var(--paper-sub); font-weight: 700; }
 .notice-box { border: 1px solid var(--rule); background: var(--paper-sub); padding: 13px 16px; font-size: 13px; line-height: 1.68; margin-bottom: 22px; }
 .notice-box h3 { font-family: var(--font-serif); font-size: 14.5px; margin-bottom: 6px; border-bottom: 1px solid var(--rule-light); padding-bottom: 3px; }
@@ -97,7 +96,6 @@ body { padding: 18px 12px 48px; }
   margin: 0 auto 18px; min-height: 220px; position: relative;
 }
 .stimulus-svg { width: 100%; max-width: 340px; height: auto; display: block; }
-.stimulus-svg.wide { max-width: 400px; }
 
 .logic-card {
   width: 100%; padding: 16px 20px; background: #fff; font-family: var(--font-serif);
@@ -112,16 +110,15 @@ body { padding: 18px 12px 48px; }
 .rule-banner { width: 100%; border: 1px solid var(--ink); background: #f8fafc; padding: 8px 12px; margin-bottom: 12px; font-size: 13px; text-align: center; font-weight: 700; }
 
 /* Gwm pre-start mask & playback */
-.gwm-rule-panel { width: 100%; max-width: 520px; border: 1.5px solid var(--ink); background: var(--paper-sub); padding: 16px 20px; text-align: left; font-size: 14px; line-height: 1.75; }
+.gwm-rule-panel { width: 100%; max-width: 530px; border: 1.5px solid var(--ink); background: var(--paper-sub); padding: 16px 20px; text-align: left; font-size: 14px; line-height: 1.75; }
 .gwm-rule-panel h4 { font-family: var(--font-serif); font-size: 15.5px; margin-bottom: 8px; border-bottom: 1px solid var(--ink); padding-bottom: 4px; }
-.color-legend { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+.color-legend { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
 .c-pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--ink); padding: 3px 9px; font-size: 12.5px; font-weight: 700; background: #fff; }
 .c-dot { width: 12px; height: 12px; display: inline-block; border: 1px solid var(--ink); }
-.gwm-trial-badge { position: absolute; top: 8px; right: 10px; font-size: 12px; font-weight: 700; border: 1px solid var(--ink); padding: 1px 7px; background: var(--paper-sub); font-variant-numeric: tabular-nums; }
 .gwm-phase-msg { font-size: 13px; font-weight: 700; color: var(--ink-soft); margin-top: 8px; min-height: 20px; text-align: center; }
 
 /* Options (exam paper OMR style) */
-.options-heading { font-size: 12px; color: var(--ink-muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+.options-heading { font-size: 12px; color: var(--ink-muted); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
 .options-grid-svg { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
 .opt-svg-btn {
   border: 1.5px solid var(--rule); background: #fff; padding: 8px 6px 6px; cursor: pointer;
@@ -157,10 +154,10 @@ body { padding: 18px 12px 48px; }
 /* Break screen */
 .break-box { text-align: center; padding: 36px 20px; border: 1.5px dashed var(--rule); background: var(--paper-sub); margin: 12px 0; }
 .break-box h2 { font-family: var(--font-serif); font-size: 22px; margin-bottom: 10px; }
-.break-box p { font-size: 14.5px; color: var(--ink-soft); max-width: 520px; margin: 0 auto 8px; line-height: 1.7; }
+.break-box p { font-size: 14.5px; color: var(--ink-soft); max-width: 540px; margin: 0 auto 8px; line-height: 1.7; }
 
 /* Final Report */
-.report-hero { border: 2px solid var(--ink); padding: 20px; background: var(--paper-sub); display: grid; grid-template-columns: 190px 1fr; gap: 20px; align-items: center; margin-bottom: 20px; }
+.report-hero { border: 2px solid var(--ink); padding: 20px; background: var(--paper-sub); display: grid; grid-template-columns: 190px 1fr; gap: 20px; align-items: center; margin-bottom: 18px; }
 .iq-seal { border: 2px solid var(--ink); background: #fff; text-align: center; padding: 14px 10px; }
 .iq-seal .label { font-size: 11px; letter-spacing: .12em; color: var(--ink-muted); font-weight: 700; }
 .iq-seal .score { font-family: var(--font-serif); font-size: 48px; font-weight: 700; line-height: 1.1; margin: 4px 0; }
@@ -170,10 +167,11 @@ body { padding: 18px 12px 48px; }
 .m-cell .k { font-size: 11px; color: var(--ink-muted); }
 .m-cell .v { font-size: 16px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
 
-.fit-banner { padding: 11px 14px; border: 1.5px solid var(--ink); margin-bottom: 18px; font-size: 13.5px; line-height: 1.6; }
+.fit-banner { padding: 11px 14px; border: 1.5px solid var(--ink); margin-bottom: 12px; font-size: 13.5px; line-height: 1.62; }
 .fit-banner.valid { background: #f0fdf4; border-color: #15803d; color: #14532d; }
 .fit-banner.caution { background: #fffbeb; border-color: #d97706; color: #78350f; }
 .fit-banner.flagged { background: #fef2f2; border-color: #dc2626; color: #7f1d1d; }
+.soft-note { padding: 9px 13px; border: 1px dashed var(--amber); background: #fffbeb; color: #78350f; font-size: 12.8px; margin-bottom: 14px; line-height: 1.55; }
 
 .report-h3 { font-family: var(--font-serif); font-size: 17px; border-bottom: 1.5px solid var(--ink); padding-bottom: 4px; margin: 22px 0 12px; }
 .chart-wrap { border: 1px solid var(--rule); background: #fff; padding: 12px; margin-bottom: 14px; }
@@ -188,8 +186,9 @@ body { padding: 18px 12px 48px; }
 .review-table .prac-row { background: #f8fafc; color: #475569; }
 .review-table td.expl { font-family: var(--font-serif); line-height: 1.5; }
 .review-table td.c { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.long-flag { display: inline-block; font-size: 10.5px; color: #b45309; background: #fef3c7; border: 1px solid #f59e0b; padding: 0 4px; margin-top: 2px; }
 
-.exam-footer { margin-top: 26px; padding-top: 8px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); }
+.exam-footer { margin-top: 26px; padding-top: 8px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); gap: 8px; flex-wrap: wrap; }
 .hidden { display: none !important; }
 .kb-hint { font-size: 11.5px; color: var(--ink-muted); }
 
@@ -213,7 +212,6 @@ body { padding: 18px 12px 48px; }
 </head>
 <body>
 
-<!-- Global SVG Pattern Defs -->
 <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
   <defs>
     <pattern id="hatchBlue" width="7" height="7" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
@@ -227,13 +225,13 @@ body { padding: 18px 12px 48px; }
   <div class="paper-inner">
     <header class="exam-header">
       <div class="header-top">
-        <span>CHC · K-WAIS-IV · Raven's APM 표준 기반 인지검사</span>
+        <span>CHC · K-WAIS-IV · Raven's APM 표준 · Power/Speed 분리 측정형</span>
         <span id="headerPageInfo">표지 및 수험자 유의사항</span>
       </div>
       <div class="header-title-row">
         <div>
           <h1 class="exam-title">K-WAIQ-40 정밀 지능검사 문제지</h1>
-          <div class="exam-subtitle">유동추론(PRI) · 작업기억(WMI) · 언어추론(VCI) · 처리속도(PSI) 통합형</div>
+          <div class="exam-subtitle">유동추론(PRI · 무제한) · 작업기억(WMI) · 언어추론(VCI · 무제한) · 처리속도(PSI)</div>
         </div>
         <div class="id-box">
           <span>수험자</span>
@@ -256,12 +254,12 @@ body { padding: 18px 12px 48px; }
 'use strict';
 
 /* ================================================================
-   1. DESIGN TOKENS & SVG PRIMITIVE LIBRARY (PART 2 SPEC)
+   1. DESIGN TOKENS & SVG PRIMITIVE LIBRARY
    ================================================================ */
 const C = {
   BG: '#ffffff', QBG: '#eef2ff', INK: '#0f172a', LIGHT: '#cbd5e1', MID: '#64748b',
   BLUE: '#1d4ed8', AMBER: '#d97706', TEAL: '#0f766e', INDIGO: '#4f46e5',
-  RED: '#dc2626', YELLOW: '#ca8a04', GREEN: '#15803d', PURPLE: '#7e22ce', GRAY: '#475569'
+  RED: '#dc2626', YELLOW: '#ca8a04', GREEN: '#15803d', GRAY: '#475569'
 };
 const CIRC_NUMS = ['①', '②', '③', '④', '⑤'];
 const DEG = Math.PI / 180;
@@ -293,7 +291,6 @@ function primShape(type, size = 30, fill = C.BG, stroke = C.INK, sw = 2.5, dash 
   if (type === 'tri') return primPolygon(3, size, rot, fill, stroke, sw, dash, 0, rot === 0 ? 3 : 0);
   if (type === 'pent') return primPolygon(5, size, rot, fill, stroke, sw, dash, 0, 1);
   if (type === 'hex') return primPolygon(6, size, rot, fill, stroke, sw, dash, 0, 0);
-  if (type === 'dia') return primPolygon(4, size, 0, fill, stroke, sw, dash, 0, 0);
   return '';
 }
 function primArrow(cx, cy, len, deg, color = C.INK, sw = 3, head = 8, fromCenter = true) {
@@ -316,29 +313,17 @@ function primSpokes(mask8, r, sw = 2.8, color = C.INK) {
   }
   return out;
 }
-function rot8CW(mask8) {
-  return mask8.slice(6) + mask8.slice(0, 6);
-}
-function xorStr(a, b) {
-  let s = '';
-  for (let i = 0; i < a.length; i++) s += (a[i] === b[i]) ? '0' : '1';
-  return s;
-}
 function arcPath(cx, cy, r, a1, a2) {
   const [x1, y1] = polar(cx, cy, r, a1);
   const [x2, y2] = polar(cx, cy, r, a2);
   const span = ((a2 - a1) % 360 + 360) % 360;
-  const large = span > 180 ? 1 : 0;
-  return `M ${r1(x1)} ${r1(y1)} A ${r} ${r} 0 ${large} 1 ${r1(x2)} ${r1(y2)}`;
+  return `M ${r1(x1)} ${r1(y1)} A ${r} ${r} 0 ${span > 180 ? 1 : 0} 1 ${r1(x2)} ${r1(y2)}`;
 }
 function primQuadArcs(mask4, r = 30, sw = 3.5, color = C.INK) {
-  // Q1(TR:0..90), Q2(TL:270..360), Q3(BL:180..270), Q4(BR:90..180)
   const ranges = [[6, 84], [276, 354], [186, 264], [96, 174]];
   let out = '';
   for (let i = 0; i < 4; i++) {
-    if (mask4[i] === '1') {
-      out += `<path d="${arcPath(0, 0, r, ranges[i][0], ranges[i][1])}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round"/>`;
-    }
+    if (mask4[i] === '1') out += `<path d="${arcPath(0, 0, r, ranges[i][0], ranges[i][1])}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round"/>`;
   }
   return out;
 }
@@ -349,9 +334,7 @@ function primBrokenRing(cx, cy, r, gapAngles, gapSpan, sw, color) {
   for (let i = 0; i < sorted.length; i++) {
     const start = sorted[i] + half;
     const end = (i + 1 < sorted.length ? sorted[i + 1] : sorted[0] + 360) - half;
-    if (end > start) {
-      out += `<path d="${arcPath(cx, cy, r, start, end)}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="butt"/>`;
-    }
+    if (end > start) out += `<path d="${arcPath(cx, cy, r, start, end)}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="butt"/>`;
   }
   return out;
 }
@@ -378,8 +361,6 @@ function matrix3x3(cellFn, missing = true) {
 function optCellSVG(inner, scale = 2.65) {
   return svgWrap(`<rect x="14" y="14" width="272" height="272" rx="12" fill="#fff" stroke="#e2e8f0" stroke-width="2"/><g transform="translate(150,150) scale(${scale})">${inner}</g>`);
 }
-
-/* Helper: Dots layout inside cell */
 function dotsLayout(n, isTri = false, r = 3.6, color = C.INK) {
   let coords = [];
   if (n === 1) coords = [[0, 0]];
@@ -390,15 +371,10 @@ function dotsLayout(n, isTri = false, r = 3.6, color = C.INK) {
   else if (n === 6) coords = [[-10, -12], [10, -12], [-10, 0], [10, 0], [-10, 12], [10, 12]];
   return coords.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`).join('');
 }
-
-/* Helper: Iso cube for Q-06 */
 function isoCubeBase() {
-  const L = '98,120 150,150 150,210 98,180';
-  const R = '150,150 202,120 202,180 150,210';
-  const T = '98,120 150,90 202,120 150,150';
-  return `<polygon points="${T}" fill="#f8fafc" stroke="${C.INK}" stroke-width="2.5" stroke-linejoin="round"/>` +
-         `<polygon points="${L}" fill="#ffffff" stroke="${C.INK}" stroke-width="2.5" stroke-linejoin="round"/>` +
-         `<polygon points="${R}" fill="#e2e8f0" stroke="${C.INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  return `<polygon points="98,120 150,90 202,120 150,150" fill="#f8fafc" stroke="${C.INK}" stroke-width="2.5" stroke-linejoin="round"/>` +
+         `<polygon points="98,120 150,150 150,210 98,180" fill="#ffffff" stroke="${C.INK}" stroke-width="2.5" stroke-linejoin="round"/>` +
+         `<polygon points="150,150 202,120 202,180 150,210" fill="#e2e8f0" stroke="${C.INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
 }
 function isoArrow(x1, y1, x2, y2, color = C.INK, sw = 4) {
   const ang = Math.atan2(x2 - x1, -(y2 - y1)) / DEG;
@@ -409,8 +385,6 @@ function isoArrow(x1, y1, x2, y2, color = C.INK, sw = 4) {
     <polyline points="${r1(hlx)},${r1(hly)} ${x2},${y2} ${r1(hrx)},${r1(hry)}"/>
   </g>`;
 }
-
-/* Helper: Scale for Q-04 */
 function miniShape(kind, filled, size = 9) {
   const f = filled ? C.INK : C.BG;
   if (kind === 'c') return `<circle cx="0" cy="0" r="${size}" fill="${f}" stroke="${C.INK}" stroke-width="2"/>`;
@@ -436,8 +410,6 @@ function balanceRow(y, leftArr, rightArr, isQuestion = false) {
   }
   return out;
 }
-
-/* Helper: Pipe glyph for Q-07 */
 function pipeToken(shape, blackFill, arrowDeg, dots) {
   const bg = blackFill ? C.INK : C.BG;
   const fg = blackFill ? '#ffffff' : C.INK;
@@ -449,20 +421,14 @@ function pipeToken(shape, blackFill, arrowDeg, dots) {
   for (let i = 0; i < dots; i++) out += `<circle cx="${dxStart + i * 6.5}" cy="11.5" r="2.2" fill="${fg}"/>`;
   return out;
 }
-
-/* Helper: Iso Voxel Q-09 */
 function drawVoxel(c, r, y, x0 = 150, y0 = 166, dx = 26, dy = 15, h = 30) {
   const sx = x0 + (c - r) * dx;
   const sy = y0 + (c + r) * dy - y * h;
-  const T = `${sx},${sy} ${sx+dx},${sy+dy} ${sx},${sy+2*dy} ${sx-dx},${sy+dy}`;
-  const L = `${sx-dx},${sy+dy} ${sx},${sy+2*dy} ${sx},${sy+2*dy+h} ${sx-dx},${sy+dy+h}`;
-  const R = `${sx},${sy+2*dy} ${sx+dx},${sy+dy} ${sx+dx},${sy+dy+h} ${sx},${sy+2*dy+h}`;
-  return `<polygon points="${T}" fill="#f8fafc" stroke="${C.INK}" stroke-width="1.6" stroke-linejoin="round"/>` +
-         `<polygon points="${L}" fill="#cbd5e1" stroke="${C.INK}" stroke-width="1.6" stroke-linejoin="round"/>` +
-         `<polygon points="${R}" fill="#64748b" stroke="${C.INK}" stroke-width="1.6" stroke-linejoin="round"/>`;
+  return `<polygon points="${sx},${sy} ${sx+dx},${sy+dy} ${sx},${sy+2*dy} ${sx-dx},${sy+dy}" fill="#f8fafc" stroke="${C.INK}" stroke-width="1.6" stroke-linejoin="round"/>` +
+         `<polygon points="${sx-dx},${sy+dy} ${sx},${sy+2*dy} ${sx},${sy+2*dy+h} ${sx-dx},${sy+dy+h}" fill="#cbd5e1" stroke="${C.INK}" stroke-width="1.6" stroke-linejoin="round"/>` +
+         `<polygon points="${sx},${sy+2*dy} ${sx+dx},${sy+dy} ${sx+dx},${sy+dy+h} ${sx},${sy+2*dy+h}" fill="#64748b" stroke="${C.INK}" stroke-width="1.6" stroke-linejoin="round"/>`;
 }
 function elevGrid(cols) {
-  // cols: array of 3 cols; each col is array of fills from bottom(y=0) upward
   let out = `<rect x="60" y="60" width="180" height="180" fill="#fff" stroke="${C.INK}" stroke-width="2.5"/>`;
   for (let i = 1; i < 3; i++) {
     out += `<line x1="${60 + i*60}" y1="60" x2="${60 + i*60}" y2="240" stroke="#e2e8f0" stroke-width="1.2"/>`;
@@ -475,8 +441,6 @@ function elevGrid(cols) {
   }
   return svgWrap(out);
 }
-
-/* Helper: Coding symbol Q-32/35/38 */
 function codingGlyph(kind, cx, cy, sz = 16, fill = '#fff', stroke = C.INK, sw = 2.6) {
   if (kind === 'tri') return `<polygon points="${polyPts(3, sz * 1.15, 0, cx, cy + 2)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
   if (kind === 'cir') return `<circle cx="${cx}" cy="${cy}" r="${sz * 0.95}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
@@ -484,8 +448,6 @@ function codingGlyph(kind, cx, cy, sz = 16, fill = '#fff', stroke = C.INK, sw = 
   if (kind === 'dia') return `<polygon points="${polyPts(4, sz * 1.1, 0, cx, cy)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
   return '';
 }
-
-/* Helper: Q-36 Graph Glyph */
 function graphGlyph(pathPts, branch, amberNode, blueNode) {
   let out = '';
   for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) out += `<circle cx="${90+c*60}" cy="${90+r*60}" r="4.5" fill="#cbd5e1"/>`;
@@ -498,8 +460,6 @@ function graphGlyph(pathPts, branch, amberNode, blueNode) {
   out += `<circle cx="${bx}" cy="${by}" r="14" fill="#fff" stroke="${C.BLUE}" stroke-width="5.5"/>`;
   return svgWrap(out);
 }
-
-/* Helper: Q-39 Complex Ring Glyph */
 function complexRingGlyph(gaps, pentRot, amberDeg, blueDeg, needleDeg) {
   let out = primBrokenRing(150, 150, 92, gaps, 22, 7.5, C.INK);
   const [ax, ay] = polar(150, 150, 70, amberDeg);
@@ -514,19 +474,19 @@ function complexRingGlyph(gaps, pentRot, amberDeg, blueDeg, needleDeg) {
 }
 
 /* ================================================================
-   2. COMPLETE 44-ITEM SPECIFICATION BANK (T-1..T-4 + Q-01..Q-40)
+   2. DOMAIN METADATA & 44-ITEM BANK (Power Gf/Gc, Timed Gwm/Gs)
    ================================================================ */
 const DOMAIN_META = {
-  Gf: { code: 'PRI', name: '제1영역 · 유동추론 및 지각추론 (Gf / PRI)', short: '유동추론', timeNote: '문항당 45~120초' },
-  Gwm: { code: 'WMI', name: '제2영역 · 작업기억 및 정신적 조작 (Gwm / WMI)', short: '작업기억', timeNote: '자극 종료 후 18~30초' },
-  Gc: { code: 'VCI', name: '제3영역 · 언어추론 및 결정지능 (Gc / VCI)', short: '언어추론', timeNote: '문항당 35~90초' },
-  Gs: { code: 'PSI', name: '제4영역 · 처리속도 및 시각적 변별 (Gs / PSI)', short: '처리속도', timeNote: '문항당 5~12초' }
+  Gf:  { code: 'PRI', name: '제1영역 · 유동추론 및 지각추론 (Gf / PRI)', short: '유동추론', mode: 'power' },
+  Gwm: { code: 'WMI', name: '제2영역 · 작업기억 및 정신적 조작 (Gwm / WMI)', short: '작업기억', mode: 'gwm' },
+  Gc:  { code: 'VCI', name: '제3영역 · 언어추론 및 결정지능 (Gc / VCI)', short: '언어추론', mode: 'power' },
+  Gs:  { code: 'PSI', name: '제4영역 · 처리속도 및 시각적 변별 (Gs / PSI)', short: '처리속도', mode: 'speed' }
 };
 
 function makeItems() {
-  /* --- Practice Items T-1 ~ T-4 (ungraded) --- */
+  /* --- Practice Items (ungraded) --- */
   const T1 = {
-    id: 'T-1', practice: true, domain: 'Gf', sub: '3×3 행렬(연습)', b: -2.20, a: 1.00, c: 0.20, limitSec: 60, ans: 3, optType: 'svg',
+    id: 'T-1', practice: true, domain: 'Gf', sub: '3×3 행렬(연습)', b: -2.20, a: 1.00, c: 0.20, limitSec: null, ans: 3, optType: 'svg',
     prompt: '빈 칸(?)에 들어갈 가장 알맞은 도형을 고르세요.',
     renderStim: () => matrix3x3((r, c) => {
       const sh = ['cir', 'sq', 'tri'][r];
@@ -543,16 +503,16 @@ function makeItems() {
   };
 
   const T2 = {
-    id: 'T-2', practice: true, domain: 'Gwm', sub: 'Corsi 역순(연습)', b: -2.10, a: 1.00, c: 0.20, limitSec: 20, optType: 'text', compactOpts: false,
+    id: 'T-2', practice: true, domain: 'Gwm', sub: 'Corsi 역순(연습)', b: -2.10, a: 1.00, c: 0.20, limitSec: 20, optType: 'text',
     prompt: '파란색으로 차례로 깜박인 칸의 번호를 거꾸로(역순) 배열한 보기를 고르세요.',
     gwm: { type: 'corsi3', size: 3, exposureMs: 800, isiMs: 400, seq: [{pos:1,col:C.BLUE},{pos:5,col:C.BLUE},{pos:9,col:C.BLUE}],
-           ruleHtml: '<h4>튜토리얼 안내 · 시공간 역순 추적</h4><p>시작 버튼을 누르면 3×3 격자의 칸이 차례로 <b>파란색</b>으로 깜박입니다. 깜박임이 끝난 뒤 <b>거꾸로(역순)</b> 나열한 보기를 선택하세요.</p><p>노출 800ms / 간격 400ms / 입력 제한 20초</p>' },
+           ruleHtml: '<h4>튜토리얼 안내 · 시공간 역순 추적</h4><p>시작 버튼을 누르면 3×3 격자의 칸이 차례로 <b>파란색</b>으로 깜박입니다. 종료 직후 <b>거꾸로(역순)</b> 나열한 보기를 선택하세요.</p><p>노출 800ms · 간격 400ms · 응답 제한 20초</p>' },
     opts: ['1 → 5 → 9', '9 → 5 → 1', '9 → 1 → 5', '5 → 9 → 1', '7 → 5 → 3'], ans: 2,
     expl: '제시 순서 1 → 5 → 9를 역순으로 배열하면 9 → 5 → 1이다.'
   };
 
   const T3 = {
-    id: 'T-3', practice: true, domain: 'Gc', sub: '관계 유추(연습)', b: -2.05, a: 1.00, c: 0.20, limitSec: 30, optType: 'text', compactOpts: false,
+    id: 'T-3', practice: true, domain: 'Gc', sub: '관계 유추(연습)', b: -2.05, a: 1.00, c: 0.20, limitSec: null, optType: 'text',
     prompt: '두 개념 사이의 기능적 관계를 파악하여 물음표(?)에 들어갈 가장 적절한 개념을 고르세요.',
     stemHtml: `<div class="logic-card"><div class="analogy-eq">[설계도 : 건축물] :: [악보 : ?]</div></div>`,
     opts: ['작곡가', '악기', '오선지', '연주', '청중'], ans: 4,
@@ -573,9 +533,9 @@ function makeItems() {
     expl: '좌하단 직각 검은 삼각형과 우상단 주황 점의 배치가 원본과 정확히 일치하는 것은 ①번뿐이다.'
   };
 
-  /* --- Domain 1: Gf / PRI (Q-01 ~ Q-10) --- */
+  /* --- Domain 1: Gf / PRI (Pure Power: limitSec = null) --- */
   const Q01 = {
-    id: 'Q-01', domain: 'Gf', sub: '3×3 행렬', b: -1.70, a: 1.10, c: 0.20, limitSec: 45, ans: 2, optType: 'svg',
+    id: 'Q-01', domain: 'Gf', sub: '3×3 행렬', b: -1.70, a: 1.10, c: 0.20, limitSec: null, ans: 2, optType: 'svg',
     prompt: '행과 열의 규칙을 파악하여 빈 칸(?)에 알맞은 도형을 고르세요.',
     renderStim: () => matrix3x3((r, c) => {
       const sh = [['tri','sq','cir'],['sq','cir','tri'],['cir','tri','sq']][r][c];
@@ -592,23 +552,21 @@ function makeItems() {
   };
 
   const Q02 = {
-    id: 'Q-02', domain: 'Gf', sub: '3×3 행렬', b: -1.15, a: 1.25, c: 0.20, limitSec: 55, ans: 4, optType: 'svg',
+    id: 'Q-02', domain: 'Gf', sub: '3×3 행렬', b: -1.15, a: 1.25, c: 0.20, limitSec: null, ans: 4, optType: 'svg',
     prompt: '세 가지 독립적인 규칙을 종합하여 빈 칸(?)에 알맞은 도형을 고르세요.',
     renderStim: () => matrix3x3((r, c) => {
       const fills = [C.BG, C.LIGHT, C.MID];
       const f = fills[(r + c) % 3];
       const arrCol = ((r + c) % 3 === 2) ? '#ffffff' : C.INK;
       const deg = (90 * r + 45 * c) % 360;
-      const corners = [[-18,-18],[18,-18],[18,18],[-18,18]];
-      const [dx, dy] = corners[(r + c) % 4];
+      const [dx, dy] = [[-18,-18],[18,-18],[18,18],[-18,18]][(r + c) % 4];
       return `<rect x="-28" y="-28" width="56" height="56" fill="${f}" stroke="${C.INK}" stroke-width="2.5"/>` +
              primArrow(0, 0, 21, deg, arrCol, 3, 7.5, true) +
              `<circle cx="${dx}" cy="${dy}" r="5" fill="${C.BLUE}" stroke="#fff" stroke-width="1"/>`;
     }),
     renderOpts: () => {
       const cell = (deg, ci, fi) => {
-        const fills = [C.BG, C.LIGHT, C.MID];
-        const f = fills[fi];
+        const f = [C.BG, C.LIGHT, C.MID][fi];
         const arrCol = fi === 2 ? '#fff' : C.INK;
         const [dx, dy] = [[-18,-18],[18,-18],[18,18],[-18,18]][ci];
         return optCellSVG(`<rect x="-28" y="-28" width="56" height="56" fill="${f}" stroke="${C.INK}" stroke-width="2.5"/>${primArrow(0,0,21,deg,arrCol,3,7.5,true)}<circle cx="${dx}" cy="${dy}" r="5" fill="${C.BLUE}" stroke="#fff" stroke-width="1"/>`);
@@ -619,7 +577,7 @@ function makeItems() {
   };
 
   const Q03 = {
-    id: 'Q-03', domain: 'Gf', sub: '3×3 행렬', b: -0.55, a: 1.40, c: 0.20, limitSec: 60, ans: 1, optType: 'svg',
+    id: 'Q-03', domain: 'Gf', sub: '3×3 행렬', b: -0.55, a: 1.40, c: 0.20, limitSec: null, ans: 1, optType: 'svg',
     prompt: '행과 열의 선분 결합 규칙 및 중앙 허브 색 순환 규칙을 파악하여 빈 칸(?)을 고르세요.',
     renderStim: () => {
       const m = [['10110010','01101010','11011000'],['00101101','10001011','10100110'],['10011111','11100001','01111110']];
@@ -638,7 +596,7 @@ function makeItems() {
   };
 
   const Q04 = {
-    id: 'Q-04', domain: 'Gf', sub: '다중 속성 도형 연산', b: 0.05, a: 1.50, c: 0.20, limitSec: 65, ans: 5, optType: 'svg',
+    id: 'Q-04', domain: 'Gf', sub: '다중 속성 도형 연산', b: 0.05, a: 1.50, c: 0.20, limitSec: null, ans: 5, optType: 'svg',
     prompt: '위 3개의 저울이 모두 수평 평형을 이룰 때, 4번째 저울의 빈 접시(?)에 올려 평형을 맞출 도형 묶음을 고르세요.',
     renderStim: () => svgWrap(
       balanceRow(54, [['t',1]], [['t',0],['t',0]]) +
@@ -667,7 +625,7 @@ function makeItems() {
   };
 
   const Q05 = {
-    id: 'Q-05', domain: 'Gf', sub: '3×3 행렬', b: 0.60, a: 1.60, c: 0.20, limitSec: 70, ans: 3, optType: 'svg',
+    id: 'Q-05', domain: 'Gf', sub: '3×3 행렬', b: 0.60, a: 1.60, c: 0.20, limitSec: null, ans: 3, optType: 'svg',
     prompt: '외곽 도형·포인터 회전·위성 마름모 개수의 3가지 규칙으로 빈 칸(?)을 고르세요.',
     renderStim: () => {
       const frames = [['cir','sq','hex'],['sq','hex','cir'],['hex','cir','sq']];
@@ -682,8 +640,7 @@ function makeItems() {
       };
       return matrix3x3((r, c) => {
         const f = frames[r][c];
-        const sz = f === 'hex' ? 33 : 32;
-        return primShape(f, sz, C.BG, C.INK, 2.2) + sat(counts[r][c]) + primArrow(0, 0, 14, (45*r + 90*c) % 360, C.BLUE, 2.8, 6, true);
+        return primShape(f, f === 'hex' ? 33 : 32, C.BG, C.INK, 2.2) + sat(counts[r][c]) + primArrow(0, 0, 14, (45*r + 90*c) % 360, C.BLUE, 2.8, 6, true);
       });
     },
     renderOpts: () => {
@@ -693,7 +650,7 @@ function makeItems() {
           const [x, y] = polar(0, 0, 22, i * 60);
           s += primPolygon(4, 3.2, 0, C.AMBER, C.INK, 0.8, '', r1(x), r1(y));
         }
-        return optCellSVG(primShape(f, 32, C.BG, C.INK, 2.2) + s + primArrow(0, 0, 14, deg, C.BLUE, 2.8, 6, true));
+        return optCellSVG(primShape(f, f === 'hex' ? 33 : 32, C.BG, C.INK, 2.2) + s + primArrow(0, 0, 14, deg, C.BLUE, 2.8, 6, true));
       };
       return [mk('sq',270,4), mk('cir',270,6), mk('sq',270,6), mk('sq',90,6), mk('sq',315,6)];
     },
@@ -701,7 +658,7 @@ function makeItems() {
   };
 
   const Q06 = {
-    id: 'Q-06', domain: 'Gf', sub: '3D 전개도', b: 1.15, a: 1.70, c: 0.20, limitSec: 75, ans: 2, optType: 'svg',
+    id: 'Q-06', domain: 'Gf', sub: '3D 전개도', b: 1.15, a: 1.70, c: 0.20, limitSec: null, ans: 2, optType: 'svg',
     prompt: '인쇄된 면이 바깥쪽으로 오도록 위 전개도를 접었을 때 만들어질 수 있는 정육면체를 고르세요.',
     renderStim: () => svgWrap(
       `<g stroke="${C.INK}" stroke-width="2.2" fill="#fff">
@@ -725,7 +682,8 @@ function makeItems() {
       const faceC = `<line x1="98" y1="180" x2="150" y2="150" stroke="${C.INK}" stroke-width="4"/><circle cx="111" cy="142" r="5.8" fill="${C.BLUE}"/>`;
       const faceD = `<line x1="150" y1="150" x2="202" y2="180" stroke="${C.INK}" stroke-width="4"/>`;
       const faceDflip = `<line x1="150" y1="210" x2="202" y2="120" stroke="${C.INK}" stroke-width="4"/>`;
-      const faceE = `<g transform="translate(176,165) matrix(0.866,0.5,0,1,0,0)"><circle cx="0" cy="0" r="13" fill="none" stroke="${C.INK}" stroke-width="3.5"/></g>`;
+      // Right-face true affine skew: +x_right=(0.866,-0.5), +y_down=(0,1)
+      const faceE = `<g transform="translate(176,165) matrix(0.866,-0.5,0,1,0,0)"><circle cx="0" cy="0" r="13" fill="none" stroke="${C.INK}" stroke-width="3.5"/></g>`;
       return [
         svgWrap(isoCubeBase() + faceC + faceE + isoArrow(132,130.5,168,109.5,C.INK,4)),
         svgWrap(isoCubeBase() + faceC + faceD + isoArrow(132,130.5,168,109.5,C.INK,4)),
@@ -738,7 +696,7 @@ function makeItems() {
   };
 
   const Q07 = {
-    id: 'Q-07', domain: 'Gf', sub: '다중 속성 도형 연산', b: 1.65, a: 1.80, c: 0.20, limitSec: 80, ans: 1, optType: 'svg',
+    id: 'Q-07', domain: 'Gf', sub: '다중 속성 도형 연산', b: 1.65, a: 1.80, c: 0.20, limitSec: null, ans: 1, optType: 'svg',
     prompt: '위 3개 예시에서 두 연산 기호(◆, ◈)의 규칙을 찾아, 4번째 줄의 연산 결과(?)를 고르세요.',
     renderStim: () => {
       const badge = (kind, x, y) => kind === 'd'
@@ -746,13 +704,9 @@ function makeItems() {
         : `<g transform="translate(${x},${y})"><rect x="-12" y="-12" width="24" height="24" fill="${C.AMBER}" stroke="${C.INK}" stroke-width="1.5"/><text y="4.5" text-anchor="middle" font-size="11" fill="#fff" font-weight="700">◈</text></g>`;
       const arr = (x1, x2, y) => `<line x1="${x1}" y1="${y}" x2="${x2-4}" y2="${y}" stroke="${C.INK}" stroke-width="2"/><polygon points="${x2},${y} ${x2-6},${y-4} ${x2-6},${y+4}" fill="${C.INK}"/>`;
       let s = '';
-      // Row 1: ◆
       s += `<g transform="translate(52,42)">${pipeToken('sq',0,90,1)}</g>${arr(78,128,42)}${badge('d',150,42)}${arr(170,222,42)}<g transform="translate(248,42)">${pipeToken('sq',1,270,1)}</g>`;
-      // Row 2: ◈
       s += `<g transform="translate(52,114)">${pipeToken('cir',1,0,2)}</g>${arr(78,128,114)}${badge('o',150,114)}${arr(170,222,114)}<g transform="translate(248,114)">${pipeToken('sq',1,90,3)}</g>`;
-      // Row 3: ◆ -> ◈
       s += `<g transform="translate(36,186)">${pipeToken('sq',0,90,3)}</g>${arr(60,76,186)}${badge('d',91,186)}${arr(106,120,186)}<g transform="translate(144,186)">${pipeToken('sq',1,270,3)}</g>${arr(168,182,186)}${badge('o',197,186)}${arr(212,226,186)}<g transform="translate(250,186)">${pipeToken('cir',1,0,1)}</g>`;
-      // Row 4: ◈ -> ◆ (REVERSED!)
       s += `<g transform="translate(42,258)">${pipeToken('cir',0,0,2)}</g>${arr(68,94,258)}${badge('o',110,258)}${arr(126,154,258)}${badge('d',170,258)}${arr(186,218,258)}`;
       s += `<rect x="224" y="238" width="40" height="40" fill="${C.QBG}" stroke="${C.INDIGO}" stroke-width="2" stroke-dasharray="4 3"/><text x="244" y="265" text-anchor="middle" font-family="KoPub Batang,serif" font-size="22" font-weight="700" fill="${C.INDIGO}">?</text>`;
       return svgWrap(s);
@@ -768,7 +722,7 @@ function makeItems() {
   };
 
   const Q08 = {
-    id: 'Q-08', domain: 'Gf', sub: '3×3 행렬', b: 2.05, a: 2.10, c: 0.20, limitSec: 90, ans: 4, optType: 'svg',
+    id: 'Q-08', domain: 'Gf', sub: '3×3 행렬', b: 2.05, a: 2.10, c: 0.20, limitSec: null, ans: 4, optType: 'svg',
     prompt: '외곽 호의 결합 규칙, 내부 다각형 순환·회전, 그리고 교차 조건부 색 규칙을 파악해 빈 칸(?)을 고르세요.',
     renderStim: () => {
       const arcs = [['1101','0110','1011'],['1010','1111','0101'],['0111','1001','1110']];
@@ -796,17 +750,15 @@ function makeItems() {
   };
 
   const Q09 = {
-    id: 'Q-09', domain: 'Gf', sub: '3D 직교 투영', b: 2.45, a: 2.25, c: 0.20, limitSec: 100, ans: 3, optType: 'svg',
+    id: 'Q-09', domain: 'Gf', sub: '3D 직교 투영', b: 2.45, a: 2.25, c: 0.20, limitSec: null, ans: 3, optType: 'svg',
     prompt: '입체 블록 전체를 위에서 보아 시계 방향(↻)으로 90° 회전한 뒤, 정면(FRONT)에서 수평으로 바라본 투영도를 고르세요. (앞줄 흰색, 중줄 연회색, 뒷줄 진회색 깊이 음영)',
     renderStim: () => {
       const H = [[3,2,0],[2,0,0],[1,1,0]];
       let s = '';
-      // Base grid
       for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
         const sx = 150 + (c - r) * 26, sy = 166 + (c + r) * 15;
         s += `<polygon points="${sx},${sy} ${sx+26},${sy+15} ${sx},${sy+30} ${sx-26},${sy+15}" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>`;
       }
-      // Painter's algorithm
       for (let sum = 0; sum <= 4; sum++) {
         for (let r = 0; r < 3; r++) {
           const c = sum - r;
@@ -822,17 +774,22 @@ function makeItems() {
       return svgWrap(s);
     },
     renderOpts: () => [
-      elevGrid([[C.LIGHT,C.LIGHT,C.BG],[C.LIGHT,C.LIGHT,],[C.MID]]),
-      elevGrid([[],[C.MID,C.MID],[C.MID,C.MID,C.MID]]),
+      // ① 90° CCW (old West c=0 facing Front, r=0,1,2 L->R, all d=0 white)
+      elevGrid([[C.BG,C.BG,C.BG],[C.BG,C.BG],[C.BG]]),
+      // ② 180° (r=0,1,2 back-to-front reversed, c=2,1,0 L->R)
+      elevGrid([[],[C.BG,C.MID],[C.BG,C.LIGHT,C.MID]]),
+      // ③ CORRECT 90° CW (old East c=2 facing Front, r=2,1,0 L->R)
       elevGrid([[C.LIGHT],[C.MID,C.MID],[C.LIGHT,C.LIGHT,C.MID]]),
+      // ④ 90° CW shape with inverted depth shading
       elevGrid([[C.MID],[C.LIGHT,C.LIGHT],[C.BG,C.BG,C.BG]]),
-      elevGrid([[C.LIGHT,C.MID,C.MID],[C.LIGHT,C.MID],[]])
+      // ⑤ 0° unrotated Front (c=0,1,2 L->R, r=2 front white, r=1 mid light, r=0 back dark)
+      elevGrid([[C.BG,C.LIGHT,C.MID],[C.BG,C.MID],[]])
     ],
-    expl: '시계 90° 회전 후 좌→우는 기존 행 r=2,1,0이다. 각 최대 높이는 1,2,3이며 좌열(c=1, 중줄 연회색), 중열(c=0, 뒷줄 진회색), 우열(1~2층 c=1 연회색·3층 c=0 진회색)이다.'
+    expl: '시계 90° 회전 후 좌→우는 기존 행 r=2,1,0이며 앞→뒤 깊이 순서가 c=2(흰), c=1(연회색), c=0(진회색)이 된다. 따라서 좌열 h=1(연회색), 중열 h=2(진회색), 우열 h=1~2(연회색)·3층(진회색)이다.'
   };
 
   const Q10 = {
-    id: 'Q-10', domain: 'Gf', sub: '3×3 행렬(최고난도)', b: 2.85, a: 2.40, c: 0.20, limitSec: 120, ans: 5, optType: 'svg',
+    id: 'Q-10', domain: 'Gf', sub: '3×3 행렬(최고난도)', b: 2.85, a: 2.40, c: 0.20, limitSec: null, ans: 5, optType: 'svg',
     prompt: '세 가지 복합 규칙(행·열 선분 연산, 외곽 변 수 순환, 조건부 테두리 스타일)을 추론해 빈 칸(?)을 고르세요.',
     renderStim: () => {
       const m = [['11000010','01110000','10101100'],['01001100','10010010','10110111'],['10001110','11100010','00011011']];
@@ -863,21 +820,21 @@ function makeItems() {
     expl: '행은 Rot90CW(C0⊕C1), 열은 R0⊕R1로 (R2,C2)={SE,S,W,NW}. 외곽 변 수는 3+((r+c)mod4)=3(△), 직교 스포크 {S,W} 개수 K=2(mod3=2)이므로 인디고 파선 테두리다.'
   };
 
-  /* --- Domain 2: Gwm / WMI (Q-11 ~ Q-20) --- */
+  /* --- Domain 2: Gwm / WMI (Strict Playback + Practical Input Timer) --- */
   const Q11 = {
-    id: 'Q-11', domain: 'Gwm', sub: 'Corsi 역순', b: -1.60, a: 1.05, c: 0.20, limitSec: 18, ans: 3, optType: 'text',
+    id: 'Q-11', domain: 'Gwm', sub: 'Corsi 역순', b: -1.60, a: 1.05, c: 0.20, limitSec: 20, ans: 3, optType: 'text',
     prompt: '파란색으로 깜박인 4개 칸의 번호를 역순으로 나열한 보기를 고르세요.',
     gwm: { type: 'corsi3', size: 3, exposureMs: 700, isiMs: 300, seq: [{pos:2,col:C.BLUE},{pos:9,col:C.BLUE},{pos:4,col:C.BLUE},{pos:7,col:C.BLUE}],
-           ruleHtml: '<h4>Corsi 역순 추적 (4노드)</h4><p>파란색으로 차례로 점멸되는 4개 칸을 기억한 뒤 <b>역순</b>으로 답하세요. (노출 700ms · 간격 300ms · 제한 18초)</p>' },
+           ruleHtml: '<h4>Corsi 역순 추적 (4노드)</h4><p>파란색으로 차례로 점멸되는 4개 칸을 기억한 뒤 <b>역순</b>으로 답하세요. (노출 700ms · 간격 300ms · 응답 제한 20초)</p>' },
     opts: ['2 → 9 → 4 → 7', '7 → 9 → 4 → 2', '7 → 4 → 9 → 2', '4 → 7 → 9 → 2', '7 → 4 → 8 → 2'],
     expl: '점멸 순서 2→9→4→7의 역순은 7→4→9→2다.'
   };
 
   const Q12 = {
-    id: 'Q-12', domain: 'Gwm', sub: '문자열 재배열', b: -1.05, a: 1.20, c: 0.20, limitSec: 22, ans: 5, optType: 'text',
+    id: 'Q-12', domain: 'Gwm', sub: '문자열 재배열', b: -1.05, a: 1.20, c: 0.20, limitSec: 25, ans: 5, optType: 'text',
     prompt: '제시된 5개 토큰 중 숫자를 오름차순으로 먼저, 문자를 알파벳순으로 뒤에 나열한 것을 고르세요.',
     gwm: { type: 'tokens', exposureMs: 800, isiMs: 250, seq: ['K','7','B','2','9'],
-           ruleHtml: '<h4>혼합 문자열 이중 정렬</h4><p>5개 기호가 하나씩 나타납니다. 종료 후 <b>① 숫자(작은 수→큰 수) → ② 알파벳(A→Z)</b> 순으로 배열하세요. (노출 800ms · 간격 250ms · 제한 22초)</p>' },
+           ruleHtml: '<h4>혼합 문자열 이중 정렬</h4><p>5개 기호가 하나씩 나타납니다. 종료 후 <b>① 숫자(작은 수→큰 수) → ② 알파벳(A→Z)</b> 순으로 배열하세요. (노출 800ms · 간격 250ms · 응답 제한 25초)</p>' },
     opts: ['2-7-9-K-B', 'B-K-2-7-9', '9-7-2-B-K', '2-9-7-B-K', '2-7-9-B-K'],
     expl: '숫자 {7,2,9}→2-7-9, 문자 {K,B}→B-K를 결합하면 2-7-9-B-K다.'
   };
@@ -887,83 +844,83 @@ function makeItems() {
     prompt: '주황색 방해 칸을 모두 무시하고, 파란색 칸만 역순으로 나열한 보기를 고르세요.',
     gwm: { type: 'corsi4', size: 4, exposureMs: 650, isiMs: 250,
            seq: [{pos:'B2',col:C.BLUE},{pos:'D3',col:C.AMBER},{pos:'A4',col:C.BLUE},{pos:'C1',col:C.BLUE},{pos:'D1',col:C.AMBER},{pos:'B4',col:C.BLUE}],
-           ruleHtml: '<h4>선택적 주의 · Corsi 교차 필터</h4><div class="color-legend"><span class="c-pill"><i class="c-dot" style="background:#1d4ed8"></i>파랑: 기억 후 역순</span><span class="c-pill"><i class="c-dot" style="background:#d97706"></i>주황: 무시</span></div><p>노출 650ms · 간격 250ms · 제한 25초</p>' },
+           ruleHtml: '<h4>선택적 주의 · Corsi 교차 필터</h4><div class="color-legend"><span class="c-pill"><i class="c-dot" style="background:#1d4ed8"></i>파랑: 기억 후 역순</span><span class="c-pill"><i class="c-dot" style="background:#d97706"></i>주황: 무시</span></div><p>노출 650ms · 간격 250ms · 응답 제한 25초</p>' },
     opts: ['B4 → C1 → A4 → B2', 'B2 → A4 → C1 → B4', 'B4 → D1 → C1 → A4 → B2', 'B4 → C1 → D3 → A4 → B2', 'B4 → A4 → C1 → B2'],
     expl: '주황(D3, D1) 제거 시 파랑 정순은 B2→A4→C1→B4이며 역순은 B4→C1→A4→B2다.'
   };
 
   const Q14 = {
-    id: 'Q-14', domain: 'Gwm', sub: 'Dual 1-Back', b: 0.15, a: 1.50, c: 0.20, limitSec: 20, ans: 4, optType: 'text',
+    id: 'Q-14', domain: 'Gwm', sub: 'Dual 1-Back', b: 0.15, a: 1.50, c: 0.20, limitSec: 22, ans: 4, optType: 'text',
     prompt: '바로 직전(1-Back) 시행과 위치와 문자가 모두 일치한 시행 번호 조합을 고르세요.',
     gwm: { type: 'nback', n: 1, exposureMs: 1200, isiMs: 400,
            seq: [{pos:1,ch:'가'},{pos:1,ch:'나'},{pos:5,ch:'나'},{pos:5,ch:'나'},{pos:8,ch:'다'},{pos:8,ch:'다'}],
-           ruleHtml: '<h4>이중 과제 1-Back (t=1~6)</h4><p>격자 칸의 <b>위치</b>와 중앙의 <b>한글 문자</b>가 바로 직전 시행(t-1)과 <b>모두 동시에 같은</b> 시행 번호(t)를 기억하세요. (노출 1200ms · 간격 400ms · 제한 20초)</p>' },
+           ruleHtml: '<h4>이중 과제 1-Back (t=1~6)</h4><p>격자 칸의 <b>위치</b>와 중앙의 <b>한글 문자</b>가 바로 직전 시행(t-1)과 <b>모두 동시에 같은</b> 시행 번호(t)를 기억하세요. (노출 1200ms · 간격 400ms · 응답 제한 22초)</p>' },
     opts: ['t=2, t=4, t=6', 't=3, t=4, t=6', 't=4', 't=4, t=6', 't=2, t=3, t=4, t=6'],
     expl: 't=2(위치만), t=3(문자만)이며, t=4(vs t=3: 5,나)와 t=6(vs t=5: 8,다)만 두 채널 모두 일치한다.'
   };
 
   const Q15 = {
-    id: 'Q-15', domain: 'Gwm', sub: 'Corsi 이중 색상', b: 0.70, a: 1.65, c: 0.20, limitSec: 28, ans: 2, optType: 'text',
+    id: 'Q-15', domain: 'Gwm', sub: 'Corsi 이중 색상', b: 0.70, a: 1.65, c: 0.20, limitSec: 30, ans: 2, optType: 'text',
     prompt: '파란색 칸을 정순으로 먼저, 이어서 주황색 칸을 역순으로 배열한 보기를 고르세요.',
     gwm: { type: 'corsi4', size: 4, exposureMs: 600, isiMs: 250,
            seq: [{pos:'A2',col:C.BLUE},{pos:'C4',col:C.AMBER},{pos:'B3',col:C.AMBER},{pos:'D1',col:C.BLUE},{pos:'A4',col:C.BLUE},{pos:'C2',col:C.AMBER}],
-           ruleHtml: '<h4>이중 색상 분리 인출</h4><div class="color-legend"><span class="c-pill"><i class="c-dot" style="background:#1d4ed8"></i>파랑: 먼저 정순</span><span class="c-pill"><i class="c-dot" style="background:#d97706"></i>주황: 이어서 역순</span></div><p>노출 600ms · 간격 250ms · 제한 28초</p>' },
+           ruleHtml: '<h4>이중 색상 분리 인출</h4><div class="color-legend"><span class="c-pill"><i class="c-dot" style="background:#1d4ed8"></i>파랑: 먼저 정순</span><span class="c-pill"><i class="c-dot" style="background:#d97706"></i>주황: 이어서 역순</span></div><p>노출 600ms · 간격 250ms · 응답 제한 30초</p>' },
     opts: ['A2 → D1 → A4 → C4 → B3 → C2', 'A2 → D1 → A4 → C2 → B3 → C4', 'A4 → D1 → A2 → C2 → B3 → C4', 'C2 → B3 → C4 → A2 → D1 → A4', 'A2 → D1 → A4 → C2 → C4 → B3'],
     expl: '파랑 정순(A2→D1→A4) 뒤에 주황 정순(C4→B3→C2)의 역순(C2→B3→C4)을 결합한다.'
   };
 
   const Q16 = {
-    id: 'Q-16', domain: 'Gwm', sub: '다중 조건 암산', b: 1.20, a: 1.75, c: 0.20, limitSec: 25, ans: 3, optType: 'text', compactOpts: true,
+    id: 'Q-16', domain: 'Gwm', sub: '다중 조건 암산', b: 1.20, a: 1.75, c: 0.20, limitSec: 28, ans: 3, optType: 'text', compactOpts: true,
     prompt: '색상별 연산 규칙을 순서대로 누적 적용한 최종 결과값을 고르세요.',
     gwm: { type: 'colorMath', init: 5, initMs: 1200, exposureMs: 1000, isiMs: 350,
            seq: [{n:4,col:C.BLUE},{n:3,col:C.AMBER},{n:2,col:C.TEAL},{n:5,col:C.AMBER},{n:1,col:C.TEAL}],
-           ruleHtml: '<h4>색상 조건부 연속 암산 (시작 후 규칙 숨김)</h4><div class="color-legend"><span class="c-pill"><i class="c-dot" style="background:#1d4ed8"></i>파랑(n): +n</span><span class="c-pill"><i class="c-dot" style="background:#d97706"></i>주황(n): −n</span><span class="c-pill"><i class="c-dot" style="background:#0f766e"></i>청록(n): (현재값×2)+n</span></div><p>초기값 <b>5</b>가 1200ms 표시된 뒤 5개 숫자가 나타납니다. (노출 1000ms · 간격 350ms · 제한 25초)</p>' },
+           ruleHtml: '<h4>색상 조건부 연속 암산 (시작 후 규칙 숨김)</h4><div class="color-legend"><span class="c-pill"><i class="c-dot" style="background:#1d4ed8"></i>파랑(n): +n</span><span class="c-pill"><i class="c-dot" style="background:#d97706"></i>주황(n): −n</span><span class="c-pill"><i class="c-dot" style="background:#0f766e"></i>청록(n): (현재값×2)+n</span></div><p>초기값 <b>5</b>가 1200ms 표시된 뒤 5개 숫자가 나타납니다. (노출 1000ms · 간격 350ms · 응답 제한 28초)</p>' },
     opts: ['24', '39', '19', '18', '7'],
     expl: '5 →(+4) 9 →(−3) 6 →(×2+2) 14 →(−5) 9 →(×2+1) 19다.'
   };
 
   const Q17 = {
-    id: 'Q-17', domain: 'Gwm', sub: 'Dual 2-Back', b: 1.70, a: 1.90, c: 0.20, limitSec: 24, ans: 5, optType: 'text',
+    id: 'Q-17', domain: 'Gwm', sub: 'Dual 2-Back', b: 1.70, a: 1.90, c: 0.20, limitSec: 25, ans: 5, optType: 'text',
     prompt: '두 단계 전(t-2) 시행과 위치와 문자가 모두 일치한 시행 번호 조합을 고르세요.',
     gwm: { type: 'nback', n: 2, exposureMs: 1100, isiMs: 400,
            seq: [{pos:2,ch:'M'},{pos:6,ch:'R'},{pos:2,ch:'T'},{pos:9,ch:'R'},{pos:2,ch:'T'},{pos:2,ch:'T'},{pos:4,ch:'K'},{pos:2,ch:'T'}],
-           ruleHtml: '<h4>이중 과제 2-Back (t=1~8)</h4><p><b>두 단계 전(t-2)</b> 시행과 위치 및 문자가 <b>모두 일치</b>하는 시행 번호(t)를 기억하세요. (1-Back 미끼 주의 · 노출 1100ms · 간격 400ms · 제한 24초)</p>' },
+           ruleHtml: '<h4>이중 과제 2-Back (t=1~8)</h4><p><b>두 단계 전(t-2)</b> 시행과 위치 및 문자가 <b>모두 일치</b>하는 시행 번호(t)를 기억하세요. (1-Back 미끼 주의 · 노출 1100ms · 간격 400ms · 응답 제한 25초)</p>' },
     opts: ['t=5, t=6, t=8', 't=3, t=5, t=8', 't=4, t=5, t=8', 't=6, t=8', 't=5, t=8'],
     expl: 't=5(vs t=3: 2,T)와 t=8(vs t=6: 2,T)만 동시 일치하며, t=6(vs t=4: 9,R)은 1-Back 미끼다.'
   };
 
   const Q18 = {
-    id: 'Q-18', domain: 'Gwm', sub: 'Corsi 90° 회전', b: 2.10, a: 2.05, c: 0.20, limitSec: 30, ans: 1, optType: 'text',
+    id: 'Q-18', domain: 'Gwm', sub: 'Corsi 90° 회전', b: 2.10, a: 2.05, c: 0.20, limitSec: 35, ans: 1, optType: 'text',
     prompt: '4×4 격자를 시계 방향(CW)으로 90° 회전한 좌표로 바꾼 뒤 역순으로 나열한 보기를 고르세요.',
     gwm: { type: 'corsi4', size: 4, exposureMs: 550, isiMs: 250,
            seq: [{pos:'A1',col:C.BLUE},{pos:'C2',col:C.BLUE},{pos:'D4',col:C.BLUE},{pos:'B3',col:C.BLUE},{pos:'A3',col:C.BLUE}],
-           ruleHtml: '<h4>정신적 90° 회전 + 역순 추적</h4><p>5개 파란 노드를 기억한 뒤, 격자 전체를 <b>시계 방향(CW) 90° 회전</b> (행 A=1..D=4 기준: <b>(r,c) → (c, 5−r)</b>)하여 <b>역순</b>으로 답하세요. (노출 550ms · 간격 250ms · 제한 30초)</p>' },
+           ruleHtml: '<h4>정신적 90° 회전 + 역순 추적</h4><p>5개 파란 노드를 기억한 뒤, 격자 전체를 <b>시계 방향(CW) 90° 회전</b> (행 A=1..D=4: <b>(r,c) → (c, 5−r)</b>, 예: A1→A4, D4→D1)하여 <b>역순</b>으로 답하세요. (노출 550ms · 간격 250ms · 응답 제한 35초)</p>' },
     opts: ['C4 → C3 → D1 → B2 → A4', 'B1 → B2 → A4 → C3 → D1', 'A4 → B2 → D1 → C3 → C4', 'A3 → B3 → D4 → C2 → A1', 'C4 → C2 → D1 → B2 → A4'],
     expl: '역순 A3(1,3)→B3(2,3)→D4(4,4)→C2(3,2)→A1(1,1)에 (c, 5−r) 적용 시 C4(3,4)→C3(3,3)→D1(4,1)→B2(2,2)→A4(1,4)다.'
   };
 
   const Q19 = {
-    id: 'Q-19', domain: 'Gwm', sub: '문자열 다중 변환', b: 2.50, a: 2.20, c: 0.20, limitSec: 30, ans: 4, optType: 'text',
+    id: 'Q-19', domain: 'Gwm', sub: '문자열 다중 변환', b: 2.50, a: 2.20, c: 0.20, limitSec: 35, ans: 4, optType: 'text',
     prompt: '3단계 변환 규칙을 모두 적용하여 정렬한 최종 문자열을 고르세요.',
     gwm: { type: 'tokens', exposureMs: 750, isiMs: 250, seq: ['G','8','B','5','M','2'],
-           ruleHtml: '<h4>3단계 문자열 변환 (시작 후 규칙 숨김)</h4><p>① <b>숫자</b>: 짝수 ÷2, 홀수 +2<br>② <b>문자</b>: 알파벳 다음 글자(+1)<br>③ <b>배열</b>: 변환 숫자 <b>내림차순</b> → 변환 문자 <b>역알파벳순(Z→A)</b></p><p>6개 기호 노출 750ms · 간격 250ms · 제한 30초</p>' },
+           ruleHtml: '<h4>3단계 문자열 변환 (시작 후 규칙 숨김)</h4><p>① <b>숫자</b>: 짝수 ÷2, 홀수 +2<br>② <b>문자</b>: 알파벳 다음 글자(+1)<br>③ <b>배열</b>: 변환 숫자 <b>내림차순</b> → 변환 문자 <b>역알파벳순(Z→A)</b></p><p>6개 기호 노출 750ms · 간격 250ms · 응답 제한 35초</p>' },
     opts: ['7-4-1-C-H-N', '1-4-7-N-H-C', '8-5-2-N-H-C', '7-4-1-N-H-C', '7-4-1-M-G-B'],
     expl: '숫자 8÷2=4, 5+2=7, 2÷2=1 → 내림차순 7-4-1. 문자 G→H, B→C, M→N → 역알파벳순 N-H-C. 결합 결과 7-4-1-N-H-C다.'
   };
 
   const Q20 = {
-    id: 'Q-20', domain: 'Gwm', sub: 'Dual 3-Back(최고난도)', b: 2.90, a: 2.35, c: 0.20, limitSec: 26, ans: 2, optType: 'text',
+    id: 'Q-20', domain: 'Gwm', sub: 'Dual 3-Back(최고난도)', b: 2.90, a: 2.35, c: 0.20, limitSec: 28, ans: 2, optType: 'text',
     prompt: '세 단계 전(t-3) 시행과 위치와 문자가 모두 일치한 시행 번호 조합을 고르세요.',
     gwm: { type: 'nback', n: 3, exposureMs: 1000, isiMs: 350,
            seq: [{pos:3,ch:'S'},{pos:7,ch:'K'},{pos:1,ch:'P'},{pos:3,ch:'L'},{pos:5,ch:'K'},{pos:1,ch:'P'},{pos:3,ch:'L'},{pos:1,ch:'P'},{pos:8,ch:'P'},{pos:3,ch:'L'}],
-           ruleHtml: '<h4>이중 과제 3-Back (t=1~10)</h4><p><b>세 단계 전(t-3)</b> 시행과 위치 및 문자가 <b>모두 일치</b>하는 시행 번호(t)를 기억하세요. (노출 1000ms · 간격 350ms · 제한 26초)</p>' },
+           ruleHtml: '<h4>이중 과제 3-Back (t=1~10)</h4><p><b>세 단계 전(t-3)</b> 시행과 위치 및 문자가 <b>모두 일치</b>하는 시행 번호(t)를 기억하세요. (노출 1000ms · 간격 350ms · 응답 제한 28초)</p>' },
     opts: ['t=6, t=8, t=10', 't=6, t=7, t=10', 't=4, t=6, t=7, t=10', 't=6, t=7, t=8, t=10', 't=6, t=7, t=9, t=10'],
     expl: 't=6(vs 3: 1,P), t=7(vs 4: 3,L), t=10(vs 7: 3,L)만 3-Back 동시 일치한다. t=8(vs 5: 5,K)은 2-Back 미끼다.'
   };
 
-  /* --- Domain 3: Gc / VCI (Q-21 ~ Q-30) --- */
+  /* --- Domain 3: Gc / VCI (Pure Power: limitSec = null) --- */
   const Q21 = {
-    id: 'Q-21', domain: 'Gc', sub: '2중 관계 유추', b: -1.55, a: 1.00, c: 0.20, limitSec: 35, ans: 4, optType: 'text',
+    id: 'Q-21', domain: 'Gc', sub: '2중 관계 유추', b: -1.55, a: 1.00, c: 0.20, limitSec: null, ans: 4, optType: 'text',
     prompt: '두 쌍이 공유하는 이중 관계(기호화된 사전 표상 → 타인이 동일 절차로 재현 가능한 시간순 실행)와 일치하는 쌍을 고르세요.',
     stemHtml: `<div class="logic-card"><div class="analogy-eq">[지도 : 길찾기] :: [악보 : 연주] :: [ ? ]</div></div>`,
     opts: ['일기 : 회상', '풍경화 : 감상', '소설 : 상상', '요리법 : 조리', '범죄 : 처벌'],
@@ -971,7 +928,7 @@ function makeItems() {
   };
 
   const Q22 = {
-    id: 'Q-22', domain: 'Gc', sub: '삼단논법', b: -0.95, a: 1.20, c: 0.20, limitSec: 40, ans: 1, optType: 'text',
+    id: 'Q-22', domain: 'Gc', sub: '삼단논법', b: -0.95, a: 1.20, c: 0.20, limitSec: null, ans: 1, optType: 'text',
     prompt: '아래 세 전제가 모두 참일 때, 반드시 참인 명제를 고르세요.',
     stemHtml: `<div class="logic-card"><ul class="premise-list"><li><b>전제 ①</b> 모든 A는 B이다.</li><li><b>전제 ②</b> 어떤 B도 C가 아니다.</li><li><b>전제 ③</b> 어떤 D는 A이다.</li></ul></div>`,
     opts: ['어떤 D는 C가 아니다.', '모든 D는 C가 아니다.', '어떤 C는 A이다.', '모든 B는 A이다.', '어떤 D도 B가 아니다.'],
@@ -979,7 +936,7 @@ function makeItems() {
   };
 
   const Q23 = {
-    id: 'Q-23', domain: 'Gc', sub: '추상 개념 범주화', b: -0.40, a: 1.35, c: 0.20, limitSec: 40, ans: 3, optType: 'text',
+    id: 'Q-23', domain: 'Gc', sub: '추상 개념 범주화', b: -0.40, a: 1.35, c: 0.20, limitSec: null, ans: 3, optType: 'text',
     prompt: '아래 네 가지 현상을 하나로 묶는 핵심 구조적 공통 속성을 고르세요.',
     stemHtml: `<div class="logic-card"><div class="set-chips"><span class="set-chip">자동온도조절기</span><span class="set-chip">인체의 발한(땀) 조절</span><span class="set-chip">중앙은행 기준금리</span><span class="set-chip">포식자-피식자 개체수 균형</span></div></div>`,
     opts: [
@@ -993,7 +950,7 @@ function makeItems() {
   };
 
   const Q24 = {
-    id: 'Q-24', domain: 'Gc', sub: '2중 관계 유추', b: 0.15, a: 1.50, c: 0.20, limitSec: 45, ans: 5, optType: 'text',
+    id: 'Q-24', domain: 'Gc', sub: '2중 관계 유추', b: 0.15, a: 1.50, c: 0.20, limitSec: null, ans: 5, optType: 'text',
     prompt: '확증/기각의 방향 축과 연역적 결정성 강도 축을 모두 유지할 때 물음표(?)에 들어갈 개념을 고르세요.',
     stemHtml: `<div class="logic-card"><div class="analogy-eq">[필요충분조건 증명 : 명제 확정] :: [단일 반례 제시 : ?]</div></div>`,
     opts: ['가설 수정', '명제 약화', '통계적 예외', '전제 보강', '보편 명제 기각(반증)'],
@@ -1001,7 +958,7 @@ function makeItems() {
   };
 
   const Q25 = {
-    id: 'Q-25', domain: 'Gc', sub: '대우·조건문', b: 0.75, a: 1.65, c: 0.20, limitSec: 55, ans: 2, optType: 'text',
+    id: 'Q-25', domain: 'Gc', sub: '대우·조건문', b: 0.75, a: 1.65, c: 0.20, limitSec: null, ans: 2, optType: 'text',
     prompt: '아래 세 규칙과 관찰 사실이 모두 참일 때, 반드시 참인 진술을 고르세요.',
     stemHtml: `<div class="logic-card"><ul class="premise-list"><li><b>규칙 ①</b> 관리자 권한이 부여되면 보안 인증을 통과한다.</li><li><b>규칙 ②</b> 보안 인증을 통과하지 못하거나 일회용 키가 발급된다.</li><li><b>규칙 ③</b> 일회용 키가 발급되면 차단 경보가 울리지 않는다.</li><li><b>관찰</b> 현재 차단 경보가 울렸다.</li></ul></div>`,
     opts: [
@@ -1015,7 +972,7 @@ function makeItems() {
   };
 
   const Q26 = {
-    id: 'Q-26', domain: 'Gc', sub: '2중 관계 유추', b: 1.30, a: 1.80, c: 0.20, limitSec: 55, ans: 3, optType: 'text',
+    id: 'Q-26', domain: 'Gc', sub: '2중 관계 유추', b: 1.30, a: 1.80, c: 0.20, limitSec: null, ans: 3, optType: 'text',
     prompt: '파생 결과와 그 체계를 떠받치는 최상위 무증명 출발 원칙 사이의 이중 위계 관계와 일치하는 쌍을 고르세요.',
     stemHtml: `<div class="logic-card"><div class="analogy-eq">[정리(Theorem) : 공리(Axiom)] :: [ ? ]</div></div>`,
     opts: ['실험 결과 : 가설', '결론 : 부수 조건', '판결 : 헌법 원칙', '원인 : 결과', '법령 : 판례'],
@@ -1023,7 +980,7 @@ function makeItems() {
   };
 
   const Q27 = {
-    id: 'Q-27', domain: 'Gc', sub: '추상 개념 범주화', b: 1.80, a: 1.90, c: 0.20, limitSec: 60, ans: 1, optType: 'text',
+    id: 'Q-27', domain: 'Gc', sub: '추상 개념 범주화', b: 1.80, a: 1.90, c: 0.20, limitSec: null, ans: 1, optType: 'text',
     prompt: '아래 네 개념이 공유하는 핵심 본질 두 가지를 모두 만족하는 사례를 고르세요.',
     stemHtml: `<div class="logic-card"><div class="set-chips"><span class="set-chip">화폐의 교환 가치</span><span class="set-chip">교통 신호등 적색=정지</span><span class="set-chip">언어의 음성-의미 결합</span><span class="set-chip">체스 말의 이동 규칙</span></div></div>`,
     opts: [
@@ -1037,7 +994,7 @@ function makeItems() {
   };
 
   const Q28 = {
-    id: 'Q-28', domain: 'Gc', sub: '복합 연역 퍼즐', b: 2.20, a: 2.10, c: 0.20, limitSec: 75, ans: 4, optType: 'text',
+    id: 'Q-28', domain: 'Gc', sub: '복합 연역 퍼즐', b: 2.20, a: 2.10, c: 0.20, limitSec: null, ans: 4, optType: 'text',
     prompt: '네 모듈 A, B, C, D는 각각 ON 또는 OFF 중 하나의 상태다. 네 규칙을 모두 충족할 때 반드시 참인 진술을 고르세요.',
     stemHtml: `<div class="logic-card"><ul class="premise-list"><li><b>규칙 ①</b> A와 B는 서로 다른 상태다.</li><li><b>규칙 ②</b> B가 ON이면 C는 OFF다.</li><li><b>규칙 ③</b> C와 D 중 정확히 하나만 ON이다.</li><li><b>규칙 ④</b> D가 ON인 것과 A가 ON인 것은 동치다.</li></ul></div>`,
     opts: [
@@ -1051,7 +1008,7 @@ function makeItems() {
   };
 
   const Q29 = {
-    id: 'Q-29', domain: 'Gc', sub: '2중 관계 유추', b: 2.55, a: 2.25, c: 0.20, limitSec: 80, ans: 5, optType: 'text',
+    id: 'Q-29', domain: 'Gc', sub: '2중 관계 유추', b: 2.55, a: 2.25, c: 0.20, limitSec: null, ans: 5, optType: 'text',
     prompt: '집합 I과 집합 II의 비대칭 오류 구조 및 도메인 대응 관계를 파악하여 물음표(?)에 알맞은 사례를 고르세요.',
     stemHtml: `<div class="logic-card">
       <div style="margin-bottom:8px;"><b>집합 I</b> : (화재경보기의 오작동 울림 : 법정에서 무고한 피고의 유죄 판결)</div>
@@ -1068,7 +1025,7 @@ function makeItems() {
   };
 
   const Q30 = {
-    id: 'Q-30', domain: 'Gc', sub: '최상위 추상 범주화', b: 2.95, a: 2.40, c: 0.20, limitSec: 90, ans: 2, optType: 'text',
+    id: 'Q-30', domain: 'Gc', sub: '최상위 추상 범주화', b: 2.95, a: 2.40, c: 0.20, limitSec: null, ans: 2, optType: 'text',
     prompt: '서로 다른 세 영역의 현상이 공유하는 가장 본질적인 구조적 원리를 고르세요.',
     stemHtml: `<div class="logic-card"><ul class="premise-list">
       <li><b>사례 ①</b> 가위바위보에서 어떤 단일 고정 전략을 써도 상대에게 공략당하므로 확률적 혼합 전략이 필수적이다.</li>
@@ -1085,7 +1042,7 @@ function makeItems() {
     expl: '세 사례 모두 단일 집중/고정 전략이 최악의 충격에서 파국적 붕괴를 초래하므로, 의도적 분산·다양화로 생존성을 지키는 구조적 불변량을 공유한다.'
   };
 
-  /* --- Domain 4: Gs / PSI (Q-31 ~ Q-40, 5~12s Time Attack) --- */
+  /* --- Domain 4: Gs / PSI (Strict Time Attack: 5~12s) --- */
   const Q31 = {
     id: 'Q-31', domain: 'Gs', sub: '동형 찾기', b: -1.50, a: 0.95, c: 0.20, limitSec: 6, ans: 1, optType: 'svg',
     prompt: '회전·반전 없이 위 표적과 완전히 똑같은 기호를 고르세요.',
@@ -1156,8 +1113,7 @@ function makeItems() {
       s += `<rect x="16" y="102" width="268" height="40" rx="4" fill="#eef2ff" stroke="${C.INK}" stroke-width="1.6"/>`;
       s += `<text x="150" y="128" text-anchor="middle" font-size="14" font-weight="700" fill="${C.INK}">검은 채움 = +1   /   흰색 = 그대로(+0)</text>`;
       s += `<rect x="16" y="156" width="268" height="104" rx="4" fill="#fff" stroke="${C.INK}" stroke-width="2.2"/>`;
-      const seq = [['sq',C.INK],['tri','#fff'],['cir',C.INK],['dia','#fff']];
-      seq.forEach(([k,f], i) => s += codingGlyph(k, [60,120,180,240][i], 208, 19, f));
+      [['sq',C.INK],['tri','#fff'],['cir',C.INK],['dia','#fff']].forEach(([k,f], i) => s += codingGlyph(k, [60,120,180,240][i], 208, 19, f));
       return svgWrap(s);
     },
     opts: ['5 2 3 7', '6 2 4 7', '6 3 4 8', '4 2 2 7', '6 4 2 7'],
@@ -1203,8 +1159,7 @@ function makeItems() {
       s += `<text x="150" y="108" text-anchor="middle" font-size="13" font-weight="700" fill="${C.INK}">흑색 = +2  |  파란 빗금 = −1  |  흰색 = 0</text>`;
       s += `<text x="150" y="135" text-anchor="middle" font-size="13" font-weight="700" fill="${C.BLUE}">◇ 가 포함되면 최종 숫자열을 역순 배열</text>`;
       s += `<rect x="14" y="166" width="272" height="104" rx="4" fill="#fff" stroke="${C.INK}" stroke-width="2.2"/>`;
-      const seq = [['sq',C.INK],['cir',C.INK],['dia','url(#hatchBlue)'],['tri','#fff']];
-      seq.forEach(([k,f], i) => s += codingGlyph(k, [58,119,181,242][i], 218, 19, f));
+      [['sq',C.INK],['cir',C.INK],['dia','url(#hatchBlue)'],['tri','#fff']].forEach(([k,f], i) => s += codingGlyph(k, [58,119,181,242][i], 218, 19, f));
       return svgWrap(s);
     },
     opts: ['8 4 7 5', '5 9 4 8', '5 7 4 8', '5 7 2 8', '5 8 2 6'],
@@ -1263,11 +1218,12 @@ const ITEMS = makeItems();
 const MAIN_ITEMS = ITEMS.filter(x => !x.practice);
 
 /* ================================================================
-   3. PSYCHOMETRIC SCORING ENGINE (PART 1 EXACT FORMULAS)
+   3. PSYCHOMETRIC SCORING ENGINE (PURE POWER Gf/Gc + IES Gwm/Gs)
    ================================================================ */
 const D_SCALE = 1.702;
 const THETA_GRID = Array.from({ length: 81 }, (_, q) => Math.round((-4.0 + q * 0.1) * 10) / 10);
-const LOG_PRIOR = THETA_GRID.map(t => -0.5 * t * t); // N(0,1) up to constant
+const LOG_PRIOR = THETA_GRID.map(t => -0.5 * t * t);
+const LONG_POWER_MS = 300000; // 5분 초과 시 무감점 참고 배지
 
 function p3PL(theta, item) {
   const z = Math.max(-35, Math.min(35, D_SCALE * item.a * (theta - item.b)));
@@ -1318,7 +1274,7 @@ function classifyIQ(iq) {
 }
 
 function computeReport(respMap, tabLeaves) {
-  // 1) WRS
+  // 1) WRS (IRT difficulty/discrimination weighted accuracy)
   let wrsNum = 0, wrsDen = 0, rawCorrect = 0;
   for (const it of MAIN_ITEMS) {
     const w = it.a * Math.exp(0.35 * it.b) / (1 - it.c);
@@ -1330,17 +1286,7 @@ function computeReport(respMap, tabLeaves) {
   // 2) Global EAP
   const globalEAP = estimateEAP(MAIN_ITEMS, respMap);
 
-  // 3) High-difficulty efficiency bonus
-  let hiBonus = 0;
-  for (const it of MAIN_ITEMS) {
-    const r = respMap[it.id];
-    if (it.b > 1.5 && r.correct && r.rtMs < 0.70 * it.limitSec * 1000) {
-      hiBonus += 0.02 * (it.b - 1.5);
-    }
-  }
-  hiBonus = Math.min(0.15, hiBonus);
-
-  // 4) Person-Fit (lz, G_err, FG_rate)
+  // 3) Person-Fit (lz, G_err, FG_rate) + silent long-ponder audit (NO penalty)
   let l0 = 0, el0 = 0, varl0 = 0;
   for (const it of MAIN_ITEMS) {
     const p = clip(p3PL(globalEAP.theta, it), 1e-6, 1 - 1e-6);
@@ -1360,9 +1306,12 @@ function computeReport(respMap, tabLeaves) {
   const gErr = (easyMiss / easyPool.length) * (hardHit / hardPool.length);
 
   let fgCount = 0;
+  const longPowerIds = [];
   for (const it of MAIN_ITEMS) {
+    const rt = respMap[it.id].rtMs;
     const rapidCut = it.domain === 'Gs' ? 700 : 1500;
-    if (respMap[it.id].rtMs < rapidCut) fgCount++;
+    if (rt < rapidCut) fgCount++;
+    if ((it.domain === 'Gf' || it.domain === 'Gc') && rt > LONG_POWER_MS) longPowerIds.push(it.id);
   }
   const fgRate = fgCount / MAIN_ITEMS.length;
 
@@ -1377,47 +1326,44 @@ function computeReport(respMap, tabLeaves) {
   );
   const rho = fitStatus === 'valid' ? 1.0 : Math.exp(-0.18 * Math.max(0, -lz - 1.645));
 
-  // 5) Domain EAP + IES speed adjustment
-  const gamma = { Gf: 0.08, Gwm: 0.12, Gc: 0.05, Gs: 0.30 };
-  const alphaD = { Gf: 0.06, Gwm: 0.09, Gc: 0.04, Gs: 0.25 };
+  // 4) Domain EAP: STRICT ZERO speed weight on Gf & Gc (Power constructs)!
+  const gamma = { Gf: 0.00, Gwm: 0.10, Gc: 0.00, Gs: 0.30 };
   const domainResults = {};
   for (const d of ['Gf', 'Gwm', 'Gc', 'Gs']) {
     const dItems = MAIN_ITEMS.filter(it => it.domain === d);
     const eap = estimateEAP(dItems, respMap);
     const correctItems = dItems.filter(it => respMap[it.id].correct);
     const pc = correctItems.length / dItems.length;
-    const rtFloor = d === 'Gs' ? 400 : 800;
-    const corrRTs = correctItems.map(it => clip(respMap[it.id].rtMs, rtFloor, it.limitSec * 1000));
-    const medRT = corrRTs.length ? median(corrRTs) : Math.max(...dItems.map(it => it.limitSec)) * 1000;
-    const iesObs = medRT / Math.max(pc, 0.20);
-    const iesNorm = median(dItems.map(it => 0.62 * it.limitSec * 1000)) / 0.55;
-    const speedFactor = clip(Math.log(iesNorm / iesObs), -0.60, 0.60);
-    const thetaAdj = eap.theta + gamma[d] * speedFactor + (hiBonus / 4);
+    const isPower = (d === 'Gf' || d === 'Gc');
+    const corrRTs = correctItems.map(it => respMap[it.id].rtMs);
+    const medRT = corrRTs.length ? median(corrRTs) : (isPower ? median(dItems.map(it => respMap[it.id].rtMs)) : Math.max(...dItems.map(it => it.limitSec)) * 1000);
+
+    let speedFactor = null, thetaAdj = eap.theta;
+    if (!isPower) {
+      const rtFloor = d === 'Gs' ? 400 : 800;
+      const clampedRTs = correctItems.map(it => clip(respMap[it.id].rtMs, rtFloor, it.limitSec * 1000));
+      const medClamped = clampedRTs.length ? median(clampedRTs) : Math.max(...dItems.map(it => it.limitSec)) * 1000;
+      const iesObs = medClamped / Math.max(pc, 0.20);
+      const iesNorm = median(dItems.map(it => 0.62 * it.limitSec * 1000)) / 0.55;
+      speedFactor = clip(Math.log(iesNorm / iesObs), -0.60, 0.60);
+      thetaAdj = eap.theta + gamma[d] * speedFactor;
+    }
+
     const thetaFinal = Math.max(-2.333, thetaAdj - penalty);
     const idx = clip(Math.round(100 + 15 * thetaFinal), 65, 155);
     const semIQ = 15 * (eap.psd / Math.sqrt(rho));
-    let itemEffSum = 0;
-    for (const it of dItems) {
-      const r = respMap[it.id];
-      const rtC = clip(r.rtMs, rtFloor, it.limitSec * 1000);
-      const mu = 0.62 * it.limitSec * 1000, sig = 0.22 * it.limitSec * 1000;
-      itemEffSum += (r.correct ? 1 : 0) * (1 + alphaD[d] * Math.tanh((mu - rtC) / sig));
-    }
     domainResults[d] = {
-      code: DOMAIN_META[d].code, name: DOMAIN_META[d].short, raw: correctItems.length,
-      pc, medRT, iesObs, iesNorm, speedFactor, itemEffSum,
-      thetaEAP: eap.theta, thetaFinal, index: idx,
+      code: DOMAIN_META[d].code, name: DOMAIN_META[d].short, isPower, raw: correctItems.length,
+      pc, medRT, speedFactor, thetaEAP: eap.theta, thetaFinal, index: idx,
       ciLo: clip(Math.round(idx - 1.96 * semIQ), 65, 155),
       ciHi: clip(Math.round(idx + 1.96 * semIQ), 65, 155),
       pr: normalCDF((idx - 100) / 15) * 100
     };
   }
 
-  // 6) Composite FSIQ & Global EAP blend + GAI / CPI
-  const meanSF = (domainResults.Gf.speedFactor * 0.08 + domainResults.Gwm.speedFactor * 0.12 +
-                  domainResults.Gc.speedFactor * 0.05 + domainResults.Gs.speedFactor * 0.30);
-  const globalThetaAdj = globalEAP.theta + meanSF * 0.45 + hiBonus;
-  const globalThetaFinal = Math.max(-2.333, globalThetaAdj - penalty);
+  // 5) Composite FSIQ (only Gwm/Gs contribute speed efficiency to global blend)
+  const weightedSpeed = 0.10 * (domainResults.Gwm.speedFactor || 0) + 0.30 * (domainResults.Gs.speedFactor || 0);
+  const globalThetaFinal = Math.max(-2.333, globalEAP.theta + 0.35 * weightedSpeed - penalty);
   const fsiqEAP = clip(Math.round(100 + 15 * globalThetaFinal), 65, 155);
   const sumDev = ['Gf','Gwm','Gc','Gs'].reduce((a, d) => a + (domainResults[d].index - 100), 0);
   const fsiqComp = clip(Math.round(100 + sumDev / 3.2558), 65, 155);
@@ -1427,18 +1373,18 @@ function computeReport(respMap, tabLeaves) {
   const ciHi = clip(Math.round(fsiq + 1.96 * semGlobalIQ), 65, 155);
   const pr = normalCDF((fsiq - 100) / 15) * 100;
 
-  // Auxiliary indices (pair correlation approx r=0.55 => divisor sqrt(2+2*0.55)=1.7607)
+  // Auxiliary indices: GAI (pure Power!) vs CPI (timed cognitive efficiency!)
   const gai = clip(Math.round(100 + ((domainResults.Gf.index - 100) + (domainResults.Gc.index - 100)) / 1.7607), 65, 155);
   const cpi = clip(Math.round(100 + ((domainResults.Gwm.index - 100) + (domainResults.Gs.index - 100)) / 1.7607), 65, 155);
 
-  // 7) Discrepancy Interpretations (≥ 15 pts)
+  // 6) Discrepancy Interpretations (≥ 15 pts)
   const pri = domainResults.Gf.index, wmi = domainResults.Gwm.index, vci = domainResults.Gc.index, psi = domainResults.Gs.index;
   const interps = [];
-  if (pri - vci >= 15) interps.push({ title: `PRI >> VCI (+${pri - vci}점)`, body: '비언어적·유동적 추론이 언어·형식논리 처리보다 현저히 우세합니다. 새로운 시각 규칙 및 공간 추론에 탁월한 강점을 보이며, 명제 독해나 언어적 개념화 과정의 피로·속도 요인을 함께 점검해 보세요.' });
-  if (vci - pri >= 15) interps.push({ title: `VCI >> PRI (+${vci - pri}점)`, body: '형식언어·추상 범주화 추론이 시공간 행렬 추론보다 현저히 우세합니다. 연역적·구조적 언어 문제해결이 강점이며, 다중 규칙 시각 추론 시 규칙 분해 전략을 점검할 수 있습니다.' });
-  if (gai - cpi >= 15) interps.push({ title: `GAI >> CPI (+${gai - cpi}점)`, body: `고차 추론 역량(GAI ${gai}) 대비 작업기억·처리속도 효율(CPI ${cpi})의 병목이 관찰됩니다. 수면 부족·피로·시간 압박 불안·주의 조절 저하의 영향일 수 있으므로 단일 FSIQ보다 GAI를 병행 해석하는 것이 타당합니다.` });
-  if (cpi - gai >= 15) interps.push({ title: `CPI >> GAI (+${cpi - gai}점)`, body: `단기 기억 유지·시각 탐색 효율(CPI ${cpi})이 심층 추상 추론(GAI ${gai})보다 뚜렷하게 높습니다. 반복·고속 처리 과제에는 강하나 다단계 조건 통합 과제에서는 천천히 구조를 검증하는 전략이 도움됩니다.` });
-  if (wmi - psi >= 15) interps.push({ title: `WMI >> PSI (+${wmi - psi}점)`, body: '정신적 정보 유지·조작은 우수하나 시각 변별·부호화 속도가 상대적으로 느립니다. 완벽주의적 재확인 습관 또는 화면 크기·입력 지연 등 검사 환경 요인을 확인해 보세요.' });
+  if (pri - vci >= 15) interps.push({ title: `PRI >> VCI (+${pri - vci}점)`, body: '비언어적·유동적 추론이 언어·형식논리 처리보다 현저히 우세합니다. 두 영역 모두 무제한 Power 모드에서 측정되었으므로 속도 영향 없이 순수 시공간 추론 강점이 반영된 격차입니다.' });
+  if (vci - pri >= 15) interps.push({ title: `VCI >> PRI (+${vci - pri}점)`, body: '형식언어·추상 범주화 추론이 시공간 행렬 추론보다 현저히 우세합니다. 두 영역 모두 무제한 Power 모드이므로 순수 연역·개념 추론 강점이 반영된 격차입니다.' });
+  if (gai - cpi >= 15) interps.push({ title: `GAI >> CPI (+${gai - cpi}점)`, body: `순수 추론 역량(GAI ${gai}, 무제한 측정) 대비 작업기억·처리속도 효율(CPI ${cpi}, 시간 제한 측정)이 상대적으로 낮습니다. 피로·수면·주의 조절·시간 압박의 영향일 수 있으므로 단일 FSIQ보다 GAI를 함께 해석하는 것이 정확합니다.` });
+  if (cpi - gai >= 15) interps.push({ title: `CPI >> GAI (+${cpi - gai}점)`, body: `단기 기억 유지·시각 탐색 효율(CPI ${cpi})이 심층 추상 추론(GAI ${gai})보다 뚜렷하게 높습니다. 반복·고속 처리 과제에는 강하나 다단계 추상화 과제에서는 구조적 검증 전략이 도움됩니다.` });
+  if (wmi - psi >= 15) interps.push({ title: `WMI >> PSI (+${wmi - psi}점)`, body: '정신적 정보 유지·조작은 우수하나 시각 변별·부호화 속도가 상대적으로 느립니다. 완벽주의적 재확인 습관 또는 화면 크기·입력 지연 등 기기 요인을 확인해 보세요.' });
   if (psi - wmi >= 15) interps.push({ title: `PSI >> WMI (+${psi - wmi}점)`, body: '시각 탐색·단기 스캔 속도는 매우 빠르나 다중 조건을 머릿속에 동시에 유지·갱신하는 용량이 상대적으로 제한됩니다. 복합 과제는 단계별로 분할 처리하는 전략이 유리합니다.' });
   if (!interps.length) interps.push({ title: '균형 잡힌 인지 프로파일 (모든 주요 지표 격차 15점 미만)', body: '4대 인지 영역(PRI·WMI·VCI·PSI) 간 1 SD(15점) 이상의 유의미한 불균형이 관찰되지 않았으며, 전반적으로 고르고 안정적인 인지 능력 분포를 보입니다.' });
 
@@ -1446,28 +1392,26 @@ function computeReport(respMap, tabLeaves) {
     rawCorrect, wrs, fsiq, fsiqEAP, fsiqComp, gai, cpi, ciLo, ciHi, pr,
     cls: classifyIQ(fsiq), thetaGlobal: globalThetaFinal, semGlobalIQ,
     lz, gErr, fgRate, easyMiss, hardHit, fitStatus, fitLabel, penalty, rho,
-    domainResults, interps, tabLeaves
+    longPowerIds, domainResults, interps, tabLeaves
   };
 }
 
 /* ================================================================
-   4. APP STATE MACHINE, SEQUENCER & RENDERING
+   4. APP STATE MACHINE, GWM SEQUENCER & POWER/SPEED TIMERS
    ================================================================ */
 const app = document.getElementById('appRoot');
 const headerPageInfo = document.getElementById('headerPageInfo');
 const footerRight = document.getElementById('footerRight');
 
 const state = {
-  screen: 'intro', // intro | item | break | report
+  screen: 'intro',
   idx: 0,
-  responses: {}, // { id: { choice, correct, rtMs, timedOut } }
-  phase: 'ready', // ready | playing | input | locked
+  responses: {},
+  phase: 'ready',
   itemStartMs: 0,
   rafId: null,
   seqToken: 0,
   tabLeaves: 0,
-  nextAfterBreakIdx: 0,
-  breakMeta: null,
   examinee: '익명'
 };
 
@@ -1479,18 +1423,28 @@ function clearTimers() {
   state.seqToken++;
   if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
 }
-const sleep = (ms, tok) => new Promise(res => {
-  setTimeout(() => res(tok === state.seqToken), ms);
-});
+const sleep = (ms, tok) => new Promise(res => setTimeout(() => res(tok === state.seqToken), ms));
 
+/* Starts silent RT tracking on FIRST painted frame (zero DOM paint bias) */
+function startPowerTimer() {
+  state.itemStartMs = 0;
+  state.rafId = requestAnimationFrame(now => {
+    if (state.phase !== 'input') return;
+    state.itemStartMs = now;
+    state.rafId = null;
+  });
+}
+
+/* Starts visible countdown on FIRST painted frame */
 function startCountdown(limitSec, onTimeout) {
   const fill = document.getElementById('timerFill');
   const txt = document.getElementById('timerText');
   const totalMs = limitSec * 1000;
-  state.itemStartMs = performance.now();
+  state.itemStartMs = 0;
 
   function tick(now) {
     if (state.phase !== 'input') return;
+    if (state.itemStartMs === 0) state.itemStartMs = now;
     const elapsed = now - state.itemStartMs;
     const rem = Math.max(0, totalMs - elapsed);
     const ratio = rem / totalMs;
@@ -1514,29 +1468,29 @@ function renderIntro() {
   footerRight.textContent = '전 문항 종료 후 채점 및 해설 공개';
   app.innerHTML = `
     <p class="intro-lead">
-      본 검사는 CHC 지능 모델, 성인용 웩슬러 지능검사(K-WAIS-IV), 레이븐 고급 지능검사(APM)의 심리측정학적 설계 기준을 통합한 <b>K-WAIQ-40 웹 기반 정밀 인지검사</b>입니다. 모든 문항은 외부 이미지 없이 벡터 그래픽과 인터랙티브 자극으로 구성되며, <b>정답과 해설, 지능지수 및 프로파일 리포트는 전 문항(T-1~T-4, Q-01~Q-40) 완료 후에만 공개</b>됩니다.
+      본 검사는 구인 타당도(Construct Purity)를 극대화하기 위해 <b>Power/Speed 분리 측정 구조</b>로 설계된 <b>K-WAIQ-40 정밀 인지검사</b>입니다. 순수 추론 영역(<b>Gf·Gc</b>)에서는 제한시간과 속도 가산점을 <b>완전히 제거</b>해 처리속도 간섭을 차단하고, <b>Gwm·Gs</b>에만 정확한 시간 제약을 적용합니다. <b>정답·해설 및 리포트는 44문항(연습 4 + 본검사 40) 완료 후에만 공개</b>됩니다.
     </p>
     <table class="spec-table">
       <thead>
-        <tr><th>영역</th><th>문항 번호</th><th>문항 수</th><th>측정 지표</th><th>제한시간</th></tr>
+        <tr><th>영역</th><th>문항</th><th>측정 모드</th><th>제한시간</th><th>속도(IES) 반영</th></tr>
       </thead>
       <tbody>
-        <tr><td><b>연습 (튜토리얼)</b></td><td>T-1 ~ T-4</td><td>4문항</td><td>점수 미반영</td><td>12~60초</td></tr>
-        <tr><td><b>제1영역 · 유동추론</b></td><td>Q-01 ~ Q-10</td><td>10문항</td><td>Gf / PRI</td><td>45~120초</td></tr>
-        <tr><td><b>제2영역 · 작업기억</b></td><td>Q-11 ~ Q-20</td><td>10문항</td><td>Gwm / WMI</td><td>자극 후 18~30초</td></tr>
-        <tr><td><b>제3영역 · 언어추론</b></td><td>Q-21 ~ Q-30</td><td>10문항</td><td>Gc / VCI</td><td>35~90초</td></tr>
-        <tr><td><b>제4영역 · 처리속도</b></td><td>Q-31 ~ Q-40</td><td>10문항</td><td>Gs / PSI</td><td>5~12초</td></tr>
+        <tr><td><b>연습 (튜토리얼)</b></td><td>T-1 ~ T-4</td><td>영역별 동일</td><td>미반영</td><td>점수 미반영</td></tr>
+        <tr><td><b>제1영역 · 유동추론(PRI)</b></td><td>Q-01 ~ Q-10</td><td><b>Power (순수 역량)</b></td><td><b>제한 없음</b></td><td>미적용 (0%)</td></tr>
+        <tr><td><b>제2영역 · 작업기억(WMI)</b></td><td>Q-11 ~ Q-20</td><td>고정 자극 + 회상</td><td>자극 후 20~35초</td><td>보조 반영 (γ=0.10)</td></tr>
+        <tr><td><b>제3영역 · 언어추론(VCI)</b></td><td>Q-21 ~ Q-30</td><td><b>Power (순수 역량)</b></td><td><b>제한 없음</b></td><td>미적용 (0%)</td></tr>
+        <tr><td><b>제4영역 · 처리속도(PSI)</b></td><td>Q-31 ~ Q-40</td><td><b>Speed (타임어택)</b></td><td>문항당 5~12초</td><td>핵심 반영 (γ=0.30)</td></tr>
       </tbody>
     </table>
     <div class="notice-box">
       <h3>수험자 유의사항</h3>
       <ul>
         <li>선택지(①~⑤ 또는 키보드 <b>1~5</b>)를 클릭하면 <b>즉시 OMR 답안이 확정</b>되며 이전 문항으로 돌아갈 수 없습니다.</li>
-        <li>검사 진행 중에는 정·오답 여부나 힌트가 일절 표시되지 않습니다.</li>
-        <li><b>제2영역(작업기억)</b>은 각 문항의 규칙을 숙지한 뒤 <b>[자극 시작]</b> 버튼을 누르면 자극이 점멸합니다. 점멸이 끝난 직후 보기와 제한시간 타이머가 활성화됩니다.</li>
-        <li><b>제4영역(처리속도)</b>은 짧은 타임어택(5~12초)과 반응시간(ms)을 IES 효율 점수에 반영하므로 정확하고 신속하게 응답하세요.</li>
-        <li>무작위 찍기·비정상 반응 패턴(Person-Fit <i>l<sub>z</sub></i>, Guttman 역전, 초고속 추측)은 자동 탐지되어 신뢰도 경고 및 점수 보정이 적용됩니다.</li>
-        <li>원활한 진행을 위해 조용한 환경과 집중 가능한 화면 크기를 권장합니다. 모든 계산은 브라우저 내부에서만 수행됩니다.</li>
+        <li>검사 진행 중에는 정·오답 여부, 경과 시간 압박(Gf/Gc), 해설이 일절 표시되지 않습니다.</li>
+        <li>Gf·Gc는 화면에 타이머가 없지만, 무작위 초고속 찍기(&lt;1.5초) 및 장시간 이탈(&gt;5분) 탐지를 위해 반응시간(RT)이 <b>백그라운드에서 무음 기록</b>됩니다(5분 초과 시 강제 감점 없이 결과표 참고 배지만 표시).</li>
+        <li><b>제2영역(작업기억)</b>은 외부 메모 없이 기억만으로 풀어 주세요. 규칙을 읽은 뒤 <b>[자극 시작]</b>을 누르면 자극이 점멸합니다.</li>
+        <li><b>제4영역(처리속도)</b>은 짧은 제한시간(5~12초)과 반응속도(ms)가 모두 핵심 측정 요소입니다.</li>
+        <li>모든 채점 및 EAP 추정은 브라우저 내부에서만 수행되며 외부로 전송되지 않습니다.</li>
       </ul>
     </div>
     <div class="btn-row">
@@ -1544,8 +1498,7 @@ function renderIntro() {
     </div>
   `;
   document.getElementById('startBtn').addEventListener('click', () => {
-    const nm = document.getElementById('examineeInput').value.trim();
-    state.examinee = nm || '익명';
+    state.examinee = document.getElementById('examineeInput').value.trim() || '익명';
     state.responses = {};
     state.tabLeaves = 0;
     state.idx = 0;
@@ -1553,25 +1506,21 @@ function renderIntro() {
   });
 }
 
-/* --- Break Screen between domains --- */
 function showBreak(title, desc, nextIdx, btnLabel) {
   clearTimers();
   state.screen = 'break';
-  state.nextAfterBreakIdx = nextIdx;
   headerPageInfo.textContent = '영역 전환 안내';
   app.innerHTML = `
     <div class="break-box">
       <h2>${title}</h2>
       <p>${desc}</p>
-      <div class="btn-row">
-        <button id="continueBtn" class="btn">${btnLabel}</button>
-      </div>
+      <div class="btn-row"><button id="continueBtn" class="btn">${btnLabel}</button></div>
     </div>
   `;
   document.getElementById('continueBtn').addEventListener('click', () => showItem(nextIdx));
 }
 
-/* --- Gwm Grid Renderer Helpers --- */
+/* --- Gwm Grid Helpers --- */
 function drawGwmGrid(size, activePos = null, activeCol = C.BLUE, overlayChar = '', trialLbl = '') {
   let s = `<rect x="10" y="10" width="280" height="280" rx="6" fill="#fff" stroke="${C.INK}" stroke-width="2"/>`;
   if (trialLbl) s += `<text x="276" y="29" text-anchor="end" font-size="12" font-weight="700" fill="${C.INK}">${trialLbl}</text>`;
@@ -1586,7 +1535,6 @@ function drawGwmGrid(size, activePos = null, activeCol = C.BLUE, overlayChar = '
       if (on && overlayChar) s += `<text x="${x + cell/2}" y="${y + cell/2 + 12}" text-anchor="middle" font-size="30" font-weight="700" fill="#fff">${overlayChar}</text>`;
     }
   } else {
-    // 4x4 with A-D rows, 1-4 cols
     const rows = ['A','B','C','D'], gap = 7, cell = 56, startX = 40, startY = 40;
     for (let c = 0; c < 4; c++) s += `<text x="${startX + c*(cell+gap) + cell/2}" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="${C.MID}">${c + 1}</text>`;
     for (let r = 0; r < 4; r++) {
@@ -1602,7 +1550,6 @@ function drawGwmGrid(size, activePos = null, activeCol = C.BLUE, overlayChar = '
   }
   return svgWrap(s);
 }
-
 function drawGwmToken(txt, bg = '#f8fafc', fg = C.INK, sub = '') {
   return svgWrap(
     `<rect x="45" y="45" width="210" height="210" rx="10" fill="${bg}" stroke="${C.INK}" stroke-width="3"/>` +
@@ -1611,7 +1558,7 @@ function drawGwmToken(txt, bg = '#f8fafc', fg = C.INK, sub = '') {
   );
 }
 
-/* --- Main Item Screen --- */
+/* --- Item Screen --- */
 function showItem(idx) {
   clearTimers();
   state.screen = 'item';
@@ -1619,12 +1566,23 @@ function showItem(idx) {
   const item = ITEMS[idx];
   const dm = DOMAIN_META[item.domain];
   const isPrac = !!item.practice;
+  const isPower = item.limitSec === null;
   const mainNum = isPrac ? idx + 1 : idx - 3;
   const totalLabel = isPrac ? `연습 ${mainNum} / 4` : `본검사 ${mainNum} / 40`;
   const pct = isPrac ? 0 : Math.round(((mainNum - 1) / 40) * 100);
 
   headerPageInfo.textContent = `${dm.name} · ${item.id}`;
-  footerRight.textContent = `${totalLabel} · 답안은 전 문항 종료 후 채점`;
+  footerRight.textContent = `${totalLabel} · ${isPower ? '제한 없음(Power 모드)' : `제한 ${item.limitSec}초`} · 답안은 종료 후 일괄 공개`;
+
+  let timerHtml = '';
+  if (isPower) {
+    timerHtml = `<span class="power-badge">제한 없음 · 숙고형</span>`;
+  } else {
+    timerHtml = `<div class="timer-box">
+      <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+      <span class="timer-text" id="timerText">${item.domain === 'Gwm' ? '대기' : item.limitSec.toFixed(1) + 's'}</span>
+    </div>`;
+  }
 
   let stimContent = '';
   if (item.domain === 'Gwm') {
@@ -1652,10 +1610,7 @@ function showItem(idx) {
         <span style="white-space:nowrap;font-weight:700;">${totalLabel}</span>
         <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
       </div>
-      <div class="timer-box">
-        <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
-        <span class="timer-text" id="timerText">${item.domain === 'Gwm' ? '대기' : item.limitSec.toFixed(1) + 's'}</span>
-      </div>
+      ${timerHtml}
     </div>
 
     <div class="q-head">
@@ -1674,13 +1629,16 @@ function showItem(idx) {
     <div id="optsContainer" class="${item.domain === 'Gwm' ? 'hidden' : ''}">${optionsHtml}</div>
   `;
 
-  const btns = [...document.querySelectorAll('#optsWrap button')];
-  btns.forEach(btn => btn.addEventListener('click', () => handleChoice(Number(btn.dataset.choice), false)));
+  [...document.querySelectorAll('#optsWrap button')].forEach(btn =>
+    btn.addEventListener('click', () => handleChoice(Number(btn.dataset.choice), false))
+  );
 
   if (item.domain === 'Gwm') {
     state.phase = 'ready';
-    const gStart = document.getElementById('gwmStartBtn');
-    gStart.addEventListener('click', () => runGwmSequence(item));
+    document.getElementById('gwmStartBtn').addEventListener('click', () => runGwmSequence(item));
+  } else if (isPower) {
+    state.phase = 'input';
+    startPowerTimer();
   } else {
     state.phase = 'input';
     startCountdown(item.limitSec, () => handleChoice(0, true));
@@ -1702,7 +1660,6 @@ async function runGwmSequence(item) {
   const canvas = document.getElementById('gwmCanvas');
   const msg = document.getElementById('gwmMsg');
 
-  // Lead-in empty canvas
   if (g.type === 'corsi3' || g.type === 'nback') canvas.innerHTML = drawGwmGrid(3);
   else if (g.type === 'corsi4') canvas.innerHTML = drawGwmGrid(4);
   else canvas.innerHTML = drawGwmToken('');
@@ -1733,7 +1690,6 @@ async function runGwmSequence(item) {
     if (!(await sleep(g.isiMs, tok))) return;
   }
 
-  // Reveal choices & begin input timer
   msg.textContent = '제시 종료 — 지금 정답 보기를 선택하세요.';
   document.getElementById('optsMask').classList.add('hidden');
   document.getElementById('optsContainer').classList.remove('hidden');
@@ -1747,11 +1703,14 @@ function handleChoice(choice, timedOut) {
   if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
 
   const item = ITEMS[state.idx];
-  const rtMs = timedOut ? item.limitSec * 1000 : Math.max(50, Math.round(performance.now() - state.itemStartMs));
+  const now = performance.now();
+  const rtMs = timedOut
+    ? item.limitSec * 1000
+    : (state.itemStartMs > 0 ? Math.max(50, Math.round(now - state.itemStartMs)) : 50);
+
   state.responses[item.id] = { choice, correct: choice === item.ans, rtMs, timedOut };
 
-  const btns = [...document.querySelectorAll('#optsWrap button')];
-  btns.forEach(b => {
+  [...document.querySelectorAll('#optsWrap button')].forEach(b => {
     b.disabled = true;
     if (!timedOut && Number(b.dataset.choice) === choice) b.classList.add('marked');
   });
@@ -1759,13 +1718,13 @@ function handleChoice(choice, timedOut) {
   const nextIdx = state.idx + 1;
   setTimeout(() => {
     if (nextIdx === 4) {
-      showBreak('연습 문항 완료 · 본검사 시작', '연습 4문항이 종료되었습니다(점수 미반영). 이제부터 <b>제1영역(유동추론 Q-01 ~ Q-10)</b> 본검사가 시작됩니다. 모든 문항 완료 후에만 채점 결과와 해설이 공개됩니다.', 4, '본검사 제1영역 시작');
+      showBreak('연습 문항 완료 · 본검사 시작', '연습 4문항이 종료되었습니다(점수 미반영). 이제 <b>제1영역 유동추론(Q-01~Q-10)</b> 본검사가 시작됩니다. 이 영역은 <b>시간 제한 없이</b> 천천히 정확하게 푸실 수 있습니다.', 4, '본검사 제1영역 시작');
     } else if (nextIdx === 14) {
-      showBreak('제1영역 완료 · 제2영역 안내', '유동추론(Q-01~Q-10)을 마쳤습니다. 다음은 <b>제2영역 작업기억(Gwm/WMI, Q-11~Q-20)</b>입니다. 각 문항의 규칙을 충분히 읽은 뒤 [자극 시작]을 누르세요.', 14, '제2영역 시작');
+      showBreak('제1영역 완료 · 제2영역 안내', '유동추론(Q-01~Q-10)을 마쳤습니다. 다음은 <b>제2영역 작업기억(Gwm/WMI, Q-11~Q-20)</b>입니다. 자극 노출 후 20~35초 내에 외부 메모 없이 기억만으로 답하세요.', 14, '제2영역 시작');
     } else if (nextIdx === 24) {
-      showBreak('제2영역 완료 · 제3영역 안내', '작업기억(Q-11~Q-20)을 마쳤습니다. 다음은 <b>제3영역 언어추론(Gc/VCI, Q-21~Q-30)</b>입니다. 단순 어휘가 아닌 형식 논리와 관계 구조를 분석하세요.', 24, '제3영역 시작');
+      showBreak('제2영역 완료 · 제3영역 안내', '작업기억(Q-11~Q-20)을 마쳤습니다. 다음은 <b>제3영역 언어추론(Gc/VCI, Q-21~Q-30)</b>입니다. 이 영역도 <b>시간 제한 없이</b> 형식 논리와 관계 구조를 충분히 따져 풀어 보세요.', 24, '제3영역 시작');
     } else if (nextIdx === 34) {
-      showBreak('제3영역 완료 · 제4영역(타임어택) 안내', '언어추론(Q-21~Q-30)을 마쳤습니다. 마지막 <b>제4영역 처리속도(Gs/PSI, Q-31~Q-40)</b>는 문항당 5~12초의 짧은 제한시간과 반응속도가 측정됩니다.', 34, '제4영역 시작');
+      showBreak('제3영역 완료 · 제4영역(타임어택) 안내', '언어추론(Q-21~Q-30)을 마쳤습니다. 마지막 <b>제4영역 처리속도(Gs/PSI, Q-31~Q-40)</b>는 문항당 5~12초의 짧은 제한시간과 반응속도(ms)가 핵심 평가 요소입니다.', 34, '제4영역 시작');
     } else if (nextIdx >= ITEMS.length) {
       renderReport();
     } else {
@@ -1774,7 +1733,6 @@ function handleChoice(choice, timedOut) {
   }, timedOut ? 280 : 180);
 }
 
-/* Keyboard shortcuts */
 document.addEventListener('keydown', e => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   if (state.screen === 'item' && state.phase === 'input' && ['1','2','3','4','5'].includes(e.key)) {
@@ -1785,20 +1743,19 @@ document.addEventListener('keydown', e => {
   }
 });
 
-/* --- Final Report & Full Answer Sheet (ONLY after Q-40) --- */
+/* --- Final Report & Full Answer Sheet --- */
 function renderProfileChart(dr) {
   const keys = ['Gf','Gwm','Gc','Gs'];
-  const W = 680, H = 225, padL = 74, padR = 28, padT = 22, padB = 42;
+  const W = 680, H = 225, padL = 88, padR = 44, padT = 22, padB = 42;
   const pw = W - padL - padR, ph = H - padT - padB;
   const xOf = iq => padL + ((iq - 65) / 90) * pw;
   let s = `<rect x="0" y="0" width="${W}" height="${H}" fill="#fff"/>`;
-  // Reference grid 70..150
   [70, 85, 100, 115, 130, 145].forEach(v => {
     const x = xOf(v);
     s += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="${v === 100 ? C.INK : '#e2e8f0'}" stroke-width="${v === 100 ? 1.8 : 1}" ${v === 100 ? 'stroke-dasharray="4 3"' : ''}/>`;
     s += `<text x="${x}" y="${H - padB + 18}" text-anchor="middle" font-size="11.5" fill="${v === 100 ? C.INK : C.MID}" font-weight="${v === 100 ? 700 : 400}">${v}</text>`;
   });
-  s += `<text x="${padL + pw/2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="${C.MID}">표준 지표점수 (평균 100, SD 15, 측정범위 65~155 · 막대 선분은 95% 신뢰구간)</text>`;
+  s += `<text x="${padL + pw/2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="${C.MID}">표준 지표점수 (평균 100, SD 15, 범위 65~155 · 선분은 95% 신뢰구간)</text>`;
 
   const barColors = { Gf: C.BLUE, Gwm: C.TEAL, Gc: C.INK, Gs: C.AMBER };
   keys.forEach((k, i) => {
@@ -1806,15 +1763,19 @@ function renderProfileChart(dr) {
     const cy = padT + (i + 0.5) * (ph / 4);
     const barW = Math.max(4, xOf(d.index) - xOf(65));
     const xLo = xOf(d.ciLo), xHi = xOf(d.ciHi);
-    s += `<text x="${padL - 10}" y="${cy + 4}" text-anchor="end" font-size="12.5" font-weight="700" fill="${C.INK}">${d.code} · ${d.name}</text>`;
+    s += `<text x="${padL - 10}" y="${cy + 4}" text-anchor="end" font-size="12" font-weight="700" fill="${C.INK}">${d.code} · ${d.name}</text>`;
     s += `<rect x="${padL}" y="${cy - 12}" width="${barW}" height="24" fill="${barColors[k]}" opacity="0.88"/>`;
     s += `<line x1="${xLo}" y1="${cy}" x2="${xHi}" y2="${cy}" stroke="${C.INK}" stroke-width="2"/>`;
     s += `<line x1="${xLo}" y1="${cy - 6}" x2="${xLo}" y2="${cy + 6}" stroke="${C.INK}" stroke-width="2"/>`;
     s += `<line x1="${xHi}" y1="${cy - 6}" x2="${xHi}" y2="${cy + 6}" stroke="${C.INK}" stroke-width="2"/>`;
-    const lblX = Math.min(W - 4, Math.max(xHi + 6, xOf(d.index) + 6));
-    s += `<text x="${lblX}" y="${cy + 4}" font-size="12" font-weight="700" fill="${C.INK}" text-anchor="${lblX > W - 40 ? 'end' : 'start'}">${d.index}</text>`;
+    const lblX = Math.max(xHi, xOf(d.index)) + 6;
+    s += `<text x="${Math.min(W - 6, lblX)}" y="${cy + 4}" font-size="12" font-weight="700" fill="${C.INK}" text-anchor="${lblX > W - 30 ? 'end' : 'start'}">${d.index}</text>`;
   });
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">${s}</svg>`;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
 }
 
 function renderReport() {
@@ -1828,6 +1789,8 @@ function renderReport() {
   const rowsHtml = ITEMS.map(it => {
     const r = state.responses[it.id] || { choice: 0, correct: false, rtMs: 0, timedOut: true };
     const chTxt = r.timedOut ? '시간초과' : CIRC_NUMS[r.choice - 1];
+    const isLong = !it.practice && (it.domain === 'Gf' || it.domain === 'Gc') && r.rtMs > LONG_POWER_MS;
+    const rtCell = `${(r.rtMs / 1000).toFixed(2)}s${isLong ? '<br><span class="long-flag">&gt;5분 참고</span>' : ''}`;
     return `<tr class="${it.practice ? 'prac-row' : ''}">
       <td class="c"><b>${it.id}</b></td>
       <td class="c">${DOMAIN_META[it.domain].code}</td>
@@ -1835,7 +1798,7 @@ function renderReport() {
       <td class="c">${chTxt}</td>
       <td class="c"><b>${CIRC_NUMS[it.ans - 1]}</b></td>
       <td class="${r.correct ? 'ok' : 'no'}">${r.correct ? 'O' : 'X'}</td>
-      <td class="c">${(r.rtMs / 1000).toFixed(2)}s</td>
+      <td class="c">${rtCell}</td>
       <td class="expl">${it.expl}</td>
     </tr>`;
   }).join('');
@@ -1846,6 +1809,10 @@ function renderReport() {
       ? `비일관적 반응 패턴이 일부 감지되었습니다(쉬운 문항 오답 ${rep.easyMiss}개 / 최고난도 정답 ${rep.hardHit}개). 감점 보정(Δθ = −${rep.penalty.toFixed(2)}) 및 신뢰구간 확장(ρ = ${rep.rho.toFixed(2)})이 적용되었습니다.`
       : `무작위 찍기 또는 비정상 반응 가능성이 높습니다(쉬운 문항 오답 ${rep.easyMiss}개 / 최고난도 정답 ${rep.hardHit}개). 감점 보정(Δθ = −${rep.penalty.toFixed(2)}) 및 신뢰구간 확장(ρ = ${rep.rho.toFixed(2)})이 적용되었으며 재검사를 권고합니다.`;
 
+  const longNote = (rep.longPowerIds.length > 0 || rep.tabLeaves > 0)
+    ? `<div class="soft-note"><b>[참고 메모 · 감점 없음]</b> ${rep.longPowerIds.length ? `무제한 영역에서 5분 초과 숙고 문항: <b>${rep.longPowerIds.join(', ')}</b>.` : ''} ${rep.tabLeaves > 0 ? `검사 중 창/탭 전환이 <b>${rep.tabLeaves}회</b> 감지되었습니다.` : ''} (강제 감점은 적용되지 않으며, 외부 도구 사용 여부는 스스로 점검해 주세요.)</div>`
+    : '';
+
   app.innerHTML = `
     <div class="report-hero">
       <div class="iq-seal">
@@ -1854,13 +1821,13 @@ function renderReport() {
         <div class="cls">${rep.cls}</div>
       </div>
       <div>
-        <div style="font-size:13px;margin-bottom:8px;color:${C.GRAY};">수험자: <b>${escapeHtml(state.examinee)}</b> · 본검사 정답 <b>${rep.rawCorrect} / 40</b> · 탭 이탈 감지 <b>${rep.tabLeaves}회</b></div>
+        <div style="font-size:13px;margin-bottom:8px;color:${C.GRAY};">수험자: <b>${escapeHtml(state.examinee)}</b> · 본검사 정답 <b>${rep.rawCorrect} / 40</b> · 측정 방식: <b>Power/Speed 분리형</b></div>
         <div class="hero-metrics">
           <div class="m-cell"><div class="k">95% 신뢰구간</div><div class="v">${rep.ciLo} ~ ${rep.ciHi}</div></div>
           <div class="m-cell"><div class="k">백분위 (PR)</div><div class="v">${rep.pr.toFixed(2)}%</div></div>
           <div class="m-cell"><div class="k">IRT 가중 원점수</div><div class="v">${rep.wrs.toFixed(1)}점</div></div>
-          <div class="m-cell"><div class="k">일반능력지수 (GAI)</div><div class="v">${rep.gai}</div></div>
-          <div class="m-cell"><div class="k">인지효능지수 (CPI)</div><div class="v">${rep.cpi}</div></div>
+          <div class="m-cell"><div class="k">일반능력지수 (GAI·무제한)</div><div class="v">${rep.gai}</div></div>
+          <div class="m-cell"><div class="k">인지효능지수 (CPI·시간제한)</div><div class="v">${rep.cpi}</div></div>
           <div class="m-cell"><div class="k">최종 θ (EAP 보정)</div><div class="v">${rep.thetaGlobal >= 0 ? '+' : ''}${rep.thetaGlobal.toFixed(2)}</div></div>
         </div>
       </div>
@@ -1873,24 +1840,26 @@ function renderReport() {
       초고속 추측률(<i>FG</i>) = ${(rep.fgRate * 100).toFixed(1)}%<br>
       ${fitMsg}
     </div>
+    ${longNote}
 
     <h3 class="report-h3">1. 4대 영역별 지표점수 프로파일</h3>
     <div class="chart-wrap">${renderProfileChart(dr)}</div>
     <table class="spec-table">
       <thead>
-        <tr><th>영역</th><th>정답(/10)</th><th>지표점수</th><th>95% CI</th><th>백분위</th><th>중앙 RT(정답)</th><th>IES 속도보정</th></tr>
+        <tr><th>영역</th><th>모드</th><th>정답(/10)</th><th>지표점수</th><th>95% CI</th><th>백분위</th><th>중앙 RT(정답)</th><th>IES 속도보정</th></tr>
       </thead>
       <tbody>
         ${['Gf','Gwm','Gc','Gs'].map(k => {
           const d = dr[k];
           return `<tr>
             <td><b>${d.code} · ${d.name}</b></td>
+            <td>${d.isPower ? 'Power' : (k === 'Gs' ? 'Speed' : 'Gwm')}</td>
             <td>${d.raw} / 10</td>
             <td><b>${d.index}</b></td>
             <td>${d.ciLo} ~ ${d.ciHi}</td>
             <td>${d.pr.toFixed(1)}%</td>
             <td>${(d.medRT / 1000).toFixed(2)}s</td>
-            <td>${d.speedFactor >= 0 ? '+' : ''}${d.speedFactor.toFixed(2)}</td>
+            <td>${d.isPower ? '미적용(0)' : `${d.speedFactor >= 0 ? '+' : ''}${d.speedFactor.toFixed(2)}`}</td>
           </tr>`;
         }).join('')}
       </tbody>
@@ -1898,7 +1867,9 @@ function renderReport() {
 
     <h3 class="report-h3">2. 지표 간 격차 및 임상 프로파일 해석</h3>
     ${rep.interps.map(x => `<div class="interp-card"><strong>${x.title}</strong><br>${x.body}</div>`).join('')}
-    <p style="font-size:12px;color:${C.MID};margin-top:6px;">※ 1 SD(15점) 이상 격차는 정상 성인의 약 15~25%에서도 발생하므로 본 결과만으로 의학적·임상적 진단을 내리지 않습니다. FSIQ는 전역 40문항 EAP(${rep.fsiqEAP})와 공분산 보정 합성치(${rep.fsiqComp})를 6:4로 교차 통합해 산출되었습니다.</p>
+    <p style="font-size:12px;color:${C.MID};margin-top:6px;line-height:1.6;">
+      ※ FSIQ는 전역 40문항 EAP(${rep.fsiqEAP})와 공분산 보정 합성치(${rep.fsiqComp})를 6:4로 통합해 산출했습니다. 1 SD(15점) 이상 격차는 정상 성인의 약 15~25%에서도 발생합니다. 또한 본 웹 검사의 IRT 모수(a, b)는 대규모 한국인 실측 규준(Calibration)이 아닌 이론적 설계값이므로, 공식 의학적·법적 진단은 반드시 전문가 시행 K-WAIS-IV를 통해야 합니다.
+    </p>
 
     <div class="btn-row no-print" style="margin-top:18px;">
       <button id="printBtn" class="btn outline">성적표 인쇄 / PDF 저장</button>
@@ -1920,21 +1891,16 @@ function renderReport() {
   document.getElementById('printBtn').addEventListener('click', () => window.print());
   document.getElementById('retryBtn').addEventListener('click', renderIntro);
   document.getElementById('exportBtn').addEventListener('click', () => {
-    const payload = { examinee: state.examinee, timestamp: new Date().toISOString(), summary: rep, responses: state.responses };
+    const payload = { examinee: state.examinee, mode: 'power-speed-hybrid', timestamp: new Date().toISOString(), summary: rep, responses: state.responses };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `K-WAIQ-40_${Date.now()}.json`;
+    a.download = `K-WAIQ-40_Hybrid_${Date.now()}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
   });
 }
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
-}
-
-/* Init */
 renderIntro();
 })();
 </script>
